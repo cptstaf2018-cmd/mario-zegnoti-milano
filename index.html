@@ -1,409 +1,668 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
 <title>MK STORE</title>
+<meta name="description" content="MK STORE: قاط رسمي، قمصان، تيشيرتات، بناطيل وأحذية رجالية">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=UnifrakturMaguntia&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Jost:wght@600&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #0b0b0c; --ink: #f1efec; --mute: #8d8a86; --red: #b3121b; --ease: cubic-bezier(.2,.8,.2,1); }
-
+:root {
+  --bg: #0b0b0c; --ink: #f1efec; --mute: #a19d98; --red: #b3121b;
+  --paper: #f3f1ed; --card: #e6e3dd; --text: #171615; --soft: #67625b; --line: #d3cfc7;
+  --ease: cubic-bezier(.2,.8,.2,1); --head: 64px;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; background: var(--bg); }
-body {
-  color: var(--ink);
-  font-family: "Inter","Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -webkit-user-select: none; user-select: none;
-}
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-
-#art {
-  position: absolute; width: 1500px; height: 1000px; transform-origin: 0 0;
-  background: radial-gradient(70% 55% at 50% 40%, #18181a, var(--bg));
-}
-
-/* Shared text styles */
-.ui { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
-.pill {
-  height: 34px; padding: 0 20px; border: 1px solid rgba(241,239,236,.6); border-radius: 40px;
-  display: inline-grid; place-items: center; transition: background .25s, color .25s;
-}
-.pill:hover { background: var(--ink); color: var(--bg); }
-
-/* Wash-out states: .dimmer must stay after .dim so its opacity wins */
-.dim { transition: opacity .7s var(--ease), filter .7s; }
-body.open .dim { opacity: .12; filter: blur(2px); }
-body.open .dimmer { opacity: 0; pointer-events: none; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--head); background: var(--bg); }
+body { font-family: "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; color: var(--text); background: var(--paper); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.logo { font: 600 26px/1 "Jost","Helvetica Neue",Arial,sans-serif; letter-spacing: .06em; white-space: nowrap; direction: ltr; }
 
 /* Header */
-#about { position: absolute; left: 46px; top: 46px; }
-#logo {
-  position: absolute; left: 50%; top: 26px; transform: translateX(-50%);
-  font: 400 64px/1 "UnifrakturMaguntia",serif; letter-spacing: .01em; color: var(--ink);
+.top {
+  position: sticky; top: 0; z-index: 20; height: var(--head); padding: 0 32px;
+  display: flex; align-items: center; gap: 32px; background: var(--bg); color: var(--ink);
 }
-#contact { position: absolute; right: 46px; top: 46px; }
+.top nav { display: flex; gap: 26px; font-size: 15px; margin-inline-end: auto; }
+.top nav a { padding: 12px 0; color: var(--mute); transition: color .2s; white-space: nowrap; }
+.top nav a:hover { color: var(--ink); }
+.bag { position: relative; width: 44px; height: 44px; display: grid; place-items: center; margin-inline-end: -10px; }
+.bag svg { width: 24px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.bag b {
+  position: absolute; top: 2px; inset-inline-start: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px;
+  background: var(--red); color: #fff; font-size: 11px; line-height: 19px; text-align: center;
+}
+
+/* Shared controls */
+.btn {
+  min-height: 48px; padding: 0 24px; background: var(--text); color: #fff; font-weight: 500; font-size: 15px;
+  transition: background .2s, color .2s;
+}
+.btn:hover { background: #3a3733; }
+.sizes, .sw, .types { display: flex; flex-wrap: wrap; gap: 6px; }
+.sizes { direction: ltr; justify-content: flex-end; }
+.sizes button {
+  min-width: 40px; height: 38px; padding: 0 8px; border: 1px solid var(--line); font-size: 13px; font-weight: 500;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.sizes button:hover { border-color: currentColor; }
+.sizes button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #fff; }
+.sizes.ask button { border-color: var(--red); }
+.sizes.ask { animation: ask .4s; }
+@keyframes ask { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.sw button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid transparent; }
+.sw button::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(128,124,118,.55); }
+.sw button[aria-pressed=true] { border-color: currentColor; }
 
 /* Rail */
-#rail {
-  position: absolute; left: 150px; right: 150px; top: 254px; height: 12px; border-radius: 6px;
-  background: linear-gradient(180deg, #fafafa 0%, #b9bcc1 28%, #5d6066 55%, #a9adb3 78%, #e6e7e9 100%);
-  box-shadow: 0 10px 18px rgba(0,0,0,.45);
+.hero {
+  position: relative; height: calc(100svh - var(--head) - 44px); min-height: 540px; max-height: 860px; overflow: hidden;
+  color: var(--ink); background: radial-gradient(70% 55% at 50% 45%, #1e1e21, var(--bg));
+  display: flex; flex-direction: column; align-items: center; user-select: none; -webkit-user-select: none;
 }
-#rail::before, #rail::after {
-  content: ""; position: absolute; top: -9px; width: 16px; height: 30px; border-radius: 5px;
-  background: linear-gradient(90deg, #8d9096, #f3f3f4 45%, #7a7d83);
+.hero h1 { font-size: clamp(40px, 6vw, 76px); margin-top: clamp(20px, 5vh, 52px); }
+.dept { display: flex; gap: 8px; margin: clamp(14px, 3vh, 28px) 0 0; }
+.dept button { height: 42px; padding: 0 24px; border-radius: 21px; border: 1px solid rgba(241,239,236,.35); font-size: 15px; transition: background .25s, color .25s; }
+.dept button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+.railbox { flex: 1; width: 100%; position: relative; min-height: 0; touch-action: pan-y; direction: ltr; }
+#stage { position: absolute; top: 50%; left: 0; height: 420px; transform-origin: 0 0; }
+#bar {
+  position: absolute; left: 150px; right: 150px; top: 16px; height: 12px; border-radius: 6px;
+  background: linear-gradient(180deg, #fafafa 0%, #b9bcc1 28%, #5d6066 55%, #a9adb3 78%, #e6e7e9 100%); box-shadow: 0 10px 18px rgba(0,0,0,.45);
 }
-#rail::before { left: -14px; }
-#rail::after { right: -14px; }
-
-/* Garments */
-#rack { position: absolute; left: 0; top: 0; width: 1500px; height: 1000px; }
-.g {
-  position: absolute; top: 236px; width: 289px; height: 300px; margin-left: -144.5px;
-  perspective: 900px; cursor: pointer; transition: left .75s var(--ease);
-}
+#bar::before, #bar::after { content: ""; position: absolute; top: -9px; width: 16px; height: 30px; border-radius: 5px; background: linear-gradient(90deg, #8d9096, #f3f3f4 45%, #7a7d83); }
+#bar::before { left: -14px; } #bar::after { right: -14px; }
+.g { position: absolute; top: 0; width: 289px; height: 350px; margin-left: -144.5px; perspective: 900px; cursor: pointer; transition: left .75s var(--ease); }
 .g i {
-  position: absolute; inset: 0; background-repeat: no-repeat; transform-origin: 50% 4%;
-  transform: rotateY(-74deg);
-  filter: brightness(.82) drop-shadow(0 18px 18px rgba(0,0,0,.5));
-  transition: transform .75s var(--ease), filter .75s;
+  position: absolute; inset: 0; transform-origin: 50% 4%; transform: rotateY(-74deg);
+  filter: brightness(.85) drop-shadow(0 18px 18px rgba(0,0,0,.5)); transition: transform .75s var(--ease), filter .75s;
 }
-.g.face i { transform: rotateY(0deg); filter: brightness(1) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
+.g.face i { transform: none; filter: brightness(1.05) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
+.g .hook { position: absolute; left: 114.5px; top: 2px; width: 62px; }
+.g .cloth { position: absolute; left: 6.5px; top: 36px; width: 276px; }
+#cap { position: absolute; top: 366px; width: 300px; margin-left: -150px; text-align: center; direction: rtl; font-size: 15px; line-height: 1.6; color: var(--mute); pointer-events: none; transition: left .75s var(--ease); }
+#cap b { display: block; color: var(--ink); font-weight: 500; font-size: 17px; }
+.go { margin: 0 0 clamp(18px, 4vh, 40px); padding: 0 30px; height: 48px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 500; transition: background .2s; }
+.go:hover { background: #fff; }
 
-/* Caption */
-#cap {
-  position: absolute; top: 552px; transform: translateX(-50%); text-align: center;
-  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
-  white-space: nowrap; pointer-events: none; opacity: 0;
-  transition: left .75s var(--ease), opacity .35s;
-}
-#cap b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
-/* Scoped to the closed state: an #id rule would otherwise outrank .dimmer */
-body:not(.open) #cap.on { opacity: 1; }
-
-/* Carries both the .dim and .pill transitions; one would override the other */
-#avail {
-  position: absolute; left: 50%; top: 790px; transform: translateX(-50%);
-  transition: opacity .7s var(--ease), filter .7s, background .25s, color .25s;
-}
+/* Detail over the rail */
+#det { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: #111113; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.open #det { opacity: 1; visibility: visible; transition: opacity .4s; }
+#big { height: min(76%, 600px); aspect-ratio: 640/700; justify-self: end; margin-inline-end: 40px; position: relative; min-width: 0; }
+#big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.05) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+#info { padding-inline-start: 40px; display: grid; gap: 18px; justify-items: start; }
+#info h2 { font-size: 36px; font-weight: 700; line-height: 1.3; }
+#info p { font-size: 19px; color: var(--mute); }
+#info .sizes button { border-color: rgba(241,239,236,.35); min-width: 48px; height: 44px; }
+#info .sizes button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+#info .sizes.ask button { border-color: #ff6b72; }
+#info .btn { background: var(--ink); color: var(--bg); min-width: 220px; }
+#info .btn:hover { background: #fff; }
+.x { width: 44px; height: 44px; display: grid; place-items: center; font-size: 28px; line-height: 1; }
+#det .x { position: absolute; top: 16px; inset-inline-end: 24px; }
 
 /* Marquee */
-#band {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: var(--red);
-  overflow: hidden; display: flex; align-items: center;
-}
-#band div {
-  display: flex; white-space: nowrap; font-size: 13px; font-weight: 600; letter-spacing: .14em;
-  animation: mq 22s linear infinite;
-}
-#band span { padding-right: 22px; }
+.band { height: 44px; background: var(--red); color: #fff; overflow: hidden; display: flex; align-items: center; direction: ltr; }
+.band div { display: flex; white-space: nowrap; font-size: 15px; font-weight: 500; animation: mq 40s linear infinite; }
+.band span { padding-right: 34px; }
 @keyframes mq { to { transform: translateX(-50%); } }
 
-/* Detail layer */
-#det { position: absolute; inset: 0; pointer-events: none; }
-body.open #det, body.open #det button { pointer-events: auto; }
-.hit { position: absolute; inset: 0; }
-#big, #big2 {
-  position: absolute; left: 50%; top: 244px; width: 473px; height: 492px; margin-left: -236.5px;
-  background-repeat: no-repeat; opacity: 0;
-}
-#big2 { pointer-events: none; }
-#big { transform-origin: 50% 4%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
-.arr {
-  position: absolute; top: 452px; width: 46px; height: 46px; border-radius: 50%;
-  border: 1px solid rgba(241,239,236,.5); display: grid; place-items: center; opacity: 0;
-  transition: opacity .4s .25s, background .2s, color .2s;
-}
-.arr:hover { background: var(--ink); color: var(--bg); }
-.arr svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-#prev { left: calc(50% - 300px); }
-#next { left: calc(50% + 254px); }
-#info {
-  position: absolute; left: 50%; top: 770px; transform: translateX(-50%); text-align: center;
-  opacity: 0; transition: opacity .5s .25s;
-}
-#num { font-size: 11px; letter-spacing: .16em; color: var(--mute); }
-#name { font: italic 400 40px/1.15 "Instrument Serif",serif; color: var(--ink); margin: 8px 0 6px; }
-#price { font-size: 13px; letter-spacing: .08em; color: var(--mute); margin-bottom: 18px; }
-#close { position: absolute; right: 46px; top: 46px; opacity: 0; transition: opacity .4s .25s; }
-body.open #info, body.open .arr, body.open #close { opacity: 1; }
+/* Stylist */
+.style { display: grid; grid-template-columns: 420px minmax(0,1fr); height: calc(100svh - var(--head)); min-height: 660px; max-height: 960px; background: #fff; }
+.walk { order: 2; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: linear-gradient(#fff 60%, #eceae5); }
+.walk h2, .shop h2 { font-size: 34px; font-weight: 700; line-height: 1.3; }
+.walk h2 { padding: 32px 44px 0; position: relative; z-index: 3; pointer-events: none; }
+#ring { flex: 1; position: relative; min-height: 0; direction: ltr; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#ring:active { cursor: grabbing; }
+.body { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; will-change: transform; height: var(--h); aspect-ratio: 640/1400; }
+.body::before { content: ""; position: absolute; left: 10%; right: 0; bottom: -1.5%; height: 5%; background: radial-gradient(closest-side, rgb(20 16 12/.32), rgb(20 16 12/0)); }
+.fit { position: absolute; inset: 0; }
+.fit img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
+.fit .t { top: 0; left: 0; width: 100%; }
+.fit .p { top: 27.86%; left: 50%; height: 60%; transform: translateX(-50%); }
+.fit .s { top: 85%; left: 25%; width: 50%; }
+.ctl { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 8px 34px 24px; direction: ltr; }
+.ctl > button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.ctl > button:hover { background: rgba(0,0,0,.06); }
+.ctl svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#ticks { flex: 1; display: flex; gap: 6px; }
+#ticks button { flex: 1; height: 44px; display: grid; align-items: center; }
+#ticks button::before { content: ""; height: 3px; background: linear-gradient(var(--text),var(--text)) 0/0 100% no-repeat #d9d5cd; }
+#ticks button[aria-current=true]::before { background-size: 100% 100%; }
+.playing #ticks button[aria-current=true]::before { animation: fill 5s linear; }
+@keyframes fill { from { background-size: 0 100%; } }
+.panel { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--line); }
+#rows { flex: 1; overflow-y: auto; padding: 8px 28px; scrollbar-width: thin; }
+.row { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.row .pic { aspect-ratio: 4/5; background: var(--card); position: relative; align-self: start; }
+.row .nm { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; font-size: 15px; }
+.row .nm span + span { white-space: nowrap; }
+.row .in { display: grid; gap: 9px; align-content: start; }
+.row .sizes { flex-wrap: nowrap; gap: 5px; }
+.row .sizes button { flex: 0 1 46px; min-width: 0; padding: 0; }
+.types button { font-size: 13px; padding: 5px 0; margin-inline-end: 10px; color: var(--soft); border-bottom: 1px solid transparent; }
+.types button[aria-pressed=true] { color: var(--text); font-weight: 500; border-color: var(--text); }
+.foot { padding: 16px 28px 24px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.foot div { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; }
+.foot p { color: var(--red); font-size: 14px; }
 
-/* Arabic names and prices: letter-spacing would break the joined letters */
-#cap, #price { font-family: "Tajawal",sans-serif; letter-spacing: 0; font-size: 15px; }
-#name { font: 400 40px/1.15 "Aref Ruqaa",serif; margin-bottom: 18px; }
+/* Product pictures */
+.pic img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
+.pic .fit { inset: 5% auto 5% 50%; height: 90%; aspect-ratio: 640/1240; transform: translateX(-50%); }
+.pic .fit img { inset: auto; object-fit: fill; height: auto; }
+.pic .fit .t { top: 0; left: 0; width: 100%; }
+.pic .fit .p { top: 31.45%; left: 50%; width: auto; height: 67.74%; }
 
-/* Portrait screens. --dy shifts the rail group, --dd the detail group (set in fit()) */
-.tall #art { overflow: hidden; }
-.tall #about, .tall #contact, .tall #close { top: 16px; padding: 14px 0; }
-.tall #about { left: 24px; }
-.tall #contact, .tall #close { right: 24px; }
-.tall #logo { top: 74px; white-space: nowrap; }
-.tall #rail { left: 34px; right: 34px; top: calc(254px + var(--dy)); }
-.tall #rack { width: 100%; height: 100%; touch-action: none; }
-.tall .g { top: calc(236px + var(--dy)); pointer-events: none; }
-.tall #cap { top: calc(552px + var(--dy)); font-size: 19px; }
-.tall #avail { top: auto; bottom: 104px; }
-.tall #band { height: 54px; }
-.tall #band div { font-size: 16px; }
-.tall .ui { font-size: 15px; }
-.tall .pill { height: 46px; padding: 0 26px; }
-.tall #det { touch-action: none; }
-.tall #big, .tall #big2 { top: calc(244px + var(--dd)); }
-.tall .arr { top: calc(452px + var(--dd)); }
-.tall #prev { left: 10px; }
-.tall #next { left: auto; right: 10px; }
-.tall #info { top: calc(736px + var(--dd)); white-space: nowrap; }
-.tall #num { font-size: 15px; }
-.tall #price { font-size: 19px; }
-@media (hover: none) {
-  .pill:hover, .arr:hover { background: none; color: inherit; }
+/* Shop */
+.shop { padding: 56px 32px 80px; max-width: 1440px; margin: 0 auto; }
+#tabs { position: sticky; top: var(--head); z-index: 10; display: flex; gap: 24px; overflow-x: auto; background: var(--paper); margin: 14px -32px 0; padding: 0 32px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+#tabs button { padding: 16px 0 13px; border-bottom: 3px solid transparent; white-space: nowrap; font-size: 16px; color: var(--soft); }
+#tabs button[aria-pressed=true] { color: var(--text); font-weight: 700; border-color: var(--red); }
+.shop h3 { font-size: 22px; font-weight: 700; margin: 40px 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 32px 18px; }
+.card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card .pic { aspect-ratio: 4/5; background: var(--card); position: relative; overflow: hidden; width: 100%; }
+.card .pic > * { transition: scale .6s var(--ease); }
+.card .nm { font-weight: 500; font-size: 16px; }
+.card .pr { color: var(--soft); font-size: 15px; margin-top: -6px; }
+.card .act { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.card .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
+.card .alt { background: none; color: var(--text); border: 1px solid var(--line); }
+.card .alt:hover { background: none; border-color: var(--text); }
+@media (hover: hover) { .card .pic:hover > * { scale: 1.04; } }
+footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-align: center; }
+
+/* Cart */
+#cart { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(440px, 100vw); height: 100dvh; max-height: none; max-width: none; border: 0; background: #fff; color: var(--text); }
+#cart[open] { display: flex; flex-direction: column; animation: slide .4s var(--ease); }
+@keyframes slide { from { transform: translateX(-100%); } }
+#cart::backdrop { background: rgba(11,11,12,.55); }
+#cart header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+#cart h2 { font-size: 22px; }
+#lines { flex: 1; overflow-y: auto; padding: 0 24px; }
+.line { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.line .pic { aspect-ratio: 4/5; background: var(--card); position: relative; }
+.line b { font-weight: 500; display: block; }
+.line small { color: var(--soft); font-size: 14px; display: block; margin: 2px 0 8px; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); }
+.qty button { width: 38px; height: 36px; font-size: 18px; }
+.qty span { min-width: 24px; text-align: center; }
+.line > div:last-child { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; white-space: nowrap; }
+.line .rm { color: var(--soft); font-size: 14px; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+.empty { padding: 60px 0; text-align: center; color: var(--soft); }
+#cart .foot { padding: 18px 24px 24px; }
+#toast { position: fixed; z-index: 40; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: #fff; padding: 12px 24px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1100px) { .style { grid-template-columns: 370px minmax(0,1fr); } }
+@media (max-width: 860px) {
+  :root { --head: 58px; }
+  .top { padding: 0 18px; justify-content: space-between; }
+  .top nav { display: none; }
+  .logo { font-size: 23px; }
+  .hero h1 { font-size: 46px; }
+  .style { display: flex; flex-direction: column; height: auto; max-height: none; }
+  .walk { order: 0; height: 74svh; min-height: 480px; max-height: 720px; }
+  .walk h2 { padding: 26px 18px 0; }
+  .walk h2, .shop h2 { font-size: 28px; }
+  .ctl { padding: 4px 8px 10px; gap: 6px; }
+  .panel { border: 0; border-top: 1px solid var(--line); }
+  #rows { padding: 4px 18px; overflow: visible; }
+  .foot { padding: 16px 18px 24px; }
+  .sizes button { min-width: 44px; height: 44px; }
+  .sw button { width: 38px; height: 38px; }
+  .types button { padding: 9px 0; }
+  .shop { padding: 40px 18px 60px; }
+  #tabs { margin: 10px -18px 0; padding: 0 18px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
+  .card .sizes { gap: 4px; flex-wrap: nowrap; }
+  .card .sizes button { flex: 1; min-width: 0; padding: 0; height: 42px; }
+  .card .sizes.six { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .card .act { grid-template-columns: 1fr; }
+  #det { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; }
+  #big { height: auto; width: 100%; aspect-ratio: auto; align-self: stretch; margin: 50px 0 8px; }
+  #info { padding: 0 20px 20px; justify-items: center; gap: 12px; }
+  #info h2 { font-size: 26px; }
+  #info .sizes, #info .sw { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
-<div id="art">
-  <div id="about" class="ui dim">About</div>
-  <div id="logo" class="dim">MK STORE</div>
-  <div id="contact" class="ui dim dimmer">Contact</div>
-  <div id="rail" class="dim"></div>
-  <div id="rack" class="dim"></div>
-  <div id="cap" class="dimmer" lang="ar" dir="rtl"><b></b><span></span></div>
-  <button id="avail" class="pill ui dim dimmer">See availability</button>
-  <div id="band" class="dimmer"><div></div></div>
-  <div id="det" inert>
-    <div class="hit"></div>
-    <div id="big2"></div>
-    <div id="big"></div>
-    <button id="prev" class="arr" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
-    <button id="next" class="arr" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
-    <div id="info">
-      <div id="num"></div>
-      <div id="name" lang="ar" dir="rtl"></div>
-      <div id="price" lang="ar" dir="rtl"></div>
-      <button class="pill ui">See availability</button>
-    </div>
-    <button id="close" class="ui">Close</button>
-  </div>
-</div>
-<script>
-// Two sprite sheets with the same 5 x 2 cell geometry
-const WEAR = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_130252_7b1b8485-d5c5-440c-8921-f5ae01054c6a.png&w=2048&q=90';
-const SUITS = './images/suits.webp';
-const SW = 2048, SH = 1360, CW = 409.6, CH = 530, ROWY = [80, 700], PAD = 50, BW = CW + 2 * PAD;
+<header class="top">
+  <a class="logo" href="#top">MK STORE</a>
+  <nav aria-label="الأقسام">
+    <a href="#style">نسّق لبستك</a>
+    <a href="#shop" data-cat="formal">رسمي</a>
+    <a href="#shop" data-cat="casual">كاجوال</a>
+    <a href="#shop" data-cat="pants">بناطيل</a>
+    <a href="#shop" data-cat="shoes">أحذية</a>
+  </nav>
+  <button class="bag" id="bag" aria-label="السلة"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/></svg><b id="count" hidden></b></button>
+</header>
 
-// Rail order. cell: position on the sheet; clip: traced outline in % of the padded 509.6 x 530 crop box
-const P = [
-  { name: 'تيشيرت رمادي بجمجمة', price: '75,000 د.ع', sheet: WEAR, cell: 0,
-    clip: 'polygon(52.98% 2.08%,51.41% 3.96%,51.81% 3.96%,52.98% 2.45%,55.34% 2.45%,56.12% 3.21%,56.12% 5.47%,54.55% 7.17%,54.36% 9.25%,51.61% 10.38%,47.88% 15.09%,45.92% 16.60%,44.74% 16.60%,31.20% 23.40%,29.24% 25.28%,25.51% 30.94%,14.13% 53.58%,25.51% 60.19%,28.85% 61.70%,28.26% 82.45%,28.65% 96.79%,45.33% 96.79%,49.25% 96.42%,52.00% 95.66%,56.51% 95.66%,62.60% 96.79%,79.47% 96.79%,80.06% 90.38%,79.87% 61.89%,94.39% 53.77%,83.99% 32.08%,79.47% 24.72%,75.94% 22.26%,64.76% 16.79%,63.58% 16.79%,60.24% 13.96%,59.26% 12.08%,57.50% 10.19%,54.95% 9.25%,54.95% 7.17%,56.71% 5.09%,56.71% 3.58%,55.14% 1.89%)' },
-  { name: 'جاكيت كحلي', price: 'السعر عند الطلب', sheet: SUITS, cell: 0,
-    clip: 'polygon(50.33% 2.92%,48.96% 3.11%,47.19% 4.81%,47.19% 5.19%,47.78% 5.38%,49.16% 3.87%,50.73% 3.68%,52.10% 5.00%,51.90% 6.51%,50.33% 8.21%,50.33% 10.28%,49.94% 10.66%,49.16% 10.66%,48.18% 11.04%,46.41% 12.55%,45.43% 13.87%,43.47% 14.62%,41.50% 16.89%,41.11% 18.02%,37.97% 20.85%,33.07% 23.68%,32.67% 23.68%,28.94% 25.57%,26.20% 26.51%,25.41% 27.64%,25.02% 29.15%,25.02% 30.85%,24.23% 32.74%,24.23% 34.25%,23.84% 35.38%,23.65% 38.58%,23.25% 40.28%,22.86% 46.32%,22.66% 46.51%,22.66% 48.77%,22.47% 48.96%,22.47% 51.23%,22.27% 51.42%,22.27% 56.13%,22.08% 56.32%,22.08% 58.21%,21.68% 60.09%,21.68% 63.11%,21.49% 63.30%,21.29% 74.06%,21.49% 74.25%,21.49% 83.68%,21.68% 83.87%,21.68% 87.08%,21.88% 87.26%,21.88% 91.04%,22.08% 91.23%,22.08% 92.55%,23.06% 93.30%,23.45% 93.30%,24.04% 92.74%,27.18% 91.42%,28.75% 91.42%,28.94% 91.23%,30.71% 91.42%,30.91% 91.60%,31.30% 95.38%,33.26% 95.57%,33.46% 95.75%,40.52% 95.75%,43.66% 95.19%,44.84% 94.62%,46.21% 93.49%,47.39% 91.79%,48.57% 88.96%,49.16% 89.15%,49.74% 91.42%,57.40% 91.42%,57.99% 88.58%,58.38% 88.21%,58.77% 88.21%,59.56% 89.91%,61.13% 92.17%,62.70% 93.68%,65.25% 94.81%,68.98% 94.81%,69.17% 94.62%,70.94% 94.62%,71.13% 94.43%,73.49% 94.25%,74.47% 93.11%,74.08% 90.09%,74.27% 89.91%,75.26% 90.09%,76.82% 88.58%,78.59% 88.58%,80.16% 88.96%,81.14% 89.53%,81.93% 89.53%,82.12% 89.15%,82.12% 88.21%,81.93% 88.02%,81.93% 80.28%,81.73% 80.09%,81.73% 77.08%,81.34% 76.32%,81.73% 71.98%,81.34% 70.09%,81.34% 68.21%,81.14% 68.02%,80.75% 63.30%,80.36% 61.98%,79.96% 55.94%,79.18% 52.55%,79.18% 51.60%,78.39% 48.77%,77.81% 41.98%,77.22% 39.34%,77.02% 36.51%,76.04% 31.79%,75.65% 31.04%,75.26% 28.96%,74.47% 27.26%,74.08% 25.38%,73.69% 24.62%,73.10% 24.25%,61.72% 20.47%,58.97% 18.77%,58.38% 18.21%,57.59% 16.70%,56.81% 15.94%,56.61% 15.00%,56.02% 14.62%,56.02% 14.25%,55.04% 12.74%,53.67% 11.42%,52.49% 10.85%,50.92% 10.47%,50.92% 8.77%,52.69% 6.51%,52.69% 4.62%,51.51% 3.30%)' },
-  { name: 'تيشيرت أسود', price: '60,000 د.ع', sheet: WEAR, cell: 1,
-    clip: 'polygon(53.85% 1.89%,52.47% 2.83%,51.88% 3.96%,52.28% 3.96%,53.45% 2.45%,55.61% 2.45%,56.59% 3.58%,56.59% 5.28%,54.83% 7.17%,54.83% 9.25%,52.47% 10.00%,50.90% 11.51%,49.14% 14.34%,46.39% 16.60%,45.41% 16.60%,35.60% 21.51%,30.89% 24.53%,26.77% 31.13%,26.37% 32.64%,21.86% 41.32%,15.97% 54.34%,24.80% 59.81%,29.51% 62.08%,28.53% 86.23%,28.53% 94.91%,28.92% 96.79%,44.62% 96.79%,48.55% 96.42%,52.28% 95.47%,57.77% 95.47%,60.32% 96.23%,64.05% 96.60%,80.73% 96.79%,80.93% 71.51%,80.53% 62.08%,93.88% 54.53%,93.88% 53.96%,92.90% 52.64%,92.90% 51.13%,83.87% 32.08%,79.55% 24.72%,75.63% 21.89%,71.11% 20.00%,64.84% 16.60%,63.85% 16.60%,61.89% 15.28%,58.16% 10.38%,55.22% 9.25%,55.22% 7.55%,56.79% 5.66%,57.18% 3.77%,55.81% 2.08%)' },
-  { name: 'جاكيت رمادي', price: 'السعر عند الطلب', sheet: SUITS, cell: 1,
-    clip: 'polygon(50.14% 2.92%,48.76% 3.11%,47.00% 4.81%,47.00% 5.19%,47.59% 5.38%,48.96% 3.87%,50.53% 3.68%,51.90% 5.00%,51.71% 6.51%,50.14% 8.21%,50.14% 10.28%,49.74% 10.66%,48.96% 10.66%,47.98% 11.04%,46.21% 12.55%,45.23% 13.87%,43.27% 14.62%,41.31% 16.89%,40.91% 18.02%,37.77% 20.85%,32.87% 23.68%,32.48% 23.68%,28.75% 25.57%,26.00% 26.51%,25.22% 27.64%,24.82% 29.15%,24.82% 30.85%,24.04% 32.74%,24.04% 34.25%,23.65% 35.38%,23.45% 38.58%,23.06% 40.28%,22.66% 46.32%,22.47% 46.51%,22.47% 48.77%,22.27% 48.96%,22.27% 51.23%,22.08% 51.42%,22.08% 56.13%,21.88% 56.32%,21.88% 58.21%,21.49% 60.09%,21.49% 63.11%,21.29% 63.30%,21.09% 74.06%,21.29% 74.25%,21.29% 83.68%,21.49% 83.87%,21.49% 87.08%,21.68% 87.26%,21.68% 91.04%,21.88% 91.23%,21.88% 92.55%,22.86% 93.30%,23.25% 93.30%,23.84% 92.74%,26.98% 91.42%,28.55% 91.42%,28.75% 91.23%,30.51% 91.42%,30.71% 91.60%,31.10% 95.38%,33.07% 95.57%,33.26% 95.75%,40.33% 95.75%,43.47% 95.19%,44.64% 94.62%,46.02% 93.49%,47.19% 91.79%,48.37% 88.96%,48.96% 89.15%,49.55% 91.42%,57.20% 91.42%,57.79% 88.58%,58.18% 88.21%,58.58% 88.21%,59.36% 89.91%,60.93% 92.17%,62.50% 93.68%,65.05% 94.81%,68.78% 94.81%,68.98% 94.62%,70.74% 94.62%,70.94% 94.43%,73.29% 94.25%,74.27% 93.11%,73.88% 90.09%,74.08% 89.91%,75.06% 90.09%,76.63% 88.58%,78.39% 88.58%,79.96% 88.96%,80.95% 89.53%,81.73% 89.53%,81.93% 89.15%,81.93% 88.21%,81.73% 88.02%,81.73% 80.28%,81.53% 80.09%,81.53% 77.08%,81.14% 76.32%,81.53% 71.98%,81.14% 70.09%,81.14% 68.21%,80.95% 68.02%,80.55% 63.30%,80.16% 61.98%,79.77% 55.94%,78.98% 52.55%,78.98% 51.60%,78.20% 48.77%,77.61% 41.98%,77.02% 39.34%,76.82% 36.51%,75.84% 31.79%,75.45% 31.04%,75.06% 28.96%,74.27% 27.26%,73.88% 25.38%,73.49% 24.62%,72.90% 24.25%,61.52% 20.47%,58.77% 18.77%,58.18% 18.21%,57.40% 16.70%,56.61% 15.94%,56.42% 15.00%,55.83% 14.62%,55.83% 14.25%,54.85% 12.74%,53.47% 11.42%,52.30% 10.85%,50.73% 10.47%,50.73% 8.77%,52.49% 6.51%,52.49% 4.62%,51.31% 3.30%)' },
-  { name: 'تيشيرت أبيض', price: '60,000 د.ع', sheet: WEAR, cell: 2,
-    clip: 'polygon(49.61% 1.89%,48.43% 2.45%,47.45% 3.96%,47.84% 3.96%,49.02% 2.45%,51.18% 2.45%,52.16% 3.40%,52.16% 5.28%,50.59% 6.98%,50.39% 9.25%,47.65% 10.38%,46.27% 11.70%,44.31% 14.72%,42.15% 16.42%,40.78% 16.60%,30.57% 21.70%,26.45% 24.53%,22.33% 31.32%,12.52% 52.08%,13.70% 54.53%,25.67% 61.51%,24.69% 86.79%,24.69% 95.28%,25.08% 96.79%,32.34% 96.42%,42.35% 96.60%,47.25% 95.85%,51.57% 95.85%,56.08% 96.60%,67.66% 96.42%,75.71% 96.79%,76.10% 96.42%,76.30% 83.21%,75.31% 61.51%,89.44% 53.77%,89.64% 53.21%,87.68% 49.81%,79.24% 31.70%,75.12% 24.91%,71.39% 22.08%,58.24% 15.85%,56.48% 14.15%,53.73% 10.38%,50.98% 9.25%,50.98% 7.17%,52.55% 5.47%,52.75% 3.58%,51.77% 2.26%)' },
-  { name: 'جاكيت أزرق فاتح', price: 'السعر عند الطلب', sheet: SUITS, cell: 2,
-    clip: 'polygon(50.33% 2.92%,48.96% 3.11%,47.19% 4.81%,47.19% 5.19%,47.78% 5.38%,49.16% 3.87%,50.73% 3.68%,52.10% 5.00%,51.90% 6.51%,50.33% 8.21%,50.33% 10.28%,49.94% 10.66%,49.16% 10.66%,48.18% 11.04%,46.41% 12.55%,45.43% 13.87%,43.47% 14.62%,41.50% 16.89%,41.11% 18.02%,37.97% 20.85%,33.07% 23.68%,32.67% 23.68%,28.94% 25.57%,26.20% 26.51%,25.41% 27.64%,25.02% 29.15%,25.02% 30.85%,24.23% 32.74%,24.23% 34.25%,23.84% 35.38%,23.65% 38.58%,23.25% 40.28%,22.86% 46.32%,22.66% 46.51%,22.66% 48.77%,22.47% 48.96%,22.47% 51.23%,22.27% 51.42%,22.27% 56.13%,22.08% 56.32%,22.08% 58.21%,21.68% 60.09%,21.68% 63.11%,21.49% 63.30%,21.29% 74.06%,21.49% 74.25%,21.49% 83.68%,21.68% 83.87%,21.68% 87.08%,21.88% 87.26%,21.88% 91.04%,22.08% 91.23%,22.08% 92.55%,23.06% 93.30%,23.45% 93.30%,24.04% 92.74%,27.18% 91.42%,28.75% 91.42%,28.94% 91.23%,30.71% 91.42%,30.91% 91.60%,31.30% 95.38%,33.26% 95.57%,33.46% 95.75%,40.52% 95.75%,43.66% 95.19%,44.84% 94.62%,46.21% 93.49%,47.39% 91.79%,48.57% 88.96%,49.16% 89.15%,49.74% 91.42%,57.40% 91.42%,57.99% 88.58%,58.38% 88.21%,58.77% 88.21%,59.56% 89.91%,61.13% 92.17%,62.70% 93.68%,65.25% 94.81%,68.98% 94.81%,69.17% 94.62%,70.94% 94.62%,71.13% 94.43%,73.49% 94.25%,74.47% 93.11%,74.08% 90.09%,74.27% 89.91%,75.26% 90.09%,76.82% 88.58%,78.59% 88.58%,80.16% 88.96%,81.14% 89.53%,81.93% 89.53%,82.12% 89.15%,82.12% 88.21%,81.93% 88.02%,81.93% 80.28%,81.73% 80.09%,81.73% 77.08%,81.34% 76.32%,81.73% 71.98%,81.34% 70.09%,81.34% 68.21%,81.14% 68.02%,80.75% 63.30%,80.36% 61.98%,79.96% 55.94%,79.18% 52.55%,79.18% 51.60%,78.39% 48.77%,77.81% 41.98%,77.22% 39.34%,77.02% 36.51%,76.04% 31.79%,75.65% 31.04%,75.26% 28.96%,74.47% 27.26%,74.08% 25.38%,73.69% 24.62%,73.10% 24.25%,61.72% 20.47%,58.97% 18.77%,58.38% 18.21%,57.59% 16.70%,56.81% 15.94%,56.61% 15.00%,56.02% 14.62%,56.02% 14.25%,55.04% 12.74%,53.67% 11.42%,52.49% 10.85%,50.92% 10.47%,50.92% 8.77%,52.69% 6.51%,52.69% 4.62%,51.51% 3.30%)' },
-  { name: 'تيشيرت رمادي بقلب', price: '75,000 د.ع', sheet: WEAR, cell: 8,
-    clip: 'polygon(45.96% 1.32%,44.00% 3.02%,44.19% 3.40%,45.96% 1.70%,47.53% 1.70%,48.90% 2.83%,48.90% 4.53%,47.14% 6.42%,46.94% 8.68%,44.00% 9.81%,41.64% 13.21%,38.70% 15.85%,37.32% 16.04%,23.98% 22.64%,21.62% 24.72%,17.90% 30.75%,7.30% 51.70%,21.62% 59.62%,20.84% 75.09%,21.04% 98.87%,33.59% 98.68%,38.50% 99.25%,44.39% 98.30%,50.08% 98.30%,53.61% 99.06%,62.64% 98.68%,72.84% 99.06%,73.23% 98.87%,73.63% 88.68%,73.04% 60.00%,86.77% 52.26%,86.77% 51.70%,76.77% 31.51%,73.04% 25.28%,69.90% 22.45%,57.14% 16.04%,55.97% 16.04%,53.22% 13.77%,50.47% 9.81%,47.53% 8.68%,47.53% 6.42%,49.10% 4.91%,49.49% 3.40%,48.12% 1.51%,46.94% 1.13%)' },
-  { name: 'جاكيت كاكي', price: 'السعر عند الطلب', sheet: SUITS, cell: 3,
-    clip: 'polygon(50.14% 2.92%,48.76% 3.11%,47.00% 4.81%,47.00% 5.19%,47.59% 5.38%,48.96% 3.87%,50.53% 3.68%,51.90% 5.00%,51.71% 6.51%,50.14% 8.21%,50.14% 10.28%,49.74% 10.66%,48.96% 10.66%,47.98% 11.04%,46.21% 12.55%,45.23% 13.87%,43.27% 14.62%,41.31% 16.89%,40.91% 18.02%,37.77% 20.85%,32.87% 23.68%,32.48% 23.68%,28.75% 25.57%,26.00% 26.51%,25.22% 27.64%,24.82% 29.15%,24.82% 30.85%,24.04% 32.74%,24.04% 34.25%,23.65% 35.38%,23.45% 38.58%,23.06% 40.28%,22.66% 46.32%,22.47% 46.51%,22.47% 48.77%,22.27% 48.96%,22.27% 51.23%,22.08% 51.42%,22.08% 56.13%,21.88% 56.32%,21.88% 58.21%,21.49% 60.09%,21.49% 63.11%,21.29% 63.30%,21.09% 74.06%,21.29% 74.25%,21.29% 83.68%,21.49% 83.87%,21.49% 87.08%,21.68% 87.26%,21.68% 91.04%,21.88% 91.23%,21.88% 92.55%,22.86% 93.30%,23.25% 93.30%,23.84% 92.74%,26.98% 91.42%,28.55% 91.42%,28.75% 91.23%,30.51% 91.42%,30.71% 91.60%,31.10% 95.38%,33.07% 95.57%,33.26% 95.75%,40.33% 95.75%,43.47% 95.19%,44.64% 94.62%,46.02% 93.49%,47.19% 91.79%,48.37% 88.96%,48.96% 89.15%,49.55% 91.42%,57.20% 91.42%,57.79% 88.58%,58.18% 88.21%,58.58% 88.21%,59.36% 89.91%,60.93% 92.17%,62.50% 93.68%,65.05% 94.81%,68.78% 94.81%,68.98% 94.62%,70.74% 94.62%,70.94% 94.43%,73.29% 94.25%,74.27% 93.11%,73.88% 90.09%,74.08% 89.91%,75.06% 90.09%,76.63% 88.58%,78.39% 88.58%,79.96% 88.96%,80.95% 89.53%,81.73% 89.53%,81.93% 89.15%,81.93% 88.21%,81.73% 88.02%,81.73% 80.28%,81.53% 80.09%,81.53% 77.08%,81.14% 76.32%,81.53% 71.98%,81.14% 70.09%,81.14% 68.21%,80.95% 68.02%,80.55% 63.30%,80.16% 61.98%,79.77% 55.94%,78.98% 52.55%,78.98% 51.60%,78.20% 48.77%,77.61% 41.98%,77.02% 39.34%,76.82% 36.51%,75.84% 31.79%,75.45% 31.04%,75.06% 28.96%,74.27% 27.26%,73.88% 25.38%,73.49% 24.62%,72.90% 24.25%,61.52% 20.47%,58.77% 18.77%,58.18% 18.21%,57.40% 16.70%,56.61% 15.94%,56.42% 15.00%,55.83% 14.62%,55.83% 14.25%,54.85% 12.74%,53.47% 11.42%,52.30% 10.85%,50.73% 10.47%,50.73% 8.77%,52.49% 6.51%,52.49% 4.62%,51.31% 3.30%)' },
-  { name: 'هودي أسود بسحّاب', price: '150,000 د.ع', sheet: WEAR, cell: 9,
-    clip: 'polygon(45.25% 1.51%,43.29% 3.21%,43.49% 3.58%,45.25% 1.89%,47.02% 1.89%,48.19% 3.02%,48.19% 4.91%,46.43% 6.79%,46.43% 9.06%,43.29% 10.38%,34.46% 11.13%,29.75% 12.26%,28.57% 13.77%,28.18% 15.85%,25.63% 20.94%,25.63% 22.26%,20.13% 25.85%,16.60% 32.64%,13.27% 43.40%,10.32% 55.47%,7.18% 73.77%,6.59% 79.81%,6.59% 87.36%,7.18% 91.13%,8.56% 92.64%,8.36% 97.55%,8.75% 98.11%,16.60% 98.87%,17.97% 93.40%,19.15% 92.45%,19.94% 90.75%,21.70% 90.94%,22.88% 96.98%,23.47% 97.36%,35.44% 96.23%,45.45% 96.42%,46.04% 98.11%,46.62% 97.92%,46.62% 96.60%,47.41% 96.23%,56.44% 96.23%,69.00% 97.36%,69.58% 96.60%,70.57% 91.13%,72.33% 90.94%,73.31% 92.83%,74.29% 93.58%,75.86% 99.06%,83.32% 98.30%,83.71% 97.92%,83.71% 92.83%,84.89% 91.51%,85.48% 88.87%,85.68% 81.13%,85.09% 72.83%,82.34% 55.66%,79.20% 42.45%,76.06% 32.26%,72.72% 25.85%,67.43% 22.26%,67.43% 20.94%,66.05% 18.87%,64.29% 13.02%,61.73% 11.70%,56.83% 10.94%,50.35% 10.57%,48.98% 9.62%,47.02% 9.25%,46.82% 6.98%,48.59% 5.09%,48.78% 3.21%,47.21% 1.51%)' },
-  { name: 'جاكيت أسود', price: 'السعر عند الطلب', sheet: SUITS, cell: 4,
-    clip: 'polygon(49.55% 2.92%,48.57% 3.30%,47.39% 4.62%,47.39% 5.19%,47.98% 5.19%,49.35% 3.68%,49.94% 3.49%,50.92% 3.68%,51.90% 4.62%,52.10% 6.13%,50.33% 8.21%,50.33% 10.28%,47.78% 11.23%,45.43% 13.87%,44.45% 14.06%,43.27% 14.81%,42.88% 14.81%,42.68% 15.75%,42.09% 16.13%,41.31% 17.45%,37.77% 20.28%,32.48% 23.30%,27.57% 25.57%,26.00% 25.94%,25.41% 26.51%,24.82% 27.83%,24.43% 30.47%,23.45% 32.74%,23.45% 33.49%,22.47% 36.51%,22.47% 40.66%,22.27% 40.85%,22.27% 42.92%,21.68% 45.57%,21.49% 55.00%,21.29% 55.19%,21.09% 58.21%,20.90% 58.40%,20.70% 67.26%,20.51% 67.45%,20.51% 70.28%,20.31% 70.47%,20.11% 74.62%,19.92% 74.81%,19.92% 81.79%,20.11% 81.98%,20.11% 84.43%,20.31% 84.62%,20.70% 92.55%,20.90% 92.74%,22.27% 92.74%,24.43% 91.79%,27.77% 91.42%,29.53% 91.98%,29.73% 94.62%,30.32% 95.00%,33.46% 95.19%,33.65% 95.38%,40.91% 95.57%,43.86% 95.00%,45.82% 93.87%,47.39% 92.36%,48.57% 90.47%,49.16% 90.66%,49.35% 92.55%,57.01% 92.55%,57.59% 90.09%,58.18% 89.91%,58.58% 90.85%,60.15% 93.11%,62.11% 94.62%,64.46% 95.19%,67.60% 95.19%,67.80% 95.00%,71.13% 94.81%,72.12% 94.43%,72.12% 91.98%,72.90% 91.79%,74.27% 90.47%,75.06% 90.09%,77.02% 89.72%,78.59% 90.09%,79.57% 90.66%,80.55% 90.47%,80.36% 87.26%,80.16% 87.08%,80.36% 78.58%,80.16% 78.40%,80.16% 75.94%,79.96% 75.75%,79.96% 71.60%,79.57% 69.72%,78.98% 62.17%,78.20% 59.72%,78.00% 55.38%,77.02% 50.85%,76.82% 45.38%,76.63% 45.19%,76.63% 43.49%,76.43% 43.30%,76.24% 40.09%,76.04% 39.91%,76.04% 37.26%,75.84% 37.08%,75.65% 34.25%,75.06% 31.60%,75.06% 29.91%,74.47% 28.21%,74.47% 26.89%,74.27% 26.13%,73.69% 25.38%,70.74% 24.06%,69.17% 23.68%,61.91% 20.66%,59.75% 19.34%,57.99% 17.64%,57.20% 16.51%,57.01% 15.19%,56.02% 14.43%,54.65% 12.17%,53.47% 11.23%,52.10% 10.66%,51.31% 10.66%,50.92% 10.28%,50.92% 8.77%,52.30% 7.26%,52.88% 5.38%,52.69% 4.43%,51.90% 3.49%,50.73% 2.92%)' }
+<main id="top">
+  <section class="hero" id="hero">
+    <h1 class="logo">MK STORE</h1>
+    <div class="dept" id="dept"><button data-d="formal" aria-pressed="true">رسمي</button><button data-d="casual" aria-pressed="false">كاجوال</button></div>
+    <div class="railbox" id="railbox"><div id="stage"><div id="bar"></div><div id="rack"></div><div id="cap"><b></b><span></span></div></div></div>
+    <a class="go" href="#style">نسّق لبستك</a>
+    <div id="det" inert>
+      <div id="big"></div>
+      <div id="info"></div>
+      <button class="x" id="shut" aria-label="إغلاق">×</button>
+    </div>
+  </section>
+  <div class="band" aria-hidden="true"><div></div></div>
+
+  <section class="style" id="style">
+    <div class="walk" id="walk">
+      <h2>نسّق لبستك</h2>
+      <div id="ring" tabindex="0" role="group" aria-label="اللبسات، استخدم الأسهم للتنقل"></div>
+      <div class="ctl">
+        <button id="prev" aria-label="اللبسة السابقة"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div id="ticks"></div>
+        <button id="auto" aria-label="حركة تلقائية" aria-pressed="false"><svg viewBox="0 0 24 24"><path/></svg></button>
+        <button id="next" aria-label="اللبسة التالية"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="rows"></div>
+      <div class="foot"><p id="msg" role="status" hidden></p><div><span>المجموع</span><span id="sum"></span></div><button class="btn" id="all">أضف اللبسة للسلة</button></div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop"><h2>المتجر</h2><div id="tabs"></div><div id="list"></div></section>
+</main>
+<footer><div class="logo">MK STORE</div></footer>
+
+<dialog id="cart" aria-labelledby="cart-t">
+  <header><h2 id="cart-t">السلة</h2><button class="x" id="cart-x" aria-label="إغلاق السلة">×</button></header>
+  <div id="lines"></div>
+  <div class="foot" id="cart-f"><div><span>المجموع</span><span id="total"></span></div><button class="btn" id="copy">انسخ الطلب</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* ---------- Products: edit names, prices and colours here ---------- */
+const COLORS = {
+  white: ['أبيض', '#f6f6f4'], black: ['أسود', '#232326'], navy: ['كحلي', '#21305a'], olive: ['زيتوني', '#58613c'],
+  burgundy: ['ماروني', '#6e1b2a'], beige: ['بيجي', '#d2c09c'], grey: ['رصاصي', '#8f9093'], charcoal: ['فحمي', '#47494e'],
+  sky: ['سمائي', '#a5c6e8'], pink: ['وردي', '#e6bcc2'], blue: ['أزرق', '#3f62a0'], lightblue: ['أزرق فاتح', '#90acc6'],
+  taupe: ['رمادي', '#988e8c'], khaki: ['كاكي', '#a4916d'], brown: ['بني', '#6b3d22'], tan: ['عسلي', '#b57a3e'],
+};
+const CLOTH = ['S', 'M', 'L', 'XL'], FEET = ['40', '41', '42', '43', '44', '45'];
+const PRODUCTS = {
+  suit:     { name: 'قاط',            type: 'قاط',      group: 'قاط رسمي',       price: 350000, slot: 'top',   dept: 'formal', colors: ['navy', 'black', 'taupe', 'lightblue', 'khaki'] },
+  shirt:    { name: 'قميص',           type: 'قميص',     group: 'قمصان',          price: 55000,  slot: 'top',   dept: 'formal', colors: ['white', 'sky', 'pink', 'beige', 'navy', 'black'] },
+  trousers: { name: 'بنطلون رسمي',    type: 'رسمي',     group: 'بناطيل رسمية',   price: 60000,  slot: 'pants', dept: 'formal', colors: ['black', 'charcoal', 'navy', 'grey', 'beige'] },
+  oxford:   { name: 'حذاء رسمي',      type: 'رسمي',     group: 'أحذية رسمية',    price: 120000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'tan'] },
+  loafer:   { name: 'حذاء لوفر',      type: 'لوفر',     group: 'أحذية لوفر',     price: 110000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'burgundy'] },
+  tee:      { name: 'تيشيرت',         type: 'تيشيرت',   group: 'تيشيرتات',       price: 60000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige', 'grey'] },
+  skull:    { name: 'تيشيرت جمجمة',   type: 'جمجمة',    group: 'تيشيرتات',       price: 75000,  slot: 'top',   dept: 'casual', colors: ['grey'] },
+  heart:    { name: 'تيشيرت قلب',     type: 'قلب',      group: 'تيشيرتات',       price: 75000,  slot: 'top',   dept: 'casual', colors: ['grey'] },
+  polo:     { name: 'بولو',           type: 'بولو',     group: 'بولو',           price: 50000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige'] },
+  hoodie:   { name: 'هودي بسحّاب',    type: 'هودي',     group: 'هوديات',         price: 150000, slot: 'top',   dept: 'casual', colors: ['black', 'navy', 'olive', 'burgundy', 'grey'] },
+  jeans:    { name: 'جينز',           type: 'جينز',     group: 'جينز',           price: 65000,  slot: 'pants', dept: 'casual', colors: ['blue', 'lightblue', 'black', 'grey', 'white'] },
+  sneaker:  { name: 'حذاء رياضي',     type: 'رياضي',    group: 'أحذية رياضية',   price: 90000,  slot: 'shoes', dept: 'casual', colors: ['white', 'black', 'grey', 'navy'] },
+};
+const RAIL = {
+  formal: ['suit-navy', 'shirt-white', 'suit-taupe', 'shirt-sky', 'suit-black', 'shirt-pink', 'suit-lightblue', 'shirt-black', 'suit-khaki', 'shirt-beige'],
+  casual: ['tee-white', 'hoodie-black', 'polo-navy', 'skull-grey', 'tee-olive', 'hoodie-burgundy', 'tee-black', 'heart-grey', 'polo-beige', 'hoodie-grey'],
+};
+// A suit already includes its trousers
+const LOOKS = [
+  { top: 'suit-navy', pants: 'trousers-grey', shoes: 'oxford-brown' },
+  { top: 'tee-white', pants: 'jeans-blue', shoes: 'sneaker-white' },
+  { top: 'shirt-sky', pants: 'trousers-charcoal', shoes: 'loafer-black' },
+  { top: 'hoodie-black', pants: 'jeans-grey', shoes: 'sneaker-black' },
+  { top: 'suit-taupe', pants: 'trousers-black', shoes: 'loafer-burgundy' },
+  { top: 'polo-olive', pants: 'trousers-beige', shoes: 'loafer-brown' },
+];
+const CATS = [
+  ['all', 'الكل', () => true], ['formal', 'رسمي', p => p.dept === 'formal'], ['casual', 'كاجوال', p => p.dept === 'casual'],
+  ['suits', 'قاط', p => p.group === 'قاط رسمي'], ['shirts', 'قمصان', p => p.group === 'قمصان'],
+  ['tees', 'تيشيرتات', p => p.group === 'تيشيرتات'], ['polos', 'بولو', p => p.group === 'بولو'], ['hoodies', 'هوديات', p => p.group === 'هوديات'],
+  ['pants', 'بناطيل', p => p.slot === 'pants'], ['shoes', 'أحذية', p => p.slot === 'shoes'],
 ];
 
-const N = P.length, SLOT = 108, OPEN = 86, CX = 750, EASE = 'cubic-bezier(.2,.8,.2,1)';
+/* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
-const art = $('art'), rack = $('rack'), cap = $('cap'), det = $('det'), big = $('big'), big2 = $('big2');
-let hov = -1, open = -1, closing = false;
+const src = f => `./images/shop/${f}.webp`;
+const split = id => id.split('-');
+const prod = id => PRODUCTS[split(id)[0]];
+const nameOf = id => `${prod(id).name} ${COLORS[split(id)[1]][0]}`;
+const money = n => `${n.toLocaleString('en-US')} د.ع`;
+const sizesOf = id => prod(id).slot === 'shoes' ? FEET : CLOTH;
+const isId = id => { const [k, c] = split(String(id)); return Object.hasOwn(PRODUCTS, k) && PRODUCTS[k].colors.includes(c); };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let tall = false, scale = 1, cx = CX, slotW = SLOT, gap = OPEN, dy = 0, dd = 0;
-function fit() {
-  // Not innerWidth: phones inflate it when content overflows the screen
-  const { clientWidth: vw, clientHeight: vh } = document.documentElement;
-  tall = vh > vw;
-  document.body.classList.toggle('tall', tall);
-  if (tall) { // portrait: fill the screen, at least 500 x 860 artboard px
-    scale = Math.min(vw / 500, vh / 860);
-    const w = vw / scale, h = vh / scale;
-    art.style.width = w + 'px';
-    art.style.height = h + 'px';
-    art.style.left = art.style.top = 0;
-    cx = w / 2;
-    slotW = Math.min(SLOT, (w - 116) / (N - 1));
-    gap = 110;
-    dy = (h - 860) * .3 - 30;
-    dd = (h - 860) * .4 - 110;
-  } else {
-    scale = Math.min(vw / 1500, vh / 1000);
-    art.style.width = art.style.height = '';
-    art.style.left = (vw - 1500 * scale) / 2 + 'px';
-    art.style.top = (vh - 1000 * scale) / 2 + 'px';
-    cx = CX; slotW = SLOT; gap = OPEN; dy = dd = 0;
-  }
-  art.style.transform = `scale(${scale})`;
-  art.style.setProperty('--dy', dy + 'px');
-  art.style.setProperty('--dd', dd + 'px');
-}
-addEventListener('resize', () => { fit(); layout(); });
-fit();
-
-// Map garment k's padded crop box onto the element's layout size, in px
-function paint(el, k) {
-  const sx = el.offsetWidth / BW, sy = el.offsetHeight / CH;
-  const { sheet, cell, clip } = P[k];
-  const x = (cell % 5) * CW - PAD, y = ROWY[Math.floor(cell / 5)];
-  el.style.backgroundImage = `url("${sheet}")`;
-  el.style.backgroundSize = `${SW * sx}px ${SH * sy}px`;
-  el.style.backgroundPosition = `${-x * sx}px ${-y * sy}px`;
-  el.style.clipPath = clip;
-}
-
-const G = P.map((_, k) => {
-  const g = document.createElement('div'), i = document.createElement('i');
-  g.className = 'g';
-  g.append(i);
-  rack.append(g);
-  paint(i, k);
-  g.addEventListener('pointerenter', () => { if (open < 0) setHov(k); });
-  g.addEventListener('click', () => openG(k));
-  return g;
-});
-rack.addEventListener('pointerleave', () => { if (open < 0 && !tall) setHov(-1); });
-
-// Portrait: swipe moves along the rail, tap faces a garment, tapping the faced one opens it
-let downX = null, swiped = false;
-const onSwipe = (el, fn) => {
-  el.addEventListener('pointerdown', e => { downX = e.clientX; swiped = false; });
-  el.addEventListener('pointerup', e => {
-    if (!tall || downX === null) return;
-    const dx = e.clientX - downX;
-    downX = null;
-    if (Math.abs(dx) < 30) return;
-    swiped = true;
-    fn(dx < 0 ? 1 : -1);
-  });
+const suitHTML = (c, lazy = '') => `<img class="p" src="${src('suitpants-' + c)}" alt="" ${lazy}><img class="t" src="${src('suit-' + c)}" alt="" ${lazy}>`;
+const picHTML = (id, lazy = '') => {
+  const [k, c] = split(id);
+  return k === 'suit' ? `<div class="fit">${suitHTML(c, lazy)}</div>` : `<img src="${src(id)}" alt="" ${lazy}>`;
 };
-const move = d => setHov(d > 0 ? Math.min(N - 1, hov + 1) : hov < 0 ? N - 1 : Math.max(0, hov - 1));
-onSwipe(rack, d => { if (open < 0) move(d); });
-onSwipe(det, d => step(d));
-rack.addEventListener('click', e => {
-  if (!tall || open >= 0 || swiped) return;
-  const x = e.clientX / scale, y = e.clientY / scale - dy;
-  if (y < 230 || y > 600) return;
-  if (hov >= 0 && Math.abs(x - cx) < 130) return openG(hov);
-  const dist = k => Math.abs(parseFloat(G[k].style.left) - x);
-  setHov(G.reduce((best, _, k) => dist(k) < dist(best) ? k : best, 0));
+const fitHTML = l => {
+  const [k, c] = split(l.top);
+  return `<img class="s" src="${src(l.shoes)}" alt="">` + (k === 'suit' ? suitHTML(c)
+    : `<img class="p" src="${src(l.pants)}" alt=""><img class="t" src="${src(l.top)}" alt="">`);
+};
+const swHTML = id => {
+  const [k, now] = split(id);
+  return `<div class="sw">${PRODUCTS[k].colors.map(c => `<button data-id="${k}-${c}" style="--c:${COLORS[c][1]}" aria-label="${COLORS[c][0]}" title="${COLORS[c][0]}" aria-pressed="${c === now}"></button>`).join('')}</div>`;
+};
+const szHTML = (id, now) => `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
+const press = (box, btn) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+function ask(box) { box.classList.remove('ask'); void box.offsetWidth; box.classList.add('ask'); }
+
+let toastT;
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2200); }
+
+/* ---------- Cart ---------- */
+const KEY = 'mk-store-cart';
+let cart = [];
+try {
+  cart = JSON.parse(localStorage.getItem(KEY) || '[]').filter(e => e && isId(e.id) && sizesOf(e.id).includes(e.size) && Number.isInteger(e.qty) && e.qty > 0 && e.qty < 100);
+} catch { cart = []; }
+function saveCart() {
+  try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {}
+  const n = cart.reduce((a, e) => a + e.qty, 0);
+  $('count').textContent = n;
+  $('count').hidden = !n;
+  $('bag').setAttribute('aria-label', n ? `السلة، ${n}` : 'السلة');
+  $('cart-f').hidden = !n;
+  $('total').textContent = money(cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0));
+  $('lines').innerHTML = n ? cart.map((e, i) => `<div class="line"><div class="pic">${picHTML(e.id)}</div>
+    <div><b>${nameOf(e.id)}</b><small>المقاس <bdi>${e.size}</bdi></small><div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
+    <div><span>${money(e.qty * prod(e.id).price)}</span><button class="rm" data-i="${i}" data-q="0">حذف</button></div></div>`).join('') : '<p class="empty">السلة فارغة</p>';
+}
+function add(items) {
+  for (const { id, size } of items) {
+    const e = cart.find(e => e.id === id && e.size === size);
+    if (e) e.qty = Math.min(99, e.qty + 1); else cart.push({ id, size, qty: 1 });
+  }
+  saveCart();
+  toast('أضيف إلى السلة');
+}
+$('lines').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]');
+  if (!b) return;
+  const i = +b.dataset.i, q = +b.dataset.q;
+  cart[i].qty = q ? Math.min(99, cart[i].qty + q) : 0;
+  cart = cart.filter(e => e.qty > 0);
+  saveCart();
+  ($('lines').querySelector(`[data-i="${i}"][data-q="${q}"]`) || $('cart-x')).focus();
+});
+$('bag').addEventListener('click', () => $('cart').showModal());
+$('cart-x').addEventListener('click', () => $('cart').close());
+$('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
+$('copy').addEventListener('click', async () => {
+  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)} - مقاس ${e.size} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const t = document.createElement('textarea');
+    t.value = text; $('cart').append(t); t.select();
+    ok = document.execCommand('copy'); t.remove();
+  }
+  $('copy').textContent = ok ? 'تم النسخ' : 'تعذّر النسخ';
+  setTimeout(() => $('copy').textContent = 'انسخ الطلب', 2000);
 });
 
+/* ---------- Rail ---------- */
+const rack = $('rack'), cap = $('cap'), stage = $('stage'), box = $('railbox');
+let rail = RAIL.formal, G = [], hov = 0, narrow = false, SW = 1500, slotW = 108, gap = 86, scale = 1;
+const cloth = id => src(id.replace('suit-', 'jacket-'));
+function hang(d) {
+  rail = RAIL[d];
+  rack.innerHTML = rail.map((id, k) => `<div class="g" data-k="${k}"><i><img class="hook" src="${src('hanger')}" alt=""><img class="cloth" src="${cloth(id)}" alt="" draggable="false"></i></div>`).join('');
+  G = [...rack.children];
+  hov = 4;
+  layout();
+}
+function sizeRail() {
+  const w = box.clientWidth, h = box.clientHeight;
+  narrow = w < 760;
+  scale = narrow ? Math.min(1.1, (h - 10) / 425) : Math.min(1.35, w / 1500, (h - 10) / 425);
+  SW = narrow ? w / scale : 1500;
+  slotW = narrow ? Math.min(108, (SW - 116) / 9) : 108;
+  gap = narrow ? 112 : 86;
+  stage.style.cssText = `width:${SW}px;transform:translate(${(w - SW * scale) / 2}px,${-212 * scale}px) scale(${scale})`;
+  $('bar').style.left = $('bar').style.right = narrow ? '28px' : '';
+}
 function layout() {
+  const mid = narrow ? hov : (rail.length - 1) / 2;
   G.forEach((g, k) => {
-    // In portrait the faced garment glides to the centre, as there is no room to open a gap in place
-    const mid = tall && hov >= 0 ? hov : (N - 1) / 2;
-    let x = cx + (k - mid) * slotW;
-    if (hov >= 0 && k !== hov) x += Math.sign(k - hov) * gap;
-    g.style.left = x + 'px';
+    g.style.left = SW / 2 + (k - mid) * slotW + Math.sign(k - hov) * gap + 'px';
     g.classList.toggle('face', k === hov);
   });
-  if (hov >= 0) {
-    cap.style.left = G[hov].style.left;
-    cap.firstChild.textContent = P[hov].name;
-    cap.lastChild.textContent = P[hov].price;
-  }
-  cap.classList.toggle('on', hov >= 0);
+  cap.style.left = G[hov].style.left;
+  cap.firstChild.textContent = nameOf(rail[hov]);
+  cap.lastChild.textContent = money(prod(rail[hov]).price);
 }
-function setHov(k) { hov = k; layout(); }
+const face = k => { hov = Math.max(0, Math.min(rail.length - 1, k)); layout(); };
+new ResizeObserver(() => { sizeRail(); layout(); }).observe(box);
+rack.addEventListener('pointerover', e => { const g = e.target.closest('.g'); if (g && e.pointerType === 'mouse' && !narrow) face(+g.dataset.k); });
+let sx = null, swiped = false;
+box.addEventListener('pointerdown', e => { sx = e.clientX; swiped = false; });
+addEventListener('pointerup', e => {
+  if (sx !== null && Math.abs(e.clientX - sx) > 30) { swiped = true; face(hov + (e.clientX < sx ? 1 : -1)); }
+  sx = null;
+});
+addEventListener('pointercancel', () => sx = null);
+box.addEventListener('click', e => {
+  if (swiped) return;
+  const x = (e.clientX - stage.getBoundingClientRect().left) / scale, at = k => parseFloat(G[k].style.left);
+  if (Math.abs(x - at(hov)) < 130) return openG(rail[hov]);
+  face(G.reduce((best, _, k) => Math.abs(at(k) - x) < Math.abs(at(best) - x) ? k : best, 0));
+});
+$('dept').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { press($('dept'), b); hang(b.dataset.d); } });
 
-const two = n => String(n).padStart(2, '0');
-function fill(k) {
-  $('num').textContent = `${two(k + 1)} / ${two(N)}`;
-  $('name').textContent = P[k].name;
-  $('price').textContent = P[k].price;
+/* Detail */
+let cur = null, curSize = null;
+function showInfo(id) {
+  cur = id;
+  const im = new Image();
+  im.src = cloth(id); im.alt = nameOf(id);
+  $('big').replaceChildren(im);
+  $('info').innerHTML = `<h2>${nameOf(id)}</h2><p>${money(prod(id).price)}</p>${swHTML(id)}${szHTML(id, curSize)}<button class="btn" data-add>أضف للسلة</button>`;
 }
-const stopBig = () => big.getAnimations().forEach(a => a.cancel());
-const slot = k => `translate(${parseFloat(G[k].style.left) - cx}px, ${dy - dd - 8}px) scale(.61)`;
-
-function openG(k) {
-  if (open >= 0) return;
-  open = k;
-  setHov(k);
-  stopBig();
-  paint(big, k);
-  fill(k);
-  document.body.classList.add('open');
-  det.inert = false;
-  big.animate(
-    [{ transform: slot(k), opacity: 1 }, { transform: 'none', opacity: 1 }],
-    { duration: 750, easing: EASE, fill: 'forwards' });
-  G[k].style.visibility = 'hidden';
+function openG(id) {
+  const from = G[hov].querySelector('.cloth').getBoundingClientRect();
+  showInfo(id);
+  $('hero').classList.add('open');
+  $('det').inert = false;
+  $('shut').focus({ preventScroll: true });
+  if (still) return;
+  const im = $('big').firstChild, to = im.getBoundingClientRect(), s = Math.min(to.width / 640, to.height / 700) * 640;
+  im.animate([{ transform: `translate(${from.x + from.width / 2 - to.x - to.width / 2}px,${from.y + from.height / 2 - to.y - to.height / 2}px) scale(${from.width / s})` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
+function closeG() { $('hero').classList.remove('open'); $('det').inert = true; }
+$('shut').addEventListener('click', closeG);
+$('det').addEventListener('click', e => { if (e.target === $('det') || e.target === $('big')) closeG(); });
+$('info').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.id) { const id = b.dataset.id; showInfo(id); $('info').querySelector(`[data-id="${id}"]`).focus(); }
+  else if (b.dataset.size) { curSize = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); }
+  else if (!curSize) { ask($('info').querySelector('.sizes')); toast('اختر المقاس'); }
+  else add([{ id: cur, size: curSize }]);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('hero').classList.contains('open')) closeG(); });
 
-function step(d) {
-  if (open < 0 || closing) return;
-  const from = open;
-  open = (open + d + N) % N;
-  fill(open);
-  G[from].style.visibility = '';
-  G[open].style.visibility = 'hidden';
-  setHov(open);
-  paint(big2, from);
-  big2.animate(
-    [{ transform: 'none', opacity: 1, filter: 'blur(0)' },
-     { transform: `translateX(${-d * 120}px) scale(.94)`, opacity: 0, filter: 'blur(6px)' }],
-    { duration: 600, easing: EASE });
-  stopBig();
-  paint(big, open);
-  big.animate(
-    [{ transform: `translateX(${d * 120}px) scale(.94)`, opacity: 0, filter: 'blur(6px)' },
-     { transform: 'none', opacity: 1, filter: 'blur(0)' }],
-    { duration: 600, easing: EASE, fill: 'forwards' });
+/* ---------- Stylist: outfits on a turning ring ---------- */
+const ring = $('ring'), N = LOOKS.length, BODIES = N * 2, STEP = 2 * Math.PI / BODIES;
+const size = { top: null, pants: null, shoes: null }; // picked once, kept for every outfit
+let target = 0, pos = still ? 0 : -1.15, vel = 0, W = 0, H = 0, raf = 0, last = 0, seen = false, drag = null, playing = false, timer = 0;
+const mod = (a, n) => ((a % n) + n) % n;
+const active = () => mod(Math.round(target), N);
+ring.innerHTML = Array.from({ length: BODIES }, (_, a) => `<div class="body"><div class="fit">${fitHTML(LOOKS[a % N])}</div></div>`).join('');
+const bodies = [...ring.children];
+function draw() {
+  const phone = W < 700, R = (phone ? .78 : .62) * W, P = (phone ? 1.9 : 1.65) * W, floor = H - 26, horizon = .36 * H, w = H * .86 * 640 / 1400;
+  bodies.forEach((b, a) => {
+    let f = mod((a - pos) * STEP, 2 * Math.PI);
+    if (f > Math.PI) f -= 2 * Math.PI;
+    const persp = P / (P + R * (1 - Math.cos(f))), sl = Math.abs(f) / STEP;
+    const sc = persp * (1 + .08 * Math.max(0, 1 - sl)), x = .5 * W + R * Math.sin(f) * persp, y = H - horizon - (floor - horizon) * persp;
+    const op = Math.min(1, Math.max(0, (Math.cos(f) + .55) / .3));
+    b.style.transform = `translate3d(${x - w / 2}px,${-y}px,0) scale(${sc})`;
+    b.style.opacity = op;
+    b.style.visibility = op < .01 ? 'hidden' : '';
+    b.style.zIndex = Math.round(sc * 1000);
+    const blur = phone ? 0 : Math.round((sl <= 1 ? 1.8 * sl : Math.min(1.8 + (sl - 1) * 2, 6.5)) * 10) / 10;
+    const fl = blur > .1 ? `blur(${blur}px)` : '';
+    if (b.style.filter !== fl) b.style.filter = fl;
+  });
 }
-
-function closeG() {
-  if (open < 0 || closing) return;
-  closing = true; // ignore input until the garment is back on the rail
-  const k = open;
-  big.animate(
-    [{ transform: 'none', opacity: 1 }, { transform: slot(k), opacity: 1 }],
-    { duration: 650, easing: EASE, fill: 'forwards' });
-  document.body.classList.remove('open');
-  det.inert = true; // the invisible buttons must not keep keyboard focus
-  setTimeout(() => {
-    G[k].style.visibility = '';
-    stopBig();
-    big.style.opacity = 0;
-    open = -1;
-    closing = false;
-    setHov(-1);
-  }, 650);
+function tick(t) {
+  raf = 0;
+  const dt = last ? Math.min(.034, (t - last) / 1000) : 1 / 60;
+  last = t;
+  if (still) { pos = target; vel = 0; }
+  else for (let i = 0; i < 3; i++) { vel += (-95 * (pos - target) - 19.49 * vel) * dt / 3; pos += vel * dt / 3; }
+  if (Math.abs(pos - target) < .0005 && Math.abs(vel) < .0005) { pos = target; vel = 0; }
+  draw();
+  if (pos !== target || drag) kick(); else last = 0;
 }
+function kick() { if (!raf && seen) raf = requestAnimationFrame(tick); }
+new ResizeObserver(() => { W = ring.clientWidth; H = ring.clientHeight; ring.style.setProperty('--h', H * .86 + 'px'); draw(); }).observe(ring);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; kick(); }).observe(ring);
 
-$('prev').addEventListener('click', () => step(-1));
+function moveTo(t) { const was = active(); target = t; kick(); if (active() !== was) { panel(); restart(); } }
+const step = d => moveTo(Math.round(target) + d);
+function restart() {
+  clearTimeout(timer);
+  $('ticks').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === active()));
+  if (playing) timer = setTimeout(() => { if (seen && !drag && !document.hidden) step(1); else restart(); }, 5000);
+}
+function play(on) {
+  playing = on;
+  $('walk').classList.toggle('playing', on);
+  $('auto').setAttribute('aria-pressed', on);
+  $('auto').querySelector('path').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
+  restart();
+}
+$('ticks').innerHTML = LOOKS.map((_, i) => `<button aria-label="لبسة ${i + 1}"></button>`).join('');
+$('ticks').addEventListener('click', e => {
+  const i = [...$('ticks').children].indexOf(e.target.closest('button'));
+  if (i < 0) return;
+  let d = mod(i - active(), N);
+  if (d > N / 2) d -= N;
+  step(d);
+});
 $('next').addEventListener('click', () => step(1));
-$('close').addEventListener('click', closeG);
-document.querySelector('.hit').addEventListener('click', () => { if (!swiped) closeG(); });
+$('prev').addEventListener('click', () => step(-1));
+$('auto').addEventListener('click', () => play(!playing));
+ring.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+ring.addEventListener('pointerdown', e => { if (e.button === 0) drag = { id: e.pointerId, x: e.clientX, t: target, x0: e.clientX, time: e.timeStamp, on: false }; });
+ring.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0;
+  if (!drag.on && Math.abs(dx) > 8) { drag.on = true; ring.setPointerCapture(e.pointerId); }
+  if (drag.on) { target = drag.t - dx / Math.max(90, .3 * W); kick(); }
+});
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag, dx = e.clientX - d.x0, from = Math.round(d.t);
+  drag = null;
+  let to = from;
+  if (d.on) {
+    to = Math.round(target);
+    if (to === from && Math.abs(dx) > 30) to = from + (dx < 0 ? 1 : -1);
+  } else if (e.type === 'pointerup') { // a tap on a side outfit brings it forward
+    const off = e.clientX - ring.getBoundingClientRect().left - W / 2;
+    if (Math.abs(off) > .16 * W) to = from + Math.sign(off) * (Math.abs(off) > .38 * W ? 2 : 1);
+  }
+  target = from;
+  moveTo(to);
+};
+ring.addEventListener('pointerup', drop);
+ring.addEventListener('pointercancel', drop);
 
-addEventListener('keydown', e => {
-  if (open >= 0) {
-    if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'Escape') closeG();
-  } else if (e.key === 'ArrowRight') move(1);
-  else if (e.key === 'ArrowLeft') move(-1);
-  else if (e.key === 'Enter' && hov >= 0) openG(hov);
+const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shoes'] : ['top', 'pants', 'shoes'];
+function panel() {
+  const l = LOOKS[active()], S = slotsOf(l);
+  $('rows').innerHTML = S.map(s => {
+    const id = l[s], k = split(id)[0];
+    const types = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => `<button data-type="${t}" aria-pressed="${t === k}">${p.type}</button>`).join('');
+    return `<div class="row" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div><div class="types">${types}</div>${swHTML(id)}${szHTML(id, size[s])}</div></div>`;
+  }).join('');
+  $('sum').textContent = money(S.reduce((a, s) => a + prod(l[s]).price, 0));
+  $('msg').hidden = true;
+}
+function wear(slot, id) {
+  const i = active();
+  LOOKS[i][slot] = id;
+  [i, i + N].forEach(a => bodies[a].firstChild.innerHTML = fitHTML(LOOKS[i]));
+  panel();
+}
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  play(false); // the shopper is choosing: stop turning
+  const slot = b.closest('.row').dataset.slot, back = q => $('rows').querySelector(`[data-slot=${slot}] ${q}`).focus({ preventScroll: true });
+  if (b.dataset.id) { wear(slot, b.dataset.id); back(`[data-id="${b.dataset.id}"]`); }
+  else if (b.dataset.type) {
+    const now = split(LOOKS[active()][slot])[1], cs = PRODUCTS[b.dataset.type].colors;
+    wear(slot, `${b.dataset.type}-${cs.includes(now) ? now : cs[0]}`);
+    back(`[data-type="${b.dataset.type}"]`);
+  } else { size[slot] = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); $('msg').hidden = true; }
+});
+$('all').addEventListener('click', () => {
+  play(false);
+  const l = LOOKS[active()], S = slotsOf(l), miss = S.filter(s => !size[s]);
+  if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s] })));
+  miss.forEach(s => ask($('rows').querySelector(`[data-slot=${s}] .sizes`)));
+  $('msg').textContent = 'اختر المقاس: ' + miss.map(s => prod(l[s]).name).join('، ');
+  $('msg').hidden = false;
+  $('rows').querySelector(`[data-slot=${miss[0]}]`).scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
 });
 
-document.querySelector('#band div').innerHTML =
-  ['MK STORE', '•', 'LIMITED RUN', '•', 'NO RESTOCKS', '•'].map(t => `<span>${t}</span>`).join('').repeat(16);
+/* ---------- Shop ---------- */
+$('tabs').innerHTML = CATS.map(([k, n]) => `<button data-cat="${k}">${n}</button>`).join('');
+function show(cat) {
+  const c = CATS.find(c => c[0] === cat), groups = new Map();
+  press($('tabs'), $('tabs').querySelector(`[data-cat=${cat}]`));
+  for (const [k, p] of Object.entries(PRODUCTS)) if (c[2](p)) groups.set(p.group, [...(groups.get(p.group) || []), ...p.colors.map(x => `${k}-${x}`)]);
+  $('list').innerHTML = [...groups].map(([g, ids]) => `<h3>${g}</h3><div class="grid">${ids.map(id => `<article class="card" data-id="${id}">
+    <div class="pic">${picHTML(id, 'loading="lazy"')}</div><div class="nm">${nameOf(id)}</div><div class="pr">${money(prod(id).price)}</div>${szHTML(id)}
+    <div class="act"><button class="btn" data-do="add">أضف للسلة</button><button class="btn alt" data-do="wear">نسّقها</button></div></article>`).join('')}</div>`).join('');
+}
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const card = b.closest('.card'), id = card.dataset.id, sizes = card.querySelector('.sizes');
+  if (b.dataset.size) { press(sizes, b); sizes.classList.remove('ask'); return; }
+  const s = sizes.querySelector('[aria-pressed=true]')?.dataset.size;
+  if (b.dataset.do === 'add') {
+    if (s) add([{ id, size: s }]); else { ask(sizes); toast('اختر المقاس'); }
+    return;
+  }
+  const slot = prod(id).slot;
+  play(false);
+  // trousers need an outfit that is not a full suit
+  if (slot === 'pants' && slotsOf(LOOKS[active()]).length < 3) step(1);
+  if (s) size[slot] = s;
+  wear(slot, id);
+  $('style').scrollIntoView();
+});
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.cat); if ($('shop').getBoundingClientRect().top < 0) $('shop').scrollIntoView({ behavior: 'instant' }); } });
+document.querySelectorAll('nav [data-cat]').forEach(a => a.addEventListener('click', () => show(a.dataset.cat)));
 
-layout();
-window.__closet = { openG, step, closeG, setHov };
+document.querySelector('.band div').innerHTML = ['MK STORE', 'قاط رسمي', 'قمصان', 'تيشيرتات', 'بناطيل', 'أحذية'].map(t => `<span>${t}</span>`).join('').repeat(8);
+
+sizeRail(); hang('formal'); panel(); show('all'); saveCart(); play(!still);
 </script>
 </body>
 </html>
