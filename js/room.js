@@ -1,9 +1,11 @@
 /* The walk-in store: ahead is formal, left is casual, right is shoes.
-   openRoom(canvas, options) returns { go, walls } or throws when WebGL is missing. Units are metres. */
+   openRoom(canvas, options) returns { go, pay, ring, ... } or throws when WebGL is missing. Units are metres. */
+// tees are photographed twice: flat for the hanger, and filled by a body for an outfit
+const worn = id => /^(tee|heart|skull)-/.test(id) ? 'worn-' + id : id;
 function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn, onHover, still }) {
-  const T = THREE, HX = 4.5, BACK = -5, DOOR = 5, TOP = 4.4, MID = -.5;
+  const T = THREE, HX = 4.5, BACK = -5, DOOR = 5, TOP = 4.2, MID = -.5;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-  renderer.setClearColor('#dcdad6');
+  renderer.setClearColor('#2b231c');
   const scene = new T.Scene(), world = new T.Group(), camera = new T.PerspectiveCamera(50, 1, .05, 60);
   scene.add(world);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -13,32 +15,9 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const add = (geo, mat, x, y, z, ry = 0, to = world) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; to.add(m); return m; };
   const box = (w, h, d, color, x, y, z, to) => add(new T.BoxGeometry(w, h, d), basic({ color }), x, y, z, 0, to);
 
-  /* ---- Shell: painted light instead of real lamps, so phones stay fast ---- */
-  const wallTex = paint(512, 256, (g, w, h) => {
-    let l = g.createLinearGradient(0, 0, 0, h);
-    l.addColorStop(0, '#ffffff'); l.addColorStop(.25, '#f4f2ee'); l.addColorStop(.85, '#e4e1db'); l.addColorStop(1, '#cbc7c0');
-    g.fillStyle = l; g.fillRect(0, 0, w, h);
-    for (const [a, b] of [[0, 60], [w, w - 60]]) {
-      l = g.createLinearGradient(a, 0, b, 0); l.addColorStop(0, 'rgba(70,62,54,.2)'); l.addColorStop(1, 'rgba(70,62,54,0)');
-      g.fillStyle = l; g.fillRect(0, 0, w, h);
-    }
-  });
-  const wall = basic({ map: wallTex });
-  add(new T.PlaneGeometry(2 * HX, TOP), wall, 0, TOP / 2, BACK);
-  add(new T.PlaneGeometry(DOOR - BACK, TOP), wall, -HX, TOP / 2, 0, Math.PI / 2);
-  add(new T.PlaneGeometry(DOOR - BACK, TOP), wall, HX, TOP / 2, 0, -Math.PI / 2);
-  const ceil = add(new T.PlaneGeometry(2 * HX, DOOR - BACK), basic({ map: paint(256, 256, (g, w, h) => {
-    const r = g.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 190); r.addColorStop(0, '#f6f5f2'); r.addColorStop(1, '#d6d3cd');
-    g.fillStyle = r; g.fillRect(0, 0, w, h);
-  }) }), 0, TOP, 0);
-  ceil.rotation.x = Math.PI / 2;
-  for (const x of [-2.2, 0, 2.2]) box(.09, .02, 7.4, '#ffffff', x, TOP - .012, 0);
-  for (const x of [-1.1, 1.1]) box(.035, .04, 7.4, '#26251f', x, TOP - .03, 0);
-  for (const [w, d, x, z] of [[2 * HX, .03, 0, BACK + .015], [.03, DOOR - BACK, -HX + .015, 0], [.03, DOOR - BACK, HX - .015, 0]]) box(w, .1, d, '#bdb8b0', x, .05, z);
-
   const front = new T.Group(), gapW = 3.4, gapH = 2.75; scene.add(front);
   const words = (text, font, color, w, h, x, y, z, ry, to = world) => {
-    const tex = paint(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g && /Jost/.test(font)) g.letterSpacing = '10px'; g.fillText(text, W / 2, H / 2, W * .96); });
+    const tex = paint(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g && /Jost/.test(font)) g.letterSpacing = '10px'; if (color === '#fbeed6') { g.shadowColor = 'rgba(255,205,130,.75)'; g.shadowBlur = 36; } g.fillText(text, W / 2, H / 2, W * .96); });
     return add(new T.PlaneGeometry(w, h), basic({ map: tex, transparent: true, depthWrite: false }), x, y, z, ry, to);
   };
   // the logo: the MK mark over the full name
@@ -66,125 +45,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   };
   const at = (w, u, out) => [w.o[0] + w.u[0] * u + w.n[0] * out, w.o[1] + w.u[1] * u + w.n[1] * out];
   const put = (w, geo, mat, u, y, out) => { const [x, z] = at(w, u, out); return add(geo, mat, x, y, z, w.ry); };
-  const bayTex = paint(256, 256, (g, w, h) => {
-    g.fillStyle = '#d8d0c4'; g.fillRect(0, 0, w, h);
-    for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(96,78,58,.13)'; g.fillRect(x, 0, 1.6, h); }
-    let l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(255,250,238,.95)'); l.addColorStop(.35, 'rgba(255,250,238,.25)'); l.addColorStop(1, 'rgba(70,55,40,.22)');
-    g.fillStyle = l; g.fillRect(0, 0, w, h);
-  });
   const soft = basic({ transparent: true, depthWrite: false, map: paint(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(38,30,22,.5)'); r.addColorStop(1, 'rgba(38,30,22,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }) });
-  const dark = '#1b1a18';
-  const bay = (w, u, width, y0, y1) => {
-    put(w, new T.BoxGeometry(width + .08, y1 - y0 + .08, .05), basic({ color: '#a89c8b' }), u, (y0 + y1) / 2, .02);
-    put(w, new T.PlaneGeometry(width, y1 - y0), basic({ map: bayTex }), u, (y0 + y1) / 2, .05);
-    put(w, new T.BoxGeometry(width, .03, .04), basic({ color: '#fffaf0' }), u, y1 - .03, .07);
-  };
-
-  /* ---- Fittings: walnut, brass, art, plants, seats and lamps. All of it is painted light, none of it can be picked ---- */
-  {
-  const gold = '#b08d57';
-  const only = m => { m.userData.real = true; return m; }; // left out of the floor's reflection
-  const slats = (w, h) => { const t = paint(512, 512, (g, W, H) => {
-    for (let i = 0; i < 16; i++) { const x = i * W / 16, l = g.createLinearGradient(x, 0, x + W / 16, 0); [[0, '#2a1a10'], [.14, '#6d4a30'], [.45, '#835c3e'], [.8, '#6a472d'], [1, '#2a1a10']].forEach(s => l.addColorStop(...s)); g.fillStyle = l; g.fillRect(x, 0, W / 16 + 1, H); }
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${i % 2 ? '30,16,8' : '190,140,100'},${.04 + i % 4 * .015})`; g.fillRect(i * 389 % W, i * 211 % H, 1.5, 40 + i * 37 % 160); }
-  }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / .9, h / 2); return basic({ map: t }); };
-  const wash = basic({ transparent: true, depthWrite: false, blending: 2, map: paint(256, 256, (g, W, H) => { // a lamp's pool of light on a wall
-    const l = g.createRadialGradient(W / 2, H * .4, 4, W / 2, H / 2, W / 2 - 1); l.addColorStop(0, 'rgba(255,214,150,.5)'); l.addColorStop(.4, 'rgba(255,205,140,.2)'); l.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
-  }) });
-  const round = (a, b, c) => paint(128, 8, (g, W, H) => { const l = g.createLinearGradient(0, 0, W, 0); [[0, a], [.25, b], [.5, c], [.75, b], [1, a]].forEach(s => l.addColorStop(...s)); g.fillStyle = l; g.fillRect(0, 0, W, H); });
-  const feature = (w, u, width, h) => { // a walnut panel with brass edges
-    put(w, new T.PlaneGeometry(width, h), slats(width, h), u, h / 2, .012);
-    for (const s of [-1, 1]) put(w, new T.BoxGeometry(.03, h, .03), basic({ color: gold }), u + s * width / 2, h / 2, .02);
-    if (h < TOP) put(w, new T.BoxGeometry(width + .03, .03, .03), basic({ color: gold }), u, h, .02);
-  };
-  feature(WALLS.formal, 0, 3.62, TOP); feature(WALLS.casual, 0, 2.58, TOP); feature(WALLS.shoes, 0, 3.2, TOP);
-  const band = (w, u0, u1) => { // cornice over the side bays with light behind it
-    const L = u1 - u0, u = (u0 + u1) / 2;
-    put(w, new T.BoxGeometry(L, .1, .1), basic({ color: '#5a3d28' }), u, 2.84, .05); put(w, new T.BoxGeometry(L, .015, .11), basic({ color: gold }), u, 2.9, .055);
-    only(put(w, new T.PlaneGeometry(L, .9), basic({ transparent: true, depthWrite: false, map: paint(8, 128, (g, W, H) => { const l = g.createLinearGradient(0, H, 0, 0); l.addColorStop(0, 'rgba(255,214,150,.55)'); l.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); }) }), u, 3.36, .008));
-  };
-  band(WALLS.formal, -4.5, -1.83); band(WALLS.formal, 1.83, 4.5); band(WALLS.casual, -5.5, -1.31); band(WALLS.casual, 1.31, 4.5);
-  // framed abstract prints
-  const art = (w, u, y, W0, H0, n) => {
-    only(put(w, new T.BoxGeometry(W0 + .06, H0 + .06, .035), basic({ color: n % 2 ? gold : '#2b2018' }), u, y, .03));
-    only(put(w, new T.PlaneGeometry(W0, H0), basic({ map: paint(256, Math.round(256 * H0 / W0), (g, W, H) => {
-      const P = [['#efe6d6', '#6e1b2a', '#c79a5b', '#21305a'], ['#e9e2d4', '#58613c', '#b57a3e', '#2b2018'], ['#f1ebdf', '#21305a', '#d2a86a', '#8c3a2b']][n % 3];
-      g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(W * .1, W * .1, W * .8, H - W * .2); g.clip(); g.fillStyle = P[0]; g.fillRect(0, 0, W, H);
-      const disc = (c, x, y, q) => { g.fillStyle = c; g.beginPath(); g.arc(x * W, y * H, q * W, 0, 7); g.fill(); };
-      const arch = (c, x, y, q) => { g.fillStyle = c; g.beginPath(); g.arc(x * W, y * H, q * W, Math.PI, 0); g.lineTo((x + q) * W, H); g.lineTo((x - q) * W, H); g.fill(); };
-      if (n % 3 === 0) { disc(P[2], .62, .3, .17); arch(P[1], .36, .52, .24); arch(P[3], .68, .7, .2); }
-      else if (n % 3 === 1) { arch(P[1], .5, .4, .32); arch(P[2], .5, .52, .22); arch(P[0], .5, .64, .12); disc(P[3], .74, .2, .07); }
-      else { disc(P[2], .4, .32, .2); g.fillStyle = P[1]; g.beginPath(); g.moveTo(0, H * .62); g.bezierCurveTo(W * .3, H * .45, W * .6, H * .75, W, H * .52); g.lineTo(W, H); g.lineTo(0, H); g.fill(); g.fillStyle = P[3]; g.beginPath(); g.moveTo(0, H * .8); g.bezierCurveTo(W * .4, H * .66, W * .7, H * .9, W, H * .74); g.lineTo(W, H); g.lineTo(0, H); g.fill(); }
-      g.restore();
-    }) }), u, y, .05));
-    only(put(w, new T.PlaneGeometry(W0 * 2.1, H0 * 1.7), wash, u, y + .1, .01));
-  };
-  [[-3.65, 0], [-2.65, 1], [2.65, 2], [3.65, 3]].forEach(([u, n]) => art(WALLS.formal, u, 3.6, .56, .76, n));
-  [[-4.6, 1], [-3.4, 2], [-2.2, 3], [2.1, 4], [3.3, 5]].forEach(([u, n]) => art(WALLS.casual, u, 3.6, .56, .76, n));
-  [[-3.75, 2, 2], [-2.5, 3.45, 3], [2.35, 3.45, 4], [3.55, 3.45, 5]].forEach(([u, y, n]) => art(WALLS.shoes, u, y, .66, .9, n));
-  // lit arches behind the dressed outfits
-  const arch = (w, u, width, h) => {
-    put(w, new T.PlaneGeometry(width, h), basic({ transparent: true, map: paint(Math.round(1024 * width / h), 1024, (g, W, H) => {
-      const shape = k => { const q = W / 2 - k; g.beginPath(); g.moveTo(k, H); g.lineTo(k, W * .4 + k); g.ellipse(W / 2, W * .4 + k, q, W * .4, 0, Math.PI, 0); g.lineTo(W - k, H); g.closePath(); };
-      shape(1); g.fillStyle = gold; g.fill(); shape(13); g.fillStyle = '#b99a78'; g.fill(); g.clip();
-      const l = g.createRadialGradient(W / 2, H * .3, 10, W / 2, H * .4, H * .62); l.addColorStop(0, 'rgba(255,240,212,.95)'); l.addColorStop(.6, 'rgba(255,228,190,.35)'); l.addColorStop(1, 'rgba(70,40,20,.28)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
-    }) }), u, h / 2, .016);
-  };
-  arch(WALLS.shoes, -2.45, 1.35, 2.75); arch(WALLS.shoes, 3.1, 2.75, 2.75);
-  // plants
-  const leafTex = [0, 1].map(v => paint(512, 768, (g, W, H) => {
-    const N = 15; let q = 7 + v * 13; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; rnd(); rnd();
-    for (let i = 0; i < N; i++) {
-      const k = i / (N - 1), a = (k - .5) * 2.3 + (rnd() - .5) * .25, len = H * (.5 + .34 * Math.cos(a) + rnd() * .1), x0 = W / 2 + (k - .5) * 26, y0 = H - 4, x1 = x0 + Math.sin(a) * len * .62, y1 = Math.max(70, y0 - Math.cos(a * .8) * len);
-      g.strokeStyle = '#4d5f34'; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (x1 - x0) * .25, y0 - (y0 - y1) * .7, x1, y1); g.stroke();
-      const t = Math.atan2(y1 - (y0 - (y0 - y1) * .7), x1 - (x0 + (x1 - x0) * .25)), s = 72 + rnd() * 40, b = 21 + rnd() * 10, d = i % 3;
-      g.save(); g.translate(x1, y1); g.rotate(t); const l = g.createLinearGradient(0, -b, 0, b); [['#6f8f4e', '#3e5a30'], ['#587a42', '#2f4a28'], ['#84a35e', '#4b6a38']][d].forEach((c, j) => l.addColorStop(j, c));
-      g.fillStyle = l; g.beginPath(); g.moveTo(-s * .75, 0); g.bezierCurveTo(-s * .4, -b * 1.5, s * .35, -b * 1.4, s * .75, 0); g.bezierCurveTo(s * .35, b * 1.4, -s * .4, b * 1.5, -s * .75, 0); g.fill();
-      g.strokeStyle = 'rgba(220,235,180,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-s * .7, 0); g.lineTo(s * .7, 0); g.stroke(); g.restore();
-    }
-  }));
-  const potMat = basic({ map: round('#2b2622', '#4a423a', '#85796b') }), clay = basic({ map: round('#7a4a33', '#a4674a', '#d29a78') });
-  const plant = (x, z, h, v, mat) => {
-    const ph = h * .24, pr = h * .115; add(new T.CylinderGeometry(pr, pr * .78, ph, 28), mat, x, ph / 2, z, Math.atan2(-x, -z)); add(new T.CylinderGeometry(pr * .93, pr * .93, .01, 24), basic({ color: '#2c2219' }), x, ph - .004, z);
-    const sh = add(new T.PlaneGeometry(pr * 4.4, pr * 4.4), soft, x, .006, z); sh.rotation.x = -Math.PI / 2; only(sh);
-    const m = basic({ map: leafTex[v], transparent: true, alphaTest: .35, side: T.DoubleSide }), W0 = h * .56, H0 = h * .82, ry = Math.atan2(-x, MID - z);
-    for (const a of [0, 1.15, -1.15]) add(new T.PlaneGeometry(W0, H0), m, x, ph + H0 / 2 - .03, z, ry + a);
-  };
-  plant(4.2, -4.05, 1.2, 0, potMat); plant(3.95, 4.35, 2.1, 1, clay); plant(-3.95, 4.35, 2.0, 0, potMat);
-  // seats: a leather bench by the shoes, low tables with folded clothes by the others
-  const pad = (w, h, d, a, b) => [new T.BoxGeometry(w, h, d).translate(0, h / 2, 0), [b, b, a, b, b, b].map(color => basic({ color }))]; // a block with a lighter top
-  const group = (x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; world.add(g); return g; };
-  const under = (w, d, g) => { const m = add(new T.PlaneGeometry(w, d), soft, 0, .012, 0, 0, g); m.rotation.x = -Math.PI / 2; only(m); };
-  { const g = group(2.45, MID, Math.PI / 2); under(2.5, 1.1, g); add(...pad(1.7, .13, .5, '#8a5432', '#6b3f25'), 0, .33, 0, 0, g);
-    for (const x of [-.42, 0, .42]) only(add(new T.CylinderGeometry(.011, .011, .004, 10), basic({ color: '#4c2b18' }), x, .478, 0, 0, g));
-    for (const x of [-.72, .72]) for (const z of [-.17, .17]) only(box(.028, .33, .028, gold, x, .165, z, g)); }
-  const table = (x, z, ry, stacks) => { const g = group(x, z, ry); under(2.1, 1.3, g); add(...pad(1.35, .045, .62, '#8b6547', '#5f412b'), 0, .36, 0, 0, g);
-    for (const a of [-.56, .56]) for (const b of [-.22, .22]) only(box(.03, .36, .03, gold, a, .18, b, g));
-    stacks.forEach((s, i) => s.forEach((c, j) => { const t = new T.Color(c); only(add(...pad(.32, .05, .27, t, t.clone().multiplyScalar(.72)), (i - (stacks.length - 1) / 2) * .42, .406 + j * .054, 0, (j % 2 - .5) * .06, g)); })); };
-  table(-2.5, MID, Math.PI / 2, [['#21305a', '#d2c09c', '#6e1b2a'], ['#f1efe9', '#58613c'], ['#47494e', '#a5c6e8', '#f1efe9']]);
-  table(0, -2.75, 0, [['#f1efe9', '#a5c6e8'], ['#e6bcc2', '#f1efe9'], ['#21305a', '#f1efe9']]);
-  // a rug in the middle
-  { const m = add(new T.PlaneGeometry(3.6, 3.6), basic({ transparent: true, map: paint(512, 512, (g, W, H) => {
-      g.fillStyle = '#6b2430'; g.fillRect(0, 0, W, H); g.fillStyle = '#e3d5bb'; g.fillRect(26, 26, W - 52, H - 52); g.strokeStyle = '#6b2430'; g.lineWidth = 5; g.strokeRect(48, 48, W - 96, H - 96);
-      g.lineWidth = 2; g.strokeStyle = 'rgba(107,36,48,.4)'; for (let y = 80; y < H - 80; y += 44) for (let x = 80; x < W - 80; x += 44) { g.beginPath(); g.moveTo(x + 22, y + 4); g.lineTo(x + 40, y + 22); g.lineTo(x + 22, y + 40); g.lineTo(x + 4, y + 22); g.closePath(); g.stroke(); }
-      for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${i % 2 ? '60,30,20' : '255,250,238'},.07)`; g.fillRect(i * 379 % W, i * 617 % H, 2, 2); }
-    }) }), 0, .008, MID); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; only(m); }
-  // lamps: globes on brass stems, and spotlights on the tracks
-  const globe = basic({ transparent: true, alphaTest: .4, map: paint(128, 128, g => { const l = g.createRadialGradient(56, 50, 6, 64, 64, 60); l.addColorStop(0, '#fffdf6'); l.addColorStop(.7, '#ffeecb'); l.addColorStop(1, '#eec98c'); g.fillStyle = l; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); }) }), halo = basic({ transparent: true, depthWrite: false, blending: 2, map: paint(128, 128, (g, W) => { const l = g.createRadialGradient(64, 64, 8, 64, 64, 64); l.addColorStop(0, 'rgba(255,220,160,.55)'); l.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = l; g.fillRect(0, 0, W, W); }) });
-  for (const [x, z, y] of [[-3, MID - .75, 3.35], [-3, MID + .75, 3.35], [3, MID - .75, 3.35], [3, MID + .75, 3.35], [-1.35, -3.4, 3.5], [1.35, -3.4, 3.5]]) {
-    only(box(.012, TOP - y, .012, gold, x, (TOP + y) / 2, z)); only(add(new T.CylinderGeometry(.045, .045, .06, 14), basic({ color: gold }), x, y + .14, z)); const face = Math.atan2(-x, MID - z); add(new T.PlaneGeometry(.27, .27), globe, x, y, z, face);
-    const m = only(add(new T.PlaneGeometry(.95, .95), halo, x, y, z, face)); m.renderOrder = 50;
-  }
-  for (const x of [-1.1, 1.1]) for (const z of [-3.2, -1.6, 0, 1.6, 3.2]) { const m = only(add(new T.CylinderGeometry(.045, .055, .17, 14), basic({ color: '#26251f' }), x, TOP - .14, z)); m.rotation.z = Math.sign(x) * .5; }
-  // either side of the doors, seen from inside: the till, and the fitting room
-  { const z = DOOR - .02, g = group(-3.05, DOOR - .75, Math.PI);
-    under(2.6, 1.3, g); const face = add(new T.PlaneGeometry(1.7, .98), slats(1.7, 1), 0, .5, .3, 0, g); face.position.y = .5; box(1.7, .98, .58, '#5f412b', 0, .5, 0, g); box(1.82, .05, .7, '#efe7da', 0, 1.02, 0, g); box(1.7, .03, .6, gold, 0, .06, .02, g);
-    only(logo('#f4e6cc', '', .62, 0, .56, .315, g)); box(.34, .24, .02, '#1f1f22', .45, 1.2, -.05, g); box(.05, .1, .05, '#1f1f22', .45, 1.08, -.05, g);
-    add(new T.PlaneGeometry(2.6, 3), slats(2.6, 3), -3.05, 1.5, z, Math.PI);
-    add(new T.PlaneGeometry(1.9, 2.7), basic({ map: paint(512, 256, (g, W, H) => { for (let i = 0; i < 16; i++) { const x = i * W / 16, l = g.createLinearGradient(x, 0, x + W / 16, 0); l.addColorStop(0, '#3d0f18'); l.addColorStop(.45, '#7d2434'); l.addColorStop(1, '#3d0f18'); g.fillStyle = l; g.fillRect(x, 0, W / 16 + 1, H); } const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(0,0,0,.35)'); l.addColorStop(.12, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = l; g.fillRect(0, 0, W, H); }) }), 2.85, 1.38, z - .03, Math.PI);
-    const rod = add(new T.CylinderGeometry(.018, .018, 2.15, 12), basic({ color: gold }), 2.85, 2.76, z - .06); rod.rotation.z = Math.PI / 2; }
-  }
-
   /* ---- Things that can be picked ---- */
   const items = [], owner = new Map(), look = new T.Vector3();
   // soft edges need painting back to front: every piece gets its own place in the order
@@ -211,7 +72,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   function texture(files, w, h) { // several cut-outs drawn into one picture, keeping a small alpha map for picking
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const tex = smooth(new T.CanvasTexture(c)), my = lanes[lane]; my.left++;
-    my.jobs.push(() => Promise.all(files.map(f => pic(f.name))).then(ims => {
+    const job = () => Promise.all(files.map(f => pic(f.name))).then(ims => {
       const g = c.getContext('2d');
       ims.forEach((im, k) => { if (!im) return; const f = files[k], ih = f.h || f.w * im.height / im.width, iw = f.w || f.h * im.width / im.height; g.drawImage(im, f.x === undefined ? (w - iw) / 2 : f.x, f.bottom ? h - ih : f.y || 0, iw, ih); });
       tex.needsUpdate = true;
@@ -219,104 +80,100 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
       const q = s.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, 0, 48, 64);
       try { tex.userData.a = q.getImageData(0, 0, 48, 64).data; (tex.userData.wait || []).forEach(f => f(tex.userData.a)); } catch {}
       wake();
-    }).catch(() => {}).then(() => { if (!--my.left) my.end(); }));
+    }).catch(() => {}).then(() => { if (!--my.left) my.end(); });
+    if (my.going) job(); else my.jobs.push(job);
     return tex;
   }
-  function inflate(geo, tex, mw, mh, turn) {
-    (tex.userData.wait ||= []).push(a => {
-      const X = 48, Y = 64, [z] = relief(a, X, Y, mw, mh, .13, .085), P = geo.attributes.position, S = geo.attributes.color;
-      for (let i = 0; i < P.count; i++) {
-        const u = P.getX(i) / mw + .5, x = u * X - .5, y = (.5 - P.getY(i) / mh) * Y - .5;
-        const gx = (z(x + 1, y) - z(x - 1, y)) * X / mw / 2, gy = (z(x, y + 1) - z(x, y - 1)) * Y / mh / 2, l = 1 / Math.hypot(gx, gy, 1);
-        const next = turn ? 1 - .3 * Math.max(0, turn > 0 ? u - .35 : .65 - u) : 1; // the neighbour takes some light
-        const v = Math.min(1.06, .5 + .52 * l + gy * l * .13 - gx * l * .1) * next;
-        P.setZ(i, z(x, y)); S.setXYZ(i, v, v * .995, v * .985);
-      }
-      P.needsUpdate = S.needsUpdate = true;
-    });
+  /* ---- The interior: modelled and lit in Blender, light baked into its pictures. js/shop.js holds the shapes ---- */
+  const b64 = (s, A) => new A(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), small = Math.min(innerWidth, innerHeight) < 700;
+  lane = 0;
+  for (const [name, g] of Object.entries(SHOP)) {
+    const p = b64(g.p, Int16Array), t = b64(g.t, Uint16Array), geo = new T.BufferGeometry(), img = new Image(), tex = smooth(new T.CanvasTexture(img)), my = lanes[0];
+    geo.setAttribute('position', new T.BufferAttribute(Float32Array.from(p, v => v / 5000), 3)); geo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(t, v => v / 65535), 2));
+    geo.setIndex(new T.BufferAttribute(b64(g.i, g.w ? Uint32Array : Uint16Array), 1));
+    const m = name === 'floor' ? add(geo, basic({ map: tex, transparent: true, opacity: .9 }), 0, 0, 0, 0, scene) : add(geo, basic(name === 'soft' ? { map: tex, side: T.DoubleSide } : { map: tex }), 0, 0, 0);
+    if (name === 'floor') m.renderOrder = 50;
+    m.visible = false; my.left++;
+    my.jobs.push(() => new Promise(res => { img.onload = () => { tex.needsUpdate = true; for (const [a, b] of pairs) if (a === m) b.visible = true; m.visible = true; wake(); res(); }; img.onerror = res; img.src = picture.file('room-' + name + (small && g.s ? '-s' : '')); }).then(() => { if (!--my.left) my.end(); }));
   }
+  const shade = (geo, mw, turn) => { // on a rail the neighbour takes some light
+    const P = geo.attributes.position, S = geo.attributes.color;
+    for (let i = 0; i < P.count; i++) { const u = P.getX(i) / mw + .5, v = turn ? 1 - .34 * Math.max(0, turn > 0 ? u - .4 : .6 - u) : 1; S.setXYZ(i, v, v * .985, v * .965); }
+  };
   function item(w, data, u, y, out, mw, mh, tex, turn) {
     const g = new T.Group(), [x, z] = at(w, u, out);
     g.position.set(x, y, z); world.add(g);
     const flat = mh < .6, geo = new T.PlaneGeometry(mw, mh, flat ? 1 : 16, flat ? 1 : 24);
-    let b = null;
     if (!flat) geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
     const m = add(geo, flat ? solid(tex) : cloth(tex, mh), 0, 0, 0, 0, g);
-    if (!flat) { b = add(geo, cloth(tex, mh), 0, 0, 0, 0, g); b.material.color.set('#6d6a66'); b.scale.z = -1; inflate(geo, tex, mw, mh, turn); }
-    if (b) b.userData.real = true;
-    const it = { ...data, w, u, y, out, g, m, b, h: mh, turn, row: null, du: 0, on: 0, tex, mw, a: 0, av: 0, s: 0, sv: 0, r: 0, ph: 0, rank: 100 + items.length * 2 };
+    if (!flat) shade(geo, mw, turn);
+    const it = { ...data, w, u, y, out, g, m, h: mh, turn, row: null, du: 0, on: 0, tex, mw, a: 0, av: 0, s: 0, sv: 0, r: 0, ph: 0, rank: 100 + items.length * 2 };
     owner.set(m, it); items.push(it);
     return it;
   }
-  const wire = basic({ color: '#77777a' }), wood = basic({ color: '#5b3d28' });
+  const wire = basic({ color: '#77777a' }), U = .84 / 640, PAD = 140; // metres in one picture pixel; room for the hanger above a collar
   const hookGeo = (() => { // hooks over the bar and runs down to the neck
     const p = [[.026, -.012], [.03, .012], [.014, .033], [-.012, .03], [-.024, .008], [-.012, -.016], [0, -.034], [0, -.155]].map(([x, y]) => new T.Vector3(x, y, 0));
     return new T.TubeGeometry(new T.CatmullRomCurve3(p), 16, .0035, 4);
   })();
-  const armGeo = new T.TubeGeometry(new T.CatmullRomCurve3([[-.15, -.225], [-.08, -.19], [0, -.15], [.08, -.19], [.15, -.225]].map(([x, y]) => new T.Vector3(x, y, 0))), 12, .011, 6);
   const clipGeo = new T.CylinderGeometry(.007, .007, .34, 8).rotateZ(Math.PI / 2);
-  function hanger(g, pants, drop) {
+  function clips(g, drop) {
     const own = (...a) => { add(...a).userData.real = true; };
     own(hookGeo, wire, 0, 0, 0, 0, g);
-    if (!pants) return own(armGeo, wood, 0, 0, 0, 0, g);
     own(clipGeo, wire, 0, -drop - .004, 0, 0, g);
     for (const x of [-.12, .12]) box(.028, .05, .05, '#2a2a2c', x, -drop - .012, 0, g);
   }
+  function hung(id) { // a piece as it hangs: its size, where the bar meets it and its picture
+    const k = id.split('-')[0], kind = k === 'suit' ? 'suit' : k === 'jeans' || k === 'trousers' ? 'pants' : 'top';
+    // every top is its photo, flat, with the wooden hanger inside the collar: hang-* is cut to the neck opening. Second value: where its hook starts
+    const [cut, hook] = { polo: ['polo', 91], hoodie: ['hoodie', 108], shirt: ['shirt', 92], suit: ['suit', 117] }[k] || ['tee', 79], hanger = { name: 'hang-' + cut, w: 640, y: 0 };
+    const [mw, mh, drop, tex] = kind === 'pants' ? [.44, 1.06, .09, texture([{ name: id, h: 840, y: 8 }], 352, 848)]
+      : kind === 'suit' ? [.84, 1380 * U, -.024 - hook * U, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 420 + PAD }, { name: id, w: 640, y: PAD }, hanger], 640, 1380)]
+      : [.84, 840 * U, -.024 - hook * U, texture([{ name: id, w: 640, y: PAD }, hanger], 640, 840)];
+    return { kind, mw, mh, drop, tex };
+  }
   function rail(w, u, y, gap, ids) {
     lane = w === F ? 1 : 2;
-    const span = gap * (ids.length - 1), bar = put(w, new T.CylinderGeometry(.017, .017, span + .56, 12), basic({ color: dark }), u, y, .43);
-    bar.rotation.z = Math.PI / 2; bar.rotation.order = 'YXZ';
-    for (const s of [-1, 1]) put(w, new T.BoxGeometry(.025, .025, .42), basic({ color: dark }), u + s * (span / 2 + .24), y, .22);
     const row = ids.map((id, i) => {
-      const k = id.split('-')[0], uu = u + (i - (ids.length - 1) / 2) * gap;
-      const kind = k === 'suit' ? 'suit' : k === 'jeans' || k === 'trousers' ? 'pants' : 'top';
-      const [mw, mh, drop, tex] = kind === 'suit' ? [.84, 1.63, .1, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 420 }, { name: id, w: 640, y: 0 }], 640, 1240)]
-        : kind === 'pants' ? [.44, 1.06, .09, texture([{ name: id, h: 840, y: 8 }], 352, 848)] : [.84, .92, .1, texture([{ name: id, w: 640, y: 0 }], 640, 700)];
-      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .4 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
-      it.m.position.y = it.b.position.y = -drop - mh / 2;
-      hanger(it.g, kind === 'pants', drop);
-      const sh = put(w, new T.PlaneGeometry(mw * 1.05, mh * 1.05), soft, uu + .05, y - drop - mh / 2 - .06, .06); sh.renderOrder = -1;
+      const uu = u + (i - (ids.length - 1) / 2) * gap, { kind, mw, mh, drop, tex } = hung(id);
+      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .38 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
+      it.m.position.y = -drop - mh / 2;
+      if (kind === 'pants') clips(it.g, drop);
       return it;
     });
     row.forEach((it, i) => { it.row = row; it.rank = 100 + (it.turn > 0 ? i : row.length - i) * 2; }); // nearer pieces are painted last
   }
   const F = WALLS.formal, C = WALLS.casual, S = WALLS.shoes, { ids } = picture;
-  logo('#fbeed6', 'rgba(255,205,130,.8)', 1.18, 0, 3.8, BACK + .03, world);
-  words(label.formal, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(F, 0, .03)), 0);
+  logo('#fbeed6', 'rgba(255,205,130,.8)', 1.02, 0, 3.6, BACK + .47, world);
+  words(label.formal, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3., p[1]])(at(F, 0, .47)), 0);
   const half = (k, n) => { const l = ids(k), m = Math.ceil(l.length / 2); return n ? l.slice(m) : l.slice(0, m); };
-  bay(F, 0, 3.5, .15, 2.72); rail(F, 0, 2.5, .37, ids('suit'));
-  bay(F, -3.08, 2.5, .15, 2.72); bay(F, 3.08, 2.5, .15, 2.72);
-  bay(C, -2.76, 2.95, .15, 2.72); bay(C, 0, 2.45, .15, 2.72); bay(C, 2.45, 2.3, .15, 2.72);
+  rail(F, 0, 2.5, .36, ids('suit'));
   const tees = [...ids('tee'), ...ids('skull'), ...ids('heart')];
   [2.5, 1.36].forEach((y, n) => {
-    rail(F, -3.08, y, .3, half('shirt', n)); rail(F, 3.08, y, .42, half('trousers', n));
-    rail(C, 0, y, .28, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .28, half('polo', n));
+    rail(F, -3.1, y, .3, half('shirt', n)); rail(F, 3.1, y, .42, half('trousers', n));
+    rail(C, 0, y, .25, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .26, half('polo', n));
   });
   rail(C, -2.76, 2.5, .24, ids('hoodie')); rail(C, -2.76, 1.36, .29, ids('jeans'));
-  words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(C, 0, .03)), C.ry);
-  words(label.shoes, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 2.72, p[1]])(at(S, 0, .03)), S.ry);
-  const shelf = (w, u, y, width, list, gap) => {
+  words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.2, p[1]])(at(C, 0, .47)), C.ry);
+  words(label.shoes, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 2.9, p[1]])(at(S, 0, .49)), S.ry);
+  const shelf = (w, u, y, list, gap) => {
     lane = w === F ? 1 : 2;
-    put(w, new T.BoxGeometry(width, .035, .42), basic({ color: '#f5efe4' }), u, y, .25);
-    put(w, new T.BoxGeometry(width, .02, .02), basic({ color: '#fffaf0' }), u, y - .03, .44);
     list.forEach((id, i) => {
       const uu = u + (i - (list.length - 1) / 2) * gap, it = item(w, { id }, uu, y + .02, .28, .46, .312, texture([{ name: id, w: 420, bottom: true }], 420, 285), 0);
       it.m.position.y = .152;
       const sh = put(w, new T.PlaneGeometry(.48, .16), soft, uu, y + .021, .28); sh.rotation.order = 'YXZ'; sh.rotation.x = -Math.PI / 2;
     });
   };
-  bay(S, 0, 2.9, .15, 2.3);
-  [ids('oxford'), ids('loafer'), half('sneaker', 0), half('sneaker', 1)].forEach((list, i) => shelf(S, 0, 1.79 - i * .5, 2.8, list, .54));
+  [ids('oxford'), ids('loafer'), half('sneaker', 0), half('sneaker', 1)].forEach((list, i) => shelf(S, 0, 1.79 - i * .5, list, .54));
   // a row of shoes under the suits as well
-  shelf(F, 0, .22, 3.4, [...ids('oxford').slice(0, 3), ...ids('loafer').slice(0, 3)], .54);
+  shelf(F, 0, .22, [...ids('oxford').slice(0, 3), ...ids('loafer').slice(0, 3)], .54);
   // dressed outfits stand on plinths either side of the shoes
   lane = 2;
-  [[0, -2.15], [1, 2.15], [3, 3.3]].forEach(([i, u]) => {
+  [[0, -2.22], [1, 2.2], [3, 3.35]].forEach(([i, u]) => {
     const l = looks[i], suit = l.top.startsWith('suit-');
-    const tex = texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, suit ? { name: 'suitpants-' + l.top.split('-')[1], h: 840, y: 420 } : { name: l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400);
+    const tex = texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, suit ? { name: 'suitpants-' + l.top.split('-')[1], h: 840, y: 420 } : { name: l.pants, h: 840, y: 420 }, { name: worn(l.top), w: 640, y: 30 }], 640, 1400);
     const it = item(S, { look: i }, u, .16, .75, .84, 1.84, tex, 0);
-    it.m.position.y = it.b.position.y = .92;
-    put(S, new T.CylinderGeometry(.52, .52, .16, 48), basic({ color: '#f7f5f1' }), u, .08, .75);
+    it.m.position.y = .92;
     const sh = put(S, new T.PlaneGeometry(.95, .5), soft, u, .163, .75); sh.rotation.order = 'YXZ'; sh.rotation.x = -Math.PI / 2;
   });
 
@@ -381,7 +238,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   // windows
   const cream = paint(256, 256, (g, W, H) => { const l = g.createRadialGradient(W / 2, H * .2, 10, W / 2, H * .4, W * .8); l.addColorStop(0, '#fffaf0'); l.addColorStop(.6, '#efe3cf'); l.addColorStop(1, '#cdb997'); g.fillStyle = l; g.fillRect(0, 0, W, H); });
   lane = 0;
-  const flat = looks.map(l => () => { const suit = l.top.startsWith('suit-'); return texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, { name: suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400); });
+  const flat = looks.map(l => () => { const suit = l.top.startsWith('suit-'); return texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, { name: suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, h: 840, y: 420 }, { name: worn(l.top), w: 640, y: 30 }], 640, 1400); });
   for (const s of [-1, 1]) {
     const a = s < 0 ? -WX - WW : WX, b = a + WW, mid = (a + b) / 2, hi = HEAD - SILL, back = DOOR + .1;
     slab(stone, ...(s < 0 ? [-WX, -PX] : [PX, WX]), 0, 9, FACE, 2); slab(stone, a, b, 0, SILL, FACE, 2); slab(stone, a, b, HEAD, 9, FACE, 2);
@@ -393,7 +250,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     metal(WW + .22, .06, .16, mid, SILL - .07, FACE + .06, '#c9bda8');
     (s < 0 ? [0, 5] : [3, 2]).forEach((n, k) => {
       const x = mid + (k ? .64 : -.64), geo = new T.PlaneGeometry(.92, 2.0125, 20, 34), tex = flat[n]();
-      geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3)); inflate(geo, tex, .92, 2.0125, 0);
+      geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
       add(geo, cloth(tex, 2.0125), x, SILL + .13 + 1.0, back + .32, 0, front).renderOrder = 150 + k;
       add(new T.CylinderGeometry(.36, .36, .1, 40), basic({ color: '#fffaf0' }), x, SILL + .07, back + .36, 0, front);
       fade(1.1, 2.2, x + .07, SILL + 1.15, back + .004, [[0, 'rgba(90,66,36,.3)'], [.6, 'rgba(90,66,36,.12)'], [1, 'rgba(90,66,36,0)']], true);
@@ -420,19 +277,51 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const twin = world.clone(true);
   const spare = []; twin.traverse(m => { if (m.userData.real) spare.push(m); }); spare.forEach(m => m.removeFromParent()); // too small to notice in the floor
   twin.scale.y = -1; scene.add(twin);
-  items.forEach(it => { it.m.renderOrder = it.rank; if (it.b) it.b.renderOrder = it.rank - 1; }); // the reflection stays below the floor's order
+  items.forEach(it => { it.m.renderOrder = it.rank; }); // the reflection stays below the floor's order
   const pairs = [], collect = (a, b) => a.children.filter(c => !c.userData.real).forEach((c, i) => { pairs.push([c, b.children[i]]); collect(c, b.children[i]); });
   collect(world, twin);
   const live = pairs.filter(([a]) => a.isGroup);
-  const floorTex = paint(512, 512, (g, w, h) => {
-    g.fillStyle = '#d9d5ce'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '90,80,70'},.012)`; const r = 6 + (i * 37) % 40; g.beginPath(); g.ellipse((i * 131) % w, (i * 197) % h, r * 2, r, i, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(80,72,62,.28)'; g.lineWidth = 1.5; g.strokeRect(0, 0, w, h);
-  });
-  floorTex.wrapS = floorTex.wrapT = T.RepeatWrapping; floorTex.repeat.set(5, 5);
-  const floor = add(new T.PlaneGeometry(2 * HX, DOOR - BACK), basic({ map: floorTex, transparent: true, opacity: .84 }), 0, 0, 0, 0, scene);
-  floor.rotation.x = -Math.PI / 2;
-  floor.renderOrder = 50;
+  /* ---- The till: beside the doors. Its fittings are in the baked shapes; the signs, the screen and what was bought are live ---- */
+  const TILL = [-3.05, 4.57];
+  logo('#fbeed6', 'rgba(255,205,130,.8)', .84, TILL[0], 2.9, DOOR - .42, world).rotation.y = Math.PI;
+  const bagLogo = logo('#1b1a18', '', .2, -2.308, 1.23, 3.95 - .068, world); bagLogo.rotation.y = Math.PI + .12;
+  const sc = document.createElement('canvas'); sc.width = 860; sc.height = 540;
+  const screen = smooth(new T.CanvasTexture(sc)), bought = [];
+  add(new T.PlaneGeometry(.43, .27), basic({ map: screen }), -3.55, 1.32, 3.9075, Math.PI);
+  let bill = { total: 0, text: v => v, n: 0 }, shown = 0;
+  function display() {
+    const g = sc.getContext('2d'), v = Math.round(shown / 250) * 250;
+    g.fillStyle = '#12110f'; g.fillRect(0, 0, 860, 540); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    g.fillStyle = '#d9b98a'; g.font = '600 52px Jost, Arial'; g.fillText(sign, 430, 92);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(90, 150, 680, 2);
+    g.fillStyle = '#b9b4aa'; g.font = '500 54px "IBM Plex Sans Arabic", Tahoma'; g.fillText(label.total, 430, 232);
+    g.fillStyle = '#fff'; g.font = '700 112px "IBM Plex Sans Arabic", Tahoma'; g.fillText(bill.text(v), 430, 372, 760);
+    screen.needsUpdate = true;
+  }
+  display();
+  // what is in the bag hangs behind the counter; shoes stand on it
+  function ring(list, total, text) {
+    bill = { total, text, n: list.length };
+    const left = list.slice(), keep = [];
+    for (const it of bought.splice(0)) { const i = left.indexOf(it.id); if (i < 0) { world.remove(it.g); it.m.geometry.dispose(); it.m.material.dispose(); it.tex.dispose(); } else { left.splice(i, 1); keep.push(it); } }
+    for (const id of left) {
+      const shoe = /^(oxford|loafer|sneaker)/.test(id);
+      if (keep.filter(k => k.shoe === shoe).length >= (shoe ? 3 : 9)) continue;
+      const g = new T.Group(), { kind, mw, mh, drop, tex } = shoe ? { mw: .4, mh: .271, drop: -.271, tex: texture([{ name: id, w: 420, bottom: true }], 420, 285) } : hung(id);
+      const geo = new T.PlaneGeometry(mw, mh, shoe ? 1 : 16, shoe ? 1 : 24);
+      if (!shoe) { geo.setAttribute('color', new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3)); shade(geo, mw, .3); }
+      const m = add(geo, shoe ? solid(tex) : cloth(tex, mh), 0, -drop - mh / 2, 0, 0, g);
+      if (kind === 'pants') clips(g, drop);
+      g.visible = false; world.add(g);
+      keep.push({ id, shoe, g, m, tex, h: mh, row: bought, a: 0, av: 0, s: 0, sv: 0, r: 0, ph: 0, inn: 0 });
+    }
+    bought.push(...keep);
+    for (const shoe of [false, true]) {
+      const l = bought.filter(b => b.shoe === shoe), gap = shoe ? .27 : Math.min(.3, 2 / Math.max(1, l.length - 1));
+      l.forEach((b, i) => { b.to = (shoe ? -2.88 : TILL[0]) - (i - (l.length - 1) / 2) * gap; b.wait = i * .14; b.m.renderOrder = 100 + i * 2; });
+    }
+    wake();
+  }
   const paving = paint(1024, 1024, (g, W, H) => {
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const t = 146 + (x * 7 + y * 5) % 4 * 5; g.fillStyle = `rgb(${t},${t - 5},${t - 13})`; g.fillRect(x * W / 4, y * H / 4, W / 4, H / 4); }
     for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${i % 2 ? '255,250,240' : '50,42,34'},.07)`; g.fillRect((i * 619) % W, (i * 367 + (i >> 5)) % H, 3, 2); }
@@ -443,13 +332,17 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   for (const [w, h, x, z, a, round] of [[40, .9, 0, FACE + .45, 'rgba(30,24,18,.5)'], [6, 4.4, 0, OUT + 1.3, 'rgba(255,228,180,.6)', 1], [4, 2.6, 4.1, FACE + .9, 'rgba(255,228,180,.42)', 1], [4, 2.6, -4.1, FACE + .9, 'rgba(255,228,180,.42)', 1]]) fade(w, h, x, .003 + (round ? .002 : 0), z, [[0, a], [1, a.replace(/[.\d]+\)$/, '0)')]], round).rotation.x = -Math.PI / 2;
   metal(gapW, .03, OUT - DOOR + .5, 0, .012, (OUT + DOOR) / 2 + .25, '#e8dfcf');
   metal(1.9, .012, .8, 0, .034, OUT - .15, '#2b2620');
-  const edge = basic({ transparent: true, depthWrite: false, map: paint(8, 128, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(50,42,34,.38)'); l.addColorStop(1, 'rgba(50,42,34,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); }) });
-  for (const w of Object.values(WALLS)) { const [x, z] = at(w, 0, .55), m = add(new T.PlaneGeometry(w === F ? 2 * HX : 11, 1.1), edge, x, .004, z, w.ry, scene); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; m.renderOrder = 51; }
 
   /* ---- Walking and turning ---- */
   let yaw = 0, want = 0, walk = still ? 1 : 0, walking = false, hot = null, drag = null, raf = 0, last = 0, seen = true, facing = 'formal', turned = false, spun = 0, px = 0, lx = 0, ly = 0;
   const later = [];
   const mouse = new T.Vector2(9, 9), ray = new T.Raycaster(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  // at the till: how far along the way there, which way round, and the part of the screen the bill leaves free
+  let paying = 0, till = 0, there = 0, side = 1, free = [0, 0];
+  function pay(on, cover) {
+    if (on) { enter(true); free = cover || [0, 0]; side = yaw < -.2 ? -1 : 1; }
+    paying = on ? 1 : 0; there = on ? there : 0; mouse.set(9, 9); drag = null; if (still) till = paying; wake();
+  }
   let lag = .016, seenFrames = 0, lighter = 0;
   const ratio = () => lighter ? 1 : Math.min(2, Math.max(1.5, devicePixelRatio || 1));
   function resize() {
@@ -480,15 +373,24 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     for (let i = later.length; i--;) if (later[i].t <= t) { later[i].it.av += later[i].v; later.splice(i, 1); }
     const e = ease(walk), [sx, sz] = spot(yaw), z0 = DOOR + (camera.aspect < 1 ? 9.6 : 7.6);
     // the view leans with the pointer, which gives the room its depth
-    const near = !still && walk === 1 && Math.abs(mouse.x) <= 1, gx = near ? mouse.x : 0, gy = near ? mouse.y : 0;
+    const near = !still && walk === 1 && !till && Math.abs(mouse.x) <= 1, gx = near ? mouse.x : 0, gy = near ? mouse.y : 0;
     if (Math.abs(gx - lx) + Math.abs(gy - ly) > .004) { lx += (gx - lx) * k * .5; ly += (gy - ly) * k * .5; busy = true; }
+    if (till !== paying) { till = paying > till ? Math.min(1, till + step / 1.9) : Math.max(0, till - step / 1.5); busy = true; }
+    const c = ease(till);
     camera.position.set(sx * e, 1.6 - .05 * e + (walking ? Math.sin(walk * 26) * .012 * (1 - e) : 0), z0 + (sz - z0) * e);
     camera.position.x += Math.cos(yaw) * lx * .16; camera.position.z -= Math.sin(yaw) * lx * .16; camera.position.y += ly * .05;
     camera.rotation.set((1 - e) * .125, yaw, 0, 'YXZ');
+    if (c) { // walk over to the till while turning round to it, then stand so that all of it is in view
+      const h = canvas.clientHeight, w = canvas.clientWidth, tan = Math.tan(camera.fov * Math.PI / 360);
+      const far = Math.min(5.3, Math.max(1.3 / tan * h / (h - free[1]), 1.42 / tan * h / (w - free[0]))), P = camera.position, turn = ease(Math.min(1, till * 1.12));
+      P.x += (TILL[0] - P.x) * c; P.z += (TILL[1] - far - P.z) * c; P.y += (1.6 - P.y) * c + (till < 1 ? Math.sin(till * 21) * .014 * Math.sin(till * Math.PI) : 0);
+      camera.rotation.set(Math.atan2(2.02 - P.y, far) * c, yaw + (side * Math.PI - yaw) * turn, 0, 'YXZ');
+      camera.setViewOffset(w, h, -free[0] / 2 * c, free[1] * .46 * c, w, h);
+    } else if (camera.view?.enabled) camera.clearViewOffset();
     const d = Math.min(1, Math.max(0, (walk - .08) / .32));
     glass.forEach(g => g.position.x = g.userData.s * (gapW / 4 + ease(d) * gapW / 2 * .98));
     for (const m of milk) if (m.userData.clear && m.opacity > 0) { m.opacity = Math.max(0, m.opacity - step * 1.6); busy = true; }
-    front.visible = camera.position.z > DOOR - 2 || Math.abs(yaw) > 1;
+    front.visible = camera.position.z > DOOR - 2 || Math.abs(yaw) > 1 || c > 0;
     camera.updateMatrixWorld();
     pick();
     for (const it of items) {
@@ -496,15 +398,27 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
       const push = j >= 0 && i !== j ? Math.sign(i - j) * .13 : 0;
       if (Math.abs(tgt - it.on) > .002 || Math.abs(push - it.du) > .001) { it.on += (tgt - it.on) * k; it.du += (push - it.du) * k; busy = true; } else { it.on = tgt; it.du = push; }
       if (!still) busy = move(it, dt, kick) || busy;
-      const [x, z] = at(it.w, it.u + it.du, it.out + it.on * (it.row ? .3 : .12));
+      const [x, z] = at(it.w, it.u + it.du, it.out + it.on * (it.row ? .36 : .12));
       it.g.position.x = x; it.g.position.z = z;
-      it.m.renderOrder = it === hot ? 190 : it.rank; if (it.b) it.b.renderOrder = it.m.renderOrder - 1;
+      it.m.renderOrder = it === hot ? 190 : it.rank;
       const [cx, cz] = spot(it.w.yaw), face = Math.atan2(cx - x, cz - z) - it.w.ry;
       // neighbours stay parallel on the rail so they never cut through each other
-      it.g.rotation.y = it.w.ry + (it.row ? face * it.on : face) + it.turn * (1 - it.on * .75);
+      it.g.rotation.y = it.w.ry + (it.row ? face * it.on : face) + it.turn * (1 - it.on);
       it.g.rotation.z = it.a;
       it.m.material.color.setScalar(it.row ? .93 + .07 * it.on : 1);
     }
+    if (till > .72 && paying) there += step;
+    for (const b of bought) {
+      const now = still ? 1 : Math.min(1, Math.max(0, (there - b.wait) / .55)), was = b.inn;
+      if (paying && now > b.inn) { b.inn = now; busy = true; if (was < .6 && b.inn >= .6 && !b.shoe) b.av += .75; } else if (paying && b.inn < 1) busy = true;
+      if (!till) b.inn = 0;
+      const o = 1 - Math.pow(1 - b.inn, 3); b.g.visible = o > 0; b.m.material.opacity = o;
+      if (b.x === undefined || !b.inn) b.x = b.to; else if (Math.abs(b.to - b.x) > .001) { b.x += (b.to - b.x) * k; busy = true; }
+      b.g.position.set(b.x - (b.shoe ? 0 : (1 - o) * .55), b.shoe ? 1.046 + (1 - o) * .16 : 2.28, b.shoe ? 4.02 : TILL[1]);
+      b.g.rotation.set(0, Math.PI + (b.shoe ? 0 : .3), b.a, 'YXZ');
+      if (!still && !b.shoe) busy = move(b, dt, 0) || busy;
+    }
+    if (till > .6 || still) { const aimAt = bill.total, d = aimAt - shown; if (Math.abs(d) > 200) { shown += still ? d : d * Math.min(1, step * 6); busy = true; display(); } else if (shown !== aimAt) { shown = aimAt; display(); } }
     for (const [a, b] of live) { b.position.copy(a.position); b.rotation.copy(a.rotation); b.visible = a.visible; }
     renderer.render(scene, camera);
     onHover(hot && walk === 1 && !drag ? { it: hot, ...project(hot) } : null);
@@ -525,7 +439,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     setCloth(it);
     return true;
   }
-  function setCloth({ m, b, s, r, ph }) { for (const u of [m.material.userData.u, b?.material.userData.u]) if (u) { u.uSway.value = Math.max(-.3, Math.min(.3, s)); u.uRip.value = r; u.uT.value = ph; } }
+  function setCloth({ m, s, r, ph }) { const u = m.material.userData.u; if (u) { u.uSway.value = Math.max(-.3, Math.min(.3, s)); u.uRip.value = r; u.uT.value = ph; } }
   function nudge(it, v, spread) { // pushing one piece knocks into the ones beside it
     if (still) return;
     it.av += v;
@@ -549,7 +463,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   }
   function pick() {
     const old = hot;
-    hot = walk === 1 && !drag?.on && Math.abs(mouse.x) <= 1 ? hit() : null;
+    hot = walk === 1 && !till && !drag?.on && Math.abs(mouse.x) <= 1 ? hit() : null;
     if (hot && hot !== old) nudge(hot, hot.row ? (px < 0 ? .42 : -.42) : .25, true);
     canvas.style.cursor = drag?.on ? 'grabbing' : hot ? 'pointer' : 'grab'; }
   const aim = e => { const r = canvas.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); };
@@ -589,12 +503,12 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; wake(); }, { rootMargin: '-72px 0px 0px' }).observe(canvas); // the header hides the top strip
   resize();
   const soon = (i, ms) => Promise.race([lanes[i].done, new Promise(r => setTimeout(r, ms))]).then(() => { milk[i].userData.clear = true; wake(); }); // never keep the shopper at the door for a slow line
-  (async () => { for (const l of lanes) { if (!l.left) l.end(); l.jobs.forEach(j => j()); await l.done; } })();
+  (async () => { for (const l of lanes) { if (!l.left) l.end(); l.going = true; l.jobs.forEach(j => j()); await l.done; } })();
   soon(0, 2500); soon(1, 3500).then(() => still ? enter(true) : setTimeout(enter, 900));
   if (still) { walk = 1; onTurn(facing, true); }
   // where a product is on screen, used by the tests
   const find = id => { const it = items.find(i => i.id === id || i.look === id); look.set(0, it.m.position.y, 0); it.g.updateMatrixWorld(); look.applyMatrix4(it.g.matrixWorld).project(camera); return [(look.x + 1) / 2 * canvas.clientWidth, (1 - look.y) / 2 * canvas.clientHeight]; };
-  return { go, find };
+  return { go, find, pay, ring, get till() { return till; } };
 }
 
 /* A cut-out becomes a body: thick in the middle and closing at its outline, open at the hem.
@@ -620,10 +534,10 @@ function relief(a, X, Y, mw, mh, round, depth, openTop) {
 function openFigure(canvas, { file, tint, still }) {
   const T = THREE, renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(24, 1, .1, 40), body = new T.Group();
-  const sun = new T.DirectionalLight('#fff8ec', 1.75), side = new T.DirectionalLight('#dfe8ff', .5);
+  const sun = new T.DirectionalLight('#fff8ec', .8), side = new T.DirectionalLight('#dfe8ff', .3);
   sun.position.set(-1.6, 2.2, 3); side.position.set(3, 1, -2);
   renderer.localClippingEnabled = true;
-  scene.add(body, sun, side, new T.HemisphereLight('#ffffff', '#d9d2c8', 1.85));
+  scene.add(body, sun, side, new T.HemisphereLight('#ffffff', '#ece6dd', 2.6));
   const base = new T.Mesh(new T.CylinderGeometry(.56, .58, .07, 72), new T.MeshLambertMaterial({ color: '#f3f0ea' }));
   base.position.y = -.035; scene.add(base);
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
@@ -633,7 +547,7 @@ function openFigure(canvas, { file, tint, still }) {
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; scene.add(shadow);
 
   const made = new Map(), U = .84 / 640; // metres in one picture pixel
-  const image = name => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = file(name); });
+  const image = name => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = file(worn(name)); });
   // a suit is named with what is worn under it: suit-navy|shirt colour|tie type|tie colour
   const load = name => {
     if (!made.has(name)) {
