@@ -167,7 +167,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
       const kind = k === 'suit' ? 'suit' : k === 'jeans' || k === 'trousers' ? 'pants' : 'top';
       const [mw, mh, drop, tex] = kind === 'suit' ? [.84, 1.63, .1, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 420 }, { name: id, w: 640, y: 0 }], 640, 1240)]
         : kind === 'pants' ? [.44, 1.06, .09, texture([{ name: id, h: 840, y: 8 }], 352, 848)] : [.84, .92, .1, texture([{ name: id, w: 640, y: 0 }], 640, 700)];
-      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .62 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
+      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .4 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
       it.m.position.y = it.b.position.y = -drop - mh / 2;
       hanger(it.g, kind === 'pants', drop);
       const sh = put(w, new T.PlaneGeometry(mw * 1.05, mh * 1.05), soft, uu + .05, y - drop - mh / 2 - .06, .06); sh.renderOrder = -1;
@@ -185,7 +185,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const tees = [...ids('tee'), ...ids('skull'), ...ids('heart')];
   [2.5, 1.36].forEach((y, n) => {
     rail(F, -3.08, y, .3, half('shirt', n)); rail(F, 3.08, y, .42, half('trousers', n));
-    rail(C, 0, y, .25, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .26, half('polo', n));
+    rail(C, 0, y, .28, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .28, half('polo', n));
   });
   rail(C, -2.76, 2.5, .24, ids('hoodie')); rail(C, -2.76, 1.36, .29, ids('jeans'));
   words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#1b1a18', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(C, 0, .03)), C.ry);
@@ -644,7 +644,7 @@ function openFigure(canvas, { file, tint, still }) {
     const face = texture(im); shell(face, 1); shell(kind === 'shoes' ? face : texture(plain(im, kind, name.startsWith('suit-'))), -1);
     g.position.y = kind === 'top' ? 1370 * U - mh / 2 : kind === 'pants' ? (1370 - 390) * U - mh / 2 : .012 + mh / 2;
     let hem = 0; if (kind === 'top') for (let y = 0; y < Y; y++) if (A(.4, y / Y) > 140) hem = g.position.y + mh / 2 - y / Y * mh;
-    return { g, name, kind, hem, suit: name.startsWith('suit') };
+    return { g, name, kind, puff: 0, hem, suit: name.startsWith('suit') };
   }
   function plain(im, kind, suit) { // the back: the garment's own cloth and sleeve folds, without what only the front has
     const c = document.createElement('canvas'), w = c.width = im.width, h = c.height = im.height, g = c.getContext('2d', { willReadFrequently: true });
@@ -677,6 +677,7 @@ function openFigure(canvas, { file, tint, still }) {
       if (p.name.includes('|')) { made.delete(p.name); p.g.traverse(m => { if (m.isMesh) { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); } }); } // too many shirt and tie pairs to keep
     });
     list.forEach(p => body.add(p.g));
+    list.forEach(p => { if (p.kind !== 'shoes' && (fresh || !had.includes(p))) p.puff = 0; });
     list[0].g.traverse(m => { if (m.material) { m.material.clippingPlanes = suit ? null : [new T.Plane(new T.Vector3(0, -1, 0), list[2].hem + (l.top.startsWith('shirt') ? .07 : .02))]; } }); // no waistband showing between shirt and sleeve
     if (fresh || !had.length) { intro = 1; turn = speed = 0; }
     else if (had.some(p => !list.includes(p)) && Math.cos(turn) < .5) { home = true; speed = 0; } // turn back so the new piece is seen
@@ -690,9 +691,15 @@ function openFigure(canvas, { file, tint, still }) {
     if (intro) intro = still ? 0 : Math.max(0, intro - dt / 1.3);
     const a = turn - intro * intro * intro * 1.1 - .22;
     body.rotation.y = a;
+    let filling = false;
+    for (const p of parts) if (p.kind !== 'shoes') { // cloth arrives flat, as it hung on the rail, and fills out as if a body stepped into it
+      if (p.puff < 1) { p.puff = still ? 1 : Math.min(1, p.puff + dt / .95); filling ||= p.puff < 1; }
+      const v = p.puff, e = 1 - Math.pow(1 - v, 3) * Math.cos(v * 7.5);
+      p.g.scale.set(1 + .035 * (1 - e), 1, .05 + .95 * e);
+    }
     for (const p of parts) if (p.kind === 'shoes') p.g.rotation.y = -a + Math.sin(a) * .5; // photographed from one angle, so they follow only a little
     renderer.render(scene, camera);
-    if (on && (speed || intro || drag || home)) wake(); else last = 0;
+    if (on && (speed || intro || drag || home || filling)) wake(); else last = 0;
   }
   function wake() { if (on && !raf) raf = requestAnimationFrame(frame); }
   function fit() {
@@ -713,7 +720,7 @@ function openFigure(canvas, { file, tint, still }) {
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
   canvas.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { if (still) turn += d * .5; else speed = d * 2; wake(); } });
   new ResizeObserver(fit).observe(canvas);
-  return { show, play(v) { on = v; last = 0; wake(); }, set turn(v) { turn = v; wake(); }, get turn() { return turn; } };
+  return { show, puff() { parts.forEach(p => { if (p.kind !== 'shoes') p.puff = 0; }); wake(); }, play(v) { on = v; last = 0; wake(); }, set turn(v) { turn = v; wake(); }, get turn() { return turn; } };
 }
 
 /* Paints a shirt and a tie into a suit's photo. `parts` holds two pictures side by side, for the area that starts at (150, 20):
