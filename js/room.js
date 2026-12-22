@@ -162,7 +162,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     const row = ids.map((id, i) => {
       const k = id.split('-')[0], uu = u + (i - (ids.length - 1) / 2) * gap;
       const kind = k === 'suit' ? 'suit' : k === 'jeans' || k === 'trousers' ? 'pants' : 'top';
-      const [mw, mh, drop, tex] = kind === 'suit' ? [.84, 1.63, .1, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 390 }, { name: id, w: 640, y: 0 }], 640, 1240)]
+      const [mw, mh, drop, tex] = kind === 'suit' ? [.84, 1.63, .1, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 420 }, { name: id, w: 640, y: 0 }], 640, 1240)]
         : kind === 'pants' ? [.44, 1.06, .09, texture([{ name: id, h: 840, y: 8 }], 352, 848)] : [.84, .92, .1, texture([{ name: id, w: 640, y: 0 }], 640, 700)];
       const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .62 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
       it.m.position.y = it.b.position.y = -drop - mh / 2;
@@ -203,7 +203,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   // dressed outfits stand on plinths either side of the shoes
   [[0, -2.65], [1, 2.65], [3, 3.75]].forEach(([i, u]) => {
     const l = looks[i], suit = l.top.startsWith('suit-');
-    const tex = texture([{ name: l.shoes, w: 320, x: 160, y: 1190 }, suit ? { name: 'suitpants-' + l.top.split('-')[1], h: 840, y: 390 } : { name: l.pants, h: 840, y: 390 }, { name: l.top, w: 640, y: 0 }], 640, 1400);
+    const tex = texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, suit ? { name: 'suitpants-' + l.top.split('-')[1], h: 840, y: 420 } : { name: l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400);
     const it = item(S, { look: i }, u, .16, .75, .84, 1.84, tex, 0);
     it.m.position.y = it.b.position.y = .92;
     put(S, new T.CylinderGeometry(.52, .52, .16, 48), basic({ color: '#f7f5f1' }), u, .08, .75);
@@ -269,7 +269,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   logo('#fffdf8', 'rgba(255,226,178,.85)', 2.9, 0, 4.12, OUT + .02, front);
   // windows
   const cream = paint(256, 256, (g, W, H) => { const l = g.createRadialGradient(W / 2, H * .2, 10, W / 2, H * .4, W * .8); l.addColorStop(0, '#fffaf0'); l.addColorStop(.6, '#efe3cf'); l.addColorStop(1, '#cdb997'); g.fillStyle = l; g.fillRect(0, 0, W, H); });
-  const flat = looks.map(l => () => { const suit = l.top.startsWith('suit-'); return texture([{ name: l.shoes, w: 320, x: 160, y: 1190 }, { name: suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, h: 840, y: 390 }, { name: l.top, w: 640, y: 0 }], 640, 1400); });
+  const flat = looks.map(l => () => { const suit = l.top.startsWith('suit-'); return texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, { name: suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400); });
   for (const s of [-1, 1]) {
     const a = s < 0 ? -WX - WW : WX, b = a + WW, mid = (a + b) / 2, hi = HEAD - SILL, back = DOOR + .1;
     slab(stone, ...(s < 0 ? [-WX, -PX] : [PX, WX]), 0, 9, FACE, 2); slab(stone, a, b, 0, SILL, FACE, 2); slab(stone, a, b, HEAD, 9, FACE, 2);
@@ -498,7 +498,7 @@ function relief(a, X, Y, mw, mh, round, depth, openTop) {
 
 /* The outfit on a turntable. Drag to turn it all the way round.
    The shop has front photos only, so the back is made from the same cloth, without buttons or prints. */
-function openFigure(canvas, { file, still }) {
+function openFigure(canvas, { file, tint, still }) {
   const T = THREE, renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(24, 1, .1, 40), body = new T.Group();
   const sun = new T.DirectionalLight('#fff8ec', 1.75), side = new T.DirectionalLight('#dfe8ff', .5);
@@ -514,19 +514,28 @@ function openFigure(canvas, { file, still }) {
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; scene.add(shadow);
 
   const made = new Map(), U = .84 / 640; // metres in one picture pixel
-  const load = name => { if (!made.has(name)) made.set(name, new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = file(name); }).then(im => build(name, im))); return made.get(name); };
+  const image = name => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = file(name); });
+  // a suit is named with what is worn under it: suit-navy|shirt colour|tie type|tie colour
+  const load = name => {
+    if (!made.has(name)) {
+      const [id, ...worn] = name.split('|');
+      made.set(name, (worn.length ? Promise.all([image(id), image(id === 'suit-black' ? 'parts-b' : 'parts-a')]).then(([im, parts]) => underSuit(im, parts, ...worn)) : image(id)).then(im => build(name, im)));
+      made.get(name).catch(() => made.delete(name));
+    }
+    return made.get(name);
+  };
   const texture = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
   function build(name, im) {
     const kind = /^(jeans|trousers|suitpants)/.test(name) ? 'pants' : /^(oxford|loafer|sneaker)/.test(name) ? 'shoes' : 'top';
-    const w = im.width, h = im.height, k = kind === 'shoes' ? 320 / w : kind === 'pants' ? 840 / h : 640 / w, mw = w * k * U, mh = h * k * U;
+    const w = im.width, h = im.height, k = kind === 'shoes' ? 255 / w : kind === 'pants' ? 840 / h : 640 / w, mw = w * k * U, mh = h * k * U;
     const X = Math.round(w / 3), Y = Math.round(h / 3), small = document.createElement('canvas'); small.width = X; small.height = Y;
     const q = small.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, X, Y);
     const data = q.getImageData(0, 0, X, Y).data;
     // The mesh follows the outline exactly: points just outside are pulled onto it, where front and back meet
-    const mesh = data => {
-    const [z] = relief(data, X, Y, mw, mh, kind === 'top' ? .15 : .085, kind === 'top' ? .125 : kind === 'pants' ? .076 : .05, kind === 'pants');
+    const mesh = (data, solidData = data) => {
+    const [z] = relief(solidData, X, Y, mw, mh, kind === 'top' ? .15 : .085, kind === 'top' ? .125 : kind === 'pants' ? .076 : .05, kind === 'pants');
     const A = (x, y) => { x = x * X - .5; y = y * Y - .5; const i = Math.floor(x), j = Math.floor(y), p = x - i, t = y - j, v = (m, n) => m < 0 || n < 0 || m >= X || n >= Y ? 0 : data[(n * X + m) * 4 + 3]; return (v(i, j) * (1 - p) + v(i + 1, j) * p) * (1 - t) + (v(i, j + 1) * (1 - p) + v(i + 1, j + 1) * p) * t; };
-    const cell = kind === 'shoes' ? 4 : 7, NX = Math.round(w / cell) + 2, NY = Math.round(h / cell) + 2, row = NX + 1, V = row * (NY + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), rim = new Float32Array(V * 2), inside = new Uint8Array(V), idx = [];
+    const cell = kind === 'shoes' ? 4 : kind === 'top' ? 5 : 7, NX = Math.round(w / cell) + 2, NY = Math.round(h / cell) + 2, row = NX + 1, V = row * (NY + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), rim = new Float32Array(V * 2), inside = new Uint8Array(V), idx = [];
     const gx = i => (i - 1) / (NX - 2), gy = j => (j - 1) / (NY - 2);
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) inside[j * row + i] = A(gx(i), gy(j)) > 140 ? 1 : 0;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
@@ -543,6 +552,7 @@ function openFigure(canvas, { file, still }) {
           x = sx / c; y = sy / c; const ex = (ix / c - x) * w, ey = (iy / c - y) * h, l = Math.hypot(ex, ey) || 1;
           tx = x + ex / l * 5 / w; ty = y + ey / l * 5 / h; rim[n * 2] = -ex / l; rim[n * 2 + 1] = ey / l; // colour comes from just inside the edge
           if (kind !== 'shoes' && (ey < 0 ? y > .6 : kind === 'pants')) { const t = Math.max(0, Math.min(1, (Math.abs(ey) / l - .25) / .5)); d = z(tx * X - .5, ty * Y - .5) * t * t * (3 - 2 * t); } // hems and waist stay open
+          if (solidData !== data && x > .3 && x < .7 && y > .4) d = z(tx * X - .5, ty * Y - .5); // a jacket's front edges hang clear of the trousers
         }
       }
       pos[n * 3] = (x - .5) * mw; pos[n * 3 + 1] = (.5 - y) * mh; pos[n * 3 + 2] = d; uv[n * 2] = tx; uv[n * 2 + 1] = 1 - ty;
@@ -550,14 +560,13 @@ function openFigure(canvas, { file, still }) {
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * row + i, b = a + 1, c = a + row, d = c + 1; for (const t of [[a, c, b], [c, d, b]]) if (t.some(n => inside[n])) idx.push(...t); }
     return { pos, uv, rim, idx, V, A };
     };
-    const front = mesh(data), { A } = front;
-    let back = front;
+    let full = data;
     if (name.startsWith('suit-')) { // the jacket's fronts are cut away, its back is not
-      const full = data.slice(); let low = 0;
+      full = data.slice(); let low = 0;
       for (let y = 0; y < Y; y++) for (let x = X * .3 | 0; x < X * .7; x++) if (data[(y * X + x) * 4 + 3] > 200) low = y;
       for (let y = Y * .4 | 0; y < low - 3; y++) for (let x = X * .3 | 0; x < X * .7; x++) full[(y * X + x) * 4 + 3] = 255;
-      back = mesh(full);
     }
+    const front = mesh(data, full), back = full === data ? front : mesh(full), { A } = front;
     const g = new T.Group();
     const shell = (map, dir) => {
       const { pos, uv, rim, idx, V } = dir > 0 ? front : back;
@@ -571,9 +580,9 @@ function openFigure(canvas, { file, still }) {
       g.add(new T.Mesh(geo, new T.MeshLambertMaterial({ map, side: T.DoubleSide })));
     };
     const face = texture(im); shell(face, 1); shell(kind === 'shoes' ? face : texture(plain(im, kind, name.startsWith('suit-'))), -1);
-    g.position.y = kind === 'top' ? 1400 * U - mh / 2 : kind === 'pants' ? (1400 - 390) * U - mh / 2 : .012 + mh / 2;
+    g.position.y = kind === 'top' ? 1370 * U - mh / 2 : kind === 'pants' ? (1370 - 390) * U - mh / 2 : .012 + mh / 2;
     let hem = 0; if (kind === 'top') for (let y = 0; y < Y; y++) if (A(.4, y / Y) > 140) hem = g.position.y + mh / 2 - y / Y * mh;
-    return { g, kind, hem, suit: name.startsWith('suit') };
+    return { g, name, kind, hem, suit: name.startsWith('suit') };
   }
   function plain(im, kind, suit) { // the back: the garment's own cloth and sleeve folds, without what only the front has
     const c = document.createElement('canvas'), w = c.width = im.width, h = c.height = im.height, g = c.getContext('2d', { willReadFrequently: true });
@@ -593,28 +602,35 @@ function openFigure(canvas, { file, still }) {
     g.putImageData(D, 0, 0);
     return c;
   }
-  let parts = [], turn = 0, speed = 0, drag = null, on = false, raf = 0, last = 0, ask = 0, intro = 0;
+  let parts = [], turn = 0, speed = 0, drag = null, on = false, raf = 0, last = 0, ask = 0, intro = 0, home = false;
   async function show(l, fresh) {
     const my = ++ask, suit = l.top.startsWith('suit-');
-    const list = await Promise.all([suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, l.shoes, l.top].map(load)).catch(() => null);
+    const top = suit ? [l.top, tint(l.shirt), l.tie ? l.tie.split('-')[0] : 'none', l.tie ? tint(l.tie) : ''].join('|') : l.top;
+    const list = await Promise.all([suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, l.shoes, top].map(load)).catch(() => null);
     if (!list || my !== ask) return; // a newer choice has replaced this one
     const had = parts; parts = list;
-    had.forEach(p => { if (!list.includes(p)) body.remove(p.g); });
+    had.forEach(p => {
+      if (list.includes(p)) return;
+      body.remove(p.g);
+      if (p.name.includes('|')) { made.delete(p.name); p.g.traverse(m => { if (m.isMesh) { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); } }); } // too many shirt and tie pairs to keep
+    });
     list.forEach(p => body.add(p.g));
     list[0].g.traverse(m => { if (m.material) { m.material.clippingPlanes = suit ? null : [new T.Plane(new T.Vector3(0, -1, 0), list[2].hem + (l.top.startsWith('shirt') ? .07 : .02))]; } }); // no waistband showing between shirt and sleeve
-    if (fresh || !had.length) intro = 1;
+    if (fresh || !had.length) { intro = 1; turn = speed = 0; }
+    else if (had.some(p => !list.includes(p)) && Math.cos(turn) < .5) { home = true; speed = 0; } // turn back so the new piece is seen
     wake();
   }
   function frame(t) {
     raf = 0;
     const dt = Math.min(.05, last ? (t - last) / 1000 : .016); last = t;
     if (!drag) { turn += speed * dt; speed *= Math.exp(-dt * 3.2); if (Math.abs(speed) < .02) speed = 0; }
+    if (home) { const to = Math.round(turn / 6.2832) * 6.2832; turn = still || Math.abs(to - turn) < .01 ? to : turn + (to - turn) * (1 - Math.exp(-dt * 5)); if (turn === to) home = false; }
     if (intro) intro = still ? 0 : Math.max(0, intro - dt / 1.3);
     const a = turn - intro * intro * intro * 1.1 - .22;
     body.rotation.y = a;
     for (const p of parts) if (p.kind === 'shoes') p.g.rotation.y = -a + Math.sin(a) * .5; // photographed from one angle, so they follow only a little
     renderer.render(scene, camera);
-    if (on && (speed || intro || drag)) wake(); else last = 0;
+    if (on && (speed || intro || drag || home)) wake(); else last = 0;
   }
   function wake() { if (on && !raf) raf = requestAnimationFrame(frame); }
   function fit() {
@@ -625,7 +641,7 @@ function openFigure(canvas, { file, still }) {
     const d = Math.max(2.02, 1.24 / camera.aspect) / (2 * Math.tan(Math.PI / 15));
     camera.position.set(0, 1.12, d); camera.lookAt(0, .89, 0); camera.updateProjectionMatrix(); wake();
   }
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, t: e.timeStamp }; speed = 0; canvas.setPointerCapture(e.pointerId); wake(); });
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, t: e.timeStamp }; speed = 0; home = false; canvas.setPointerCapture(e.pointerId); wake(); });
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
     const by = (e.clientX - drag.x) * .011, ms = Math.max(8, e.timeStamp - drag.t);
@@ -636,4 +652,60 @@ function openFigure(canvas, { file, still }) {
   canvas.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { if (still) turn += d * .5; else speed = d * 2; wake(); } });
   new ResizeObserver(fit).observe(canvas);
   return { show, play(v) { on = v; last = 0; wake(); }, set turn(v) { turn = v; wake(); }, get turn() { return turn; } };
+}
+
+/* Paints a shirt and a tie into a suit's photo. `parts` holds two pictures side by side, for the area that starts at (150, 20):
+   left: tie area, shirt area, shirt shading without the tie. Right: tie shading, pocket square area. */
+function underSuit(im, parts, shirt, kind, tie) {
+  const X = 150, Y = 20, W = parts.width / 2, H = parts.height, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d', { willReadFrequently: true }), k = document.createElement('canvas'); k.width = parts.width; k.height = H;
+  const q = k.getContext('2d', { willReadFrequently: true }); q.drawImage(parts, 0, 0); g.drawImage(im, 0, 0);
+  const M = q.getImageData(0, 0, parts.width, H).data, D = g.getImageData(X, Y, W, H), a = D.data;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), S = rgb(shirt), N = kind === 'none' ? S : rgb(tie), long = kind !== 'none' && kind !== 'bow';
+  const light = N[0] * .3 + N[1] * .59 + N[2] * .11 > 120, F = N.map(v => light ? v * .35 : v + (255 - v) * .72); // stripes and dots
+  let kx = 0, ky = 0, n = 0, y0 = H;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[(y * W * 2 + x) * 4] > 200 && y < y0 + 26) { if (y < y0) y0 = y; kx += x; ky += y; n++; }
+  kx /= n || 1; ky /= n || 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, m = (y * W * 2 + x) * 4, ms = M[m + 1] / 255, mt = long ? M[m] / 255 : 0, mp = M[m + W * 4 + 1] / 255;
+    if (!ms && !mt && !mp) continue;
+    const s = M[m + 2] / 250, t = Math.min(1.5, M[m + W * 4] / 127), weave = 1 + (((x >> 1) + (y >> 1)) % 2 ? .05 : -.05);
+    let C = N;
+    if (mt && kind === 'tiestripe' && (x + y * .8) % 24 < 6) C = F;
+    if (mt && kind === 'tiedot') { const v = Math.floor(y / 11), dx = (x + (v % 2) * 7) % 14 - 7, dy = y % 11 - 5; if (dx * dx + dy * dy < 5) C = F; }
+    for (let j = 0; j < 3; j++) {
+      let v = a[i + j];
+      v += (S[j] * s + 26 * (s - .72) - v) * ms;
+      v += (C[j] * (.3 + .7 * t) * weave + 8 * t - v) * mt;
+      v += (N[j] * (.3 + .7 * t) - v) * mp;
+      a[i + j] = v;
+    }
+  }
+  g.putImageData(D, X, Y);
+  if (long) return c;
+  // no long tie: the shirt's button line shows
+  const dark = S[0] + S[1] + S[2] < 240, line = dark ? 'rgba(255,255,255,.16)' : 'rgba(40,46,60,.26)', bx = X + kx, by = Y + ky, end = Y + 296;
+  const at = y => bx + (y - by) * .062;
+  g.save(); g.lineWidth = 1; g.strokeStyle = line;
+  for (const o of [-6, 6]) { g.beginPath(); g.moveTo(at(by) + o, by - 2); const stop = end - 22 - Math.abs(o); g.lineTo(at(stop) + o * .7, stop); g.stroke(); }
+  for (let y = by + (kind === 'bow' ? 42 : 2); y < end - 24; y += 46) {
+    g.fillStyle = dark ? '#55565c' : '#fdfdfb'; g.strokeStyle = 'rgba(40,46,60,.5)';
+    g.beginPath(); g.arc(at(y), y, 3, 0, 7); g.fill(); g.stroke();
+  }
+  if (kind === 'bow') {
+    const css = f => `rgb(${N.map(v => Math.round(Math.min(255, v * f + (f > 1 ? 16 : 0)))).join()})`;
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 5; g.shadowOffsetY = 3;
+    for (const d of [-1, 1]) {
+      const l = g.createLinearGradient(bx, 0, bx + d * 50, 0); l.addColorStop(0, css(.45)); l.addColorStop(.3, css(.95)); l.addColorStop(.7, css(1.12)); l.addColorStop(1, css(.8));
+      g.fillStyle = l; g.beginPath(); g.moveTo(bx + d * 4, by - 6);
+      g.bezierCurveTo(bx + d * 18, by - 13, bx + d * 34, by - 20, bx + d * 47, by - 17); g.quadraticCurveTo(bx + d * 52, by, bx + d * 47, by + 19);
+      g.bezierCurveTo(bx + d * 34, by + 20, bx + d * 18, by + 13, bx + d * 4, by + 7); g.fill();
+    }
+    g.shadowBlur = 0; g.shadowOffsetY = 0; g.strokeStyle = 'rgba(0,0,0,.28)';
+    for (const d of [-1, 1]) for (const o of [-4, 4]) { g.beginPath(); g.moveTo(bx + d * 9, by + o * .6); g.quadraticCurveTo(bx + d * 20, by + o, bx + d * 29, by + o * 1.9); g.stroke(); }
+    const l = g.createLinearGradient(bx - 8, 0, bx + 8, 0); l.addColorStop(0, css(.7)); l.addColorStop(.45, css(1.15)); l.addColorStop(1, css(.65));
+    g.fillStyle = l; g.beginPath(); g.roundRect ? g.roundRect(bx - 8, by - 10, 16, 21, 4) : g.rect(bx - 8, by - 10, 16, 21); g.fill();
+  }
+  g.restore();
+  return c;
 }

@@ -119,6 +119,7 @@ img { display: block; }
 .row .one { justify-self: start; min-height: 40px; padding: 0 18px; font-size: 14px; background: none; color: var(--text); border: 1px solid var(--line); }
 .row .one:hover { background: none; border-color: var(--text); }
 .row .pic { aspect-ratio: 4/5; background: var(--card); position: relative; align-self: start; }
+.tie { position: absolute; inset: 8%; width: 84%; height: 84%; }
 .row .nm { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; font-size: 15px; }
 .row .nm span + span { white-space: nowrap; }
 .row .in { display: grid; gap: 9px; align-content: start; }
@@ -190,7 +191,7 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
   #hint { bottom: 120px; }
   #det { display: block; overflow-y: auto; overscroll-behavior: contain; }
   .walk { height: 42svh; min-height: 260px; position: sticky; top: 0; z-index: 3; } /* the outfit stays in view while its pieces change */
-  #shut { top: 14px; inset-inline-end: 18px; height: 42px; padding: 0 16px; font-size: 14px; }
+  #shut { position: fixed; top: calc(var(--head) + 14px); inset-inline-end: 18px; height: 42px; padding: 0 16px; font-size: 14px; }
   .walk h2 { top: 16px; inset-inline-start: 18px; }
   .turn { top: 52px; inset-inline-start: 18px; font-size: 13px; }
   .walk h2, .shop h2 { font-size: 28px; }
@@ -277,7 +278,9 @@ const COLORS = {
   burgundy: ['ماروني', '#6e1b2a'], beige: ['بيجي', '#d2c09c'], grey: ['رصاصي', '#8f9093'], charcoal: ['فحمي', '#47494e'],
   sky: ['سمائي', '#a5c6e8'], pink: ['وردي', '#e6bcc2'], blue: ['أزرق', '#3f62a0'], lightblue: ['أزرق فاتح', '#90acc6'],
   taupe: ['رمادي', '#988e8c'], khaki: ['كاكي', '#a4916d'], brown: ['بني', '#6b3d22'], tan: ['عسلي', '#b57a3e'], mint: ['نعناعي', '#a8ccba'],
+  red: ['أحمر', '#a31d26'], gold: ['ذهبي', '#b8923f'],
 };
+const TIES = ['navy', 'blue', 'burgundy', 'red', 'black', 'grey', 'olive', 'gold'], ONE = ['قياس واحد'];
 const CLOTH = ['S', 'M', 'L', 'XL'], FEET = ['40', '41', '42', '43', '44', '45'];
 const PRODUCTS = {
   suit:     { name: 'قاط',            type: 'قاط',      group: 'قاط رسمي',       price: 350000, slot: 'top',   dept: 'formal', colors: ['navy', 'black', 'taupe', 'lightblue', 'khaki', 'charcoal', 'burgundy', 'brown'] },
@@ -292,8 +295,12 @@ const PRODUCTS = {
   hoodie:   { name: 'هودي بسحّاب',    type: 'هودي',     group: 'هوديات',         price: 150000, slot: 'top',   dept: 'casual', colors: ['black', 'navy', 'olive', 'burgundy', 'grey', 'beige', 'charcoal', 'brown', 'blue'] },
   jeans:    { name: 'جينز',           type: 'جينز',     group: 'جينز',           price: 65000,  slot: 'pants', dept: 'casual', colors: ['blue', 'lightblue', 'black', 'grey', 'white', 'navy', 'charcoal', 'beige', 'olive'] },
   sneaker:  { name: 'حذاء رياضي',     type: 'رياضي',    group: 'أحذية رياضية',   price: 90000,  slot: 'shoes', dept: 'casual', colors: ['white', 'black', 'grey', 'navy', 'beige', 'burgundy', 'olive', 'sky', 'blue', 'charcoal'] },
+  tie:       { name: 'ربطة سادة',      type: 'سادة',     group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  tiestripe: { name: 'ربطة مخططة',     type: 'مخططة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  tiedot:    { name: 'ربطة منقطة',     type: 'منقطة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  bow:       { name: 'ربطة فراشة',     type: 'فراشة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
 };
-// A suit already includes its trousers
+// A suit already includes its trousers. The shirt and tie are worn under it
 const LOOKS = [
   { top: 'suit-navy', pants: 'trousers-grey', shoes: 'oxford-brown' },
   { top: 'tee-white', pants: 'jeans-blue', shoes: 'sneaker-white' },
@@ -301,10 +308,10 @@ const LOOKS = [
   { top: 'hoodie-black', pants: 'jeans-grey', shoes: 'sneaker-black' },
   { top: 'suit-taupe', pants: 'trousers-black', shoes: 'loafer-burgundy' },
   { top: 'polo-olive', pants: 'trousers-beige', shoes: 'loafer-brown' },
-];
+].map(l => ({ shirt: 'shirt-white', tie: l.top === 'suit-taupe' ? 'tie-burgundy' : 'tie-blue', ...l }));
 const CATS = [
   ['all', 'الكل', () => true], ['formal', 'رسمي', p => p.dept === 'formal'], ['casual', 'كاجوال', p => p.dept === 'casual'],
-  ['suits', 'قاط', p => p.group === 'قاط رسمي'], ['shirts', 'قمصان', p => p.group === 'قمصان'],
+  ['suits', 'قاط', p => p.group === 'قاط رسمي'], ['shirts', 'قمصان', p => p.group === 'قمصان'], ['ties', 'ربطات', p => p.slot === 'tie'],
   ['tees', 'تيشيرتات', p => p.group === 'تيشيرتات'], ['polos', 'بولو', p => p.group === 'بولو'], ['hoodies', 'هوديات', p => p.group === 'هوديات'],
   ['pants', 'بناطيل', p => p.slot === 'pants'], ['shoes', 'أحذية', p => p.slot === 'shoes'],
 ];
@@ -316,20 +323,30 @@ const split = id => id.split('-');
 const prod = id => PRODUCTS[split(id)[0]];
 const nameOf = id => `${prod(id).name} ${COLORS[split(id)[1]][0]}`;
 const money = n => `${n.toLocaleString('en-US')} د.ع`;
-const sizesOf = id => prod(id).slot === 'shoes' ? FEET : CLOTH;
+const sizesOf = id => ({ shoes: FEET, tie: ONE })[prod(id).slot] || CLOTH;
 const isId = id => { const [k, c] = split(String(id)); return Object.hasOwn(PRODUCTS, k) && PRODUCTS[k].colors.includes(c); };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const suitHTML = (c, lazy = '') => `<img class="p" src="${src('suitpants-' + c)}" alt="" ${lazy}><img class="t" src="${src('suit-' + c)}" alt="" ${lazy}>`;
+const tieHTML = (k, c) => { // ties are drawn, there is no photo of them
+  const f = COLORS[c][1], on = ['gold', 'grey'].includes(c) ? '#1c1c20' : '#f1ece0', id = `t-${k}-${c}-${++tieHTML.n}`;
+  const pat = { tiestripe: `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="${f}"/><rect width="14" height="3.5" fill="${on}"/></pattern>`, tiedot: `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${f}"/><circle cx="2.5" cy="2.5" r="1.3" fill="${on}"/><circle cx="7.5" cy="7.5" r="1.3" fill="${on}"/></pattern>` }[k];
+  const fill = pat ? `url(#${id})` : f, shape = k === 'bow'
+    ? '<path d="M54 95C40 82 24 74 12 78c-5 14-5 30 0 44 12 4 28-4 42-17zM66 95c14-13 30-21 42-17 5 14 5 30 0 44-12 4-28-4-42-17z"/><rect x="51" y="87" width="18" height="26" rx="4"/>'
+    : '<path d="M48 14h24l-5 22H53zM53 38h14l13 118-20 26-20-26z"/>';
+  return `<svg class="tie" viewBox="0 0 120 200" aria-hidden="true"><defs>${pat || ''}<linearGradient id="${id}s"><stop offset=".25" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-opacity=".25"/></linearGradient></defs><g fill="${fill}">${shape}</g><g fill="url(#${id}s)">${shape}</g></svg>`;
+};
+tieHTML.n = 0;
 const picHTML = (id, lazy = '') => {
   const [k, c] = split(id);
+  if (prod(id).slot === 'tie') return tieHTML(k, c);
   return k === 'suit' ? `<div class="fit">${suitHTML(c, lazy)}</div>` : `<img src="${src(id)}" alt="" ${lazy}>`;
 };
 const swHTML = id => {
   const [k, now] = split(id);
   return `<div class="sw">${PRODUCTS[k].colors.map(c => `<button data-id="${k}-${c}" style="--c:${COLORS[c][1]}" aria-label="${COLORS[c][0]}" title="${COLORS[c][0]}" aria-pressed="${c === now}"></button>`).join('')}</div>`;
 };
-const szHTML = (id, now) => `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
+const szHTML = (id, now) => sizesOf(id) === ONE ? '' : `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
 const press = (box, btn) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
 function ask(box) { box.classList.remove('ask'); void box.offsetWidth; box.classList.add('ask'); }
 
@@ -351,7 +368,7 @@ function saveCart() {
   $('cart-f').hidden = !n;
   $('total').textContent = money(cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0));
   $('lines').innerHTML = n ? cart.map((e, i) => `<div class="line"><div class="pic">${picHTML(e.id)}</div>
-    <div><b>${nameOf(e.id)}</b><small>المقاس <bdi>${e.size}</bdi></small><div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
+    <div><b>${nameOf(e.id)}</b>${e.size === ONE[0] ? '' : `<small>المقاس <bdi>${e.size}</bdi></small>`}<div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
     <div><span>${money(e.qty * prod(e.id).price)}</span><button class="rm" data-i="${i}" data-q="0">حذف</button></div></div>`).join('') : '<p class="empty">السلة فارغة</p>';
 }
 function add(items) {
@@ -376,7 +393,7 @@ $('bag').addEventListener('click', () => $('cart').showModal());
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
 $('copy').addEventListener('click', async () => {
-  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)} - مقاس ${e.size} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
+  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea');
@@ -422,7 +439,7 @@ function openFit() {
   document.body.classList.add('open');
   $('det').inert = false; $('top').firstElementChild.inert = true;
   tag.hidden = true;
-  if (!fig) try { fig = openFigure($('fig'), { file: src, still }); fig.show(LOOKS[now]); } catch { $('det').classList.add('flat'); }
+  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now]); } catch { $('det').classList.add('flat'); }
   fig?.play(true);
   $('det').scrollTop = 0;
   $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
@@ -438,7 +455,7 @@ $('shut').addEventListener('click', closeFit);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && document.body.classList.contains('open')) closeFit(); });
 
 /* ---------- Stylist: one outfit in the round ---------- */
-const N = LOOKS.length, size = { top: null, pants: null, shoes: null }; // sizes are picked once and kept for every outfit
+const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }; // sizes are picked once and kept for every outfit
 let now = 0, mine = false, picked = '', fig = null;
 const active = () => now, mod = (a, n) => ((a % n) + n) % n;
 function wearLook(i) {
@@ -451,15 +468,17 @@ $('ticks').addEventListener('click', e => { const i = [...$('ticks').children].i
 $('next').addEventListener('click', () => wearLook(now + 1));
 $('prev').addEventListener('click', () => wearLook(now - 1));
 
-const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shoes'] : ['top', 'pants', 'shoes'];
+const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shirt', 'tie', 'shoes'] : ['top', 'pants', 'shoes'];
 function panel() {
   const l = LOOKS[active()], S = slotsOf(l);
   $('rows').innerHTML = S.map(s => {
-    const id = l[s], k = split(id)[0];
-    const types = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => `<button data-type="${t}" aria-pressed="${t === k}">${p.type}</button>`).join('');
-    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div><div class="types">${types}</div>${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
+    const id = l[s], k = id ? split(id)[0] : '', kinds = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => [t, p.type]);
+    if (s === 'tie') kinds.push(['', 'بدون']);
+    const types = kinds.map(([t, n]) => `<button data-type="${t}" aria-pressed="${t === k}">${n}</button>`).join('');
+    if (!id) return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic"></div><div class="in"><div class="nm"><span>بدون ربطة</span></div><div class="types">${types}</div></div></div>`;
+    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
   }).join('');
-  $('sum').textContent = money(S.reduce((a, s) => a + prod(l[s]).price, 0));
+  $('sum').textContent = money(S.reduce((a, s) => a + (l[s] ? prod(l[s]).price : 0), 0));
   $('msg').hidden = true;
 }
 function wear(slot, id) {
@@ -468,12 +487,15 @@ function wear(slot, id) {
   panel();
 }
 // Put one piece on. The first one brings an outfit that suits it; the next ones go on the same outfit.
-const START = { suit: 0, tee: 1, skull: 1, heart: 1, jeans: 1, sneaker: 1, shirt: 2, trousers: 2, oxford: 2, loafer: 2, hoodie: 3, polo: 5 };
+const START = { suit: 0, tie: 0, tiestripe: 0, tiedot: 0, bow: 0, tee: 1, skull: 1, heart: 1, jeans: 1, sneaker: 1, shirt: 2, trousers: 2, oxford: 2, loafer: 2, hoodie: 3, polo: 5 };
 function dress(id, s) {
-  const slot = prod(id).slot;
+  let slot = prod(id).slot;
   if (!mine) { mine = true; wearLook(START[split(id)[0]]); }
   const l = LOOKS[active()];
-  if (slot === 'pants' && split(l.top)[0] === 'suit') l.top = 'shirt-white'; // a suit has its own trousers
+  const suit = split(l.top)[0] === 'suit';
+  if (suit && split(id)[0] === 'shirt') slot = 'shirt'; // it goes under the jacket
+  if (suit && slot === 'pants') l.top = l.shirt; // a suit has its own trousers
+  if (slot === 'tie' && !suit) l.top = 'suit-navy';
   if (s) size[slot] = s;
   picked = slot;
   wear(slot, id);
@@ -487,14 +509,15 @@ $('rows').addEventListener('click', e => {
     ask(b.parentNode.querySelector('.sizes')); return toast('اختر المقاس');
   }
   if (b.dataset.id) { wear(slot, b.dataset.id); back(`[data-id="${b.dataset.id}"]`); }
+  else if (b.dataset.type === '') { wear(slot, null); back('[data-type=""]'); }
   else if (b.dataset.type) {
-    const now = split(LOOKS[active()][slot])[1], cs = PRODUCTS[b.dataset.type].colors;
+    const now = split(LOOKS[active()][slot] || 'x-navy')[1], cs = PRODUCTS[b.dataset.type].colors;
     wear(slot, `${b.dataset.type}-${cs.includes(now) ? now : cs[0]}`);
     back(`[data-type="${b.dataset.type}"]`);
   } else { size[slot] = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); $('msg').hidden = true; }
 });
 $('all').addEventListener('click', () => {
-  const l = LOOKS[active()], S = slotsOf(l), miss = S.filter(s => !size[s]);
+  const l = LOOKS[active()], S = slotsOf(l).filter(s => l[s]), miss = S.filter(s => !size[s]);
   if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s] })));
   miss.forEach(s => ask($('rows').querySelector(`[data-slot=${s}] .sizes`)));
   $('msg').textContent = 'اختر المقاس: ' + miss.map(s => prod(l[s]).name).join('، ');
@@ -517,7 +540,7 @@ $('list').addEventListener('click', e => {
   if (!b) return;
   const card = b.closest('.card'), id = card.dataset.id, sizes = card.querySelector('.sizes');
   if (b.dataset.size) { press(sizes, b); sizes.classList.remove('ask'); return; }
-  const s = sizes.querySelector('[aria-pressed=true]')?.dataset.size;
+  const s = sizes ? sizes.querySelector('[aria-pressed=true]')?.dataset.size : ONE[0];
   if (b.dataset.do === 'add') {
     if (s) add([{ id, size: s }]); else { ask(sizes); toast('اختر المقاس'); }
     return;
