@@ -75,6 +75,11 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     const job = () => Promise.all(files.map(f => pic(f.name))).then(ims => {
       const g = c.getContext('2d');
       ims.forEach((im, k) => { if (!im) return; const f = files[k], ih = f.h || f.w * im.height / im.width, iw = f.w || f.h * im.width / im.height; g.drawImage(im, f.x === undefined ? (w - iw) / 2 : f.x, f.bottom ? h - ih : f.y || 0, iw, ih); });
+      if (files[0].tint) { // folded cloth is one grey photo for every colour
+        const v = parseInt(files[0].tint.slice(1), 16), C = [v >> 16, v >> 8 & 255, v & 255], D = g.getImageData(0, 0, w, h), a = D.data;
+        for (let i = 0; i < a.length; i += 4) { const s = a[i + 1] / 215; for (let n = 0; n < 3; n++) a[i + n] = C[n] * s + Math.max(0, s - .72) * 20; }
+        g.putImageData(D, 0, 0);
+      }
       tex.needsUpdate = true;
       const s = document.createElement('canvas'); s.width = 48; s.height = 64;
       const q = s.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, 0, 48, 64);
@@ -145,26 +150,42 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   }
   const F = WALLS.formal, C = WALLS.casual, S = WALLS.shoes, { ids } = picture;
   logo('#fbeed6', 'rgba(255,205,130,.8)', 1.02, 0, 3.6, BACK + .47, world);
-  words(label.formal, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3., p[1]])(at(F, 0, .47)), 0);
+  // names on the walls, in lit letters: large for the department, small for what each bay holds
+  const lit = (w, text, u, y, out, tall = .2) => {
+    const tex = paint(1024, 192, (g, W, H) => {
+      g.font = '500 118px Jost, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = '26px';
+      g.fillStyle = '#fff1d8'; g.shadowColor = 'rgba(255,196,112,.85)'; g.shadowBlur = 30; g.fillText(text, W / 2 + 13, H / 2 + 6, W * .95);
+    });
+    put(w, new T.PlaneGeometry(tall * 1024 / 192, tall), basic({ map: tex, transparent: true, depthWrite: false }), u, y, out);
+  };
+  lit(F, label.formal, 0, 3.02, .47, .36); lit(F, 'SUITS', 0, 2.8, .47, .15); lit(F, 'SHIRTS', -3.1, 2.92, .41); lit(F, 'TROUSERS', 3.1, 2.92, .41);
+  lit(C, label.casual, 0, 3.42, .47, .44); lit(C, 'T-SHIRTS', 0, 2.92, .47); lit(C, 'HOODIES', -2.76, 2.92, .41); lit(C, 'POLO', 2.45, 2.92, .41); lit(C, 'DENIM', -2.76, 1.335, .462, .1);
+  lit(S, label.shoes, 0, 3.1, .49, .5); [['SNEAKERS', 1.785], ['LOAFERS', .785], ['OXFORD', .285]].forEach(([t, y]) => lit(S, t, 0, y, .462, .1));
   const half = (k, n) => { const l = ids(k), m = Math.ceil(l.length / 2); return n ? l.slice(m) : l.slice(0, m); };
   rail(F, 0, 2.5, .36, ids('suit'));
-  const tees = [...ids('tee'), ...ids('skull'), ...ids('heart')];
+  // colours run from light to dark, as a shop lays them out
+  const tone = id => { const v = parseInt(picture.tint(id).slice(1), 16); return -(v >> 16) * .3 - (v >> 8 & 255) * .59 - (v & 255) * .11; }, laid = k => ids(k).sort((a, b) => tone(a) - tone(b)), every = (l, n) => l.filter((_, i) => i % 2 === n);
   [2.5, 1.36].forEach((y, n) => {
     rail(F, -3.1, y, .3, half('shirt', n)); rail(F, 3.1, y, .42, half('trousers', n));
-    rail(C, 0, y, .25, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .26, half('polo', n));
   });
-  rail(C, -2.76, 2.5, .24, ids('hoodie')); rail(C, -2.76, 1.36, .29, ids('jeans'));
-  words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.2, p[1]])(at(C, 0, .47)), C.ry);
-  words(label.shoes, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 2.9, p[1]])(at(S, 0, .49)), S.ry);
-  const shelf = (w, u, y, list, gap) => {
+  const shelf = (w, u, y, list, gap, fold) => {
     lane = w === F ? 1 : 2;
     list.forEach((id, i) => {
-      const uu = u + (i - (list.length - 1) / 2) * gap, it = item(w, { id }, uu, y + .02, .28, .46, .312, texture([{ name: id, w: 420, bottom: true }], 420, 285), 0);
-      it.m.position.y = .152;
+      const uu = u + (i - (list.length - 1) / 2) * gap, it = item(w, { id }, uu, y + .02, .28, .46, fold ? .318 : .312, fold ? texture([{ name: 'fold-' + id.split('-')[0], w: 420, bottom: true, tint: picture.tint(id) }], 420, 290) : texture([{ name: id, w: 420, bottom: true }], 420, 285), 0);
+      it.m.position.y = fold ? .158 : .152;
       const sh = put(w, new T.PlaneGeometry(.48, .16), soft, uu, y + .021, .28); sh.rotation.order = 'YXZ'; sh.rotation.x = -Math.PI / 2;
     });
   };
-  [ids('oxford'), ids('loafer'), half('sneaker', 0), half('sneaker', 1)].forEach((list, i) => shelf(S, 0, 1.79 - i * .5, list, .54));
+  // casual: the season's pieces hang, their other colours are folded below, sneakers stand at the foot
+  const tee = laid('tee'), polo = laid('polo'), denim = laid('jeans'), run = laid('sneaker');
+  rail(C, -2.76, 2.5, .27, laid('hoodie')); rail(C, 0, 2.5, .3, [...every(tee, 0).slice(0, 2), ...ids('skull'), ...ids('heart'), ...every(tee, 0).slice(4)]); rail(C, 2.45, 2.5, .31, every(polo, 0));
+  const pile = [...every(tee, 0).slice(2, 4), ...every(tee, 1)].sort((a, b) => tone(a) - tone(b));
+  [0, 1].forEach(n => {
+    const y = 1.34 - n * .5;
+    shelf(C, -2.76, y, n ? denim.slice(5) : denim.slice(0, 5), .53, true); shelf(C, 0, y, pile.slice(n * 4, n * 4 + 4), .55, true); shelf(C, 2.45, y, every(polo, 1).slice(n * 3, n * 3 + 3), .62, true);
+  });
+  shelf(C, -2.76, .1, run.slice(0, 4), .62); shelf(C, 0, .1, run.slice(4, 7), .66); shelf(C, 2.45, .1, run.slice(7), .62);
+  [run.slice(0, 5), run.slice(5), laid('loafer'), laid('oxford')].forEach((list, i) => shelf(S, 0, 1.79 - i * .5, list, .54));
   // a row of shoes under the suits as well
   shelf(F, 0, .22, [...ids('oxford').slice(0, 3), ...ids('loafer').slice(0, 3)], .54);
   // dressed outfits stand on plinths either side of the shoes

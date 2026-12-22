@@ -450,8 +450,8 @@ async function build() {
   await Promise.race([Promise.all([document.fonts.load('600 100px Jost', 'MK'), document.fonts.load('700 100px "IBM Plex Sans Arabic"', 'أحذية')]).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
   try {
     room = openRoom($('room'), {
-      sign: 'MK STORE', label: { formal: 'رسمي', casual: 'كاجوال', shoes: 'أحذية', total: 'المجموع' }, still, looks: LOOKS,
-      picture: { file: src, ids: k => PRODUCTS[k].colors.map(c => `${k}-${c}`) },
+      sign: 'MK STORE', label: { formal: 'FORMAL', casual: 'CASUAL', shoes: 'SHOES', total: 'المجموع' }, still, looks: LOOKS,
+      picture: { file: src, ids: k => PRODUCTS[k].colors.map(c => `${k}-${c}`), tint: id => COLORS[split(id)[1]][1] },
       onPick: id => { dress(id); openFit(); },
       onLook: i => { wearLook(i); openFit(); },
       onTurn: (d, inside) => { if (d !== 'formal') $('hint').classList.add('off'); press(dept, dept.querySelector(`[data-d=${d}]`)); if (inside) dept.classList.remove('wait'); },
