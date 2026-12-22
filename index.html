@@ -1,1399 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mario Zegnoti Milano — Luxury Italian Fashion</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
-    <style>
-        /* ═══════════════════════════════
-           ROOT & RESET
-        ════════════════════════════════ */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        :root {
-            --bg:            #09080a;
-            --surface:       #0f0e10;
-            --surface-2:     #141214;
-            --border:        rgba(245, 240, 230, 0.07);
-            --border-accent: rgba(201, 169, 110, 0.25);
-            --text-1:        #f5f0e8;
-            --text-2:        #9a9590;
-            --text-3:        #504d4a;
-            --accent:        #c9a96e;
-            --font-display:  'Playfair Display', Georgia, serif;
-            --font-body:     'Outfit', system-ui, sans-serif;
-            --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            background: var(--bg);
-            color: var(--text-1);
-            font-family: var(--font-body);
-            font-weight: 300;
-            line-height: 1.6;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        img  { display: block; width: 100%; height: 100%; object-fit: cover; }
-        a    { color: inherit; text-decoration: none; }
-
-        /* ═══════════════════════════════
-           SCROLL ANIMATIONS
-        ════════════════════════════════ */
-        [data-animate] {
-            opacity: 0;
-            transition: opacity 0.95s var(--ease-out), transform 0.95s var(--ease-out);
-        }
-        [data-animate="up"]    { transform: translateY(34px); }
-        [data-animate="left"]  { transform: translateX(-34px); }
-        [data-animate="right"] { transform: translateX(34px); }
-        [data-animate="scale"] { transform: scale(0.96); }
-        [data-animate].visible { opacity: 1; transform: none; }
-
-        [data-delay="1"] { transition-delay: 0.10s; }
-        [data-delay="2"] { transition-delay: 0.22s; }
-        [data-delay="3"] { transition-delay: 0.34s; }
-        [data-delay="4"] { transition-delay: 0.46s; }
-        [data-delay="5"] { transition-delay: 0.58s; }
-        [data-delay="6"] { transition-delay: 0.70s; }
-
-        /* ═══════════════════════════════
-           NAVIGATION
-        ════════════════════════════════ */
-        .nav {
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 28px 64px;
-            transition: padding 0.5s var(--ease-out), background 0.5s ease, backdrop-filter 0.5s ease;
-        }
-        .nav.scrolled {
-            padding: 16px 64px;
-            background: rgba(9, 8, 10, 0.9);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .nav-logo {
-            font-family: var(--font-body); font-weight: 200;
-            font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase;
-        }
-        .nav-logo span { color: var(--accent); }
-
-        .nav-links { display: flex; align-items: center; gap: 44px; list-style: none; }
-        .nav-links a {
-            font-size: 11px; font-weight: 300; letter-spacing: 0.16em;
-            text-transform: uppercase; color: var(--text-2); transition: color 0.3s ease;
-        }
-        .nav-links a:hover { color: var(--text-1); }
-
-        .nav-cta {
-            font-size: 10px; font-weight: 400; letter-spacing: 0.18em;
-            text-transform: uppercase; padding: 10px 24px;
-            border: 1px solid var(--border-accent); color: var(--accent);
-            transition: background 0.3s ease, color 0.3s ease;
-        }
-        .nav-cta:hover { background: var(--accent); color: var(--bg); }
-
-        .nav-burger {
-            display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px;
-        }
-        .nav-burger span {
-            display: block; width: 22px; height: 1px; background: var(--text-1);
-        }
-
-        /* ═══════════════════════════════
-           HERO — Centered Video
-        ════════════════════════════════ */
-        .hero {
-            min-height: 100dvh;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            background: var(--bg);
-            padding: 110px 0 60px;
-            gap: 0;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Brand identity above video */
-        .hero-identity {
-            text-align: center;
-            margin-bottom: 36px;
-            display: flex; flex-direction: column; align-items: center; gap: 14px;
-        }
-
-        .hero-eyebrow {
-            font-size: 10px; font-weight: 400; letter-spacing: 0.28em;
-            text-transform: uppercase; color: var(--accent);
-            display: flex; align-items: center; gap: 14px;
-        }
-        .hero-eyebrow::before,
-        .hero-eyebrow::after {
-            content: ''; display: block; width: 28px; height: 1px; background: var(--accent);
-        }
-
-        .hero-title {
-            font-family: var(--font-display);
-            font-size: clamp(38px, 5vw, 78px);
-            font-weight: 400; line-height: 1.06; letter-spacing: 0.02em;
-            text-align: center;
-        }
-        .hero-title em { font-style: italic; color: var(--accent); }
-
-        .hero-sub {
-            font-size: 13px; font-weight: 300; color: var(--text-2);
-            letter-spacing: 0.1em; text-align: center;
-        }
-
-        /* Video container */
-        .hero-video-wrap {
-            position: relative;
-            width: 96%;
-            max-width: 1500px;
-        }
-
-        .hero-video-wrap video {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        /* Edge masks — subtle fade into bg, not black out */
-        .vmask {
-            position: absolute; pointer-events: none; z-index: 2;
-        }
-        .vmask-left {
-            top: 0; left: 0; bottom: 0; width: 5%;
-            background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
-        }
-        .vmask-right {
-            top: 0; right: 0; bottom: 0; width: 5%;
-            background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
-        }
-        .vmask-top {
-            top: 0; left: 0; right: 0; height: 10%;
-            background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
-        }
-        .vmask-bottom {
-            bottom: 0; left: 0; right: 0; height: 10%;
-            background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
-        }
-
-        /* CTAs below video */
-        .hero-actions {
-            display: flex; align-items: center; gap: 32px;
-            margin-top: 36px;
-        }
-
-        /* Shared buttons */
-        .btn-primary {
-            display: inline-block; font-size: 10px; font-weight: 400;
-            letter-spacing: 0.2em; text-transform: uppercase;
-            padding: 15px 36px; background: var(--accent); color: var(--bg);
-            border: none; cursor: pointer;
-            transition: background 0.3s ease, transform 0.4s var(--ease-out);
-        }
-        .btn-primary:hover { background: #d4b97e; }
-
-        .btn-ghost {
-            display: flex; align-items: center; gap: 10px;
-            font-size: 10px; font-weight: 300; letter-spacing: 0.18em;
-            text-transform: uppercase; color: var(--text-2); transition: color 0.3s ease;
-        }
-        .btn-ghost::after {
-            content: ''; display: block; width: 22px; height: 1px;
-            background: currentColor; transition: width 0.4s var(--ease-out);
-        }
-        .btn-ghost:hover { color: var(--text-1); }
-        .btn-ghost:hover::after { width: 38px; }
-
-        /* Scroll hint */
-        .scroll-hint {
-            position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
-            display: flex; flex-direction: column; align-items: center;
-            gap: 10px; font-size: 9px; letter-spacing: 0.22em;
-            text-transform: uppercase; color: var(--text-3);
-        }
-        .scroll-line {
-            width: 1px; height: 40px;
-            background: linear-gradient(to bottom, transparent, var(--text-3));
-            animation: pulse 2.2s ease-in-out infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; }
-            50%       { opacity: 1; }
-        }
-
-        /* ═══════════════════════════════
-           MARQUEE
-        ════════════════════════════════ */
-        .marquee-belt {
-            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-            background: var(--surface); padding: 16px 0; overflow: hidden;
-        }
-        .marquee-track {
-            display: flex; width: max-content;
-            animation: marquee 30s linear infinite;
-        }
-        .marquee-track:hover { animation-play-state: paused; }
-        .marquee-item {
-            display: flex; align-items: center; gap: 18px; padding-right: 18px;
-            font-size: 10px; font-weight: 300; letter-spacing: 0.24em;
-            text-transform: uppercase; color: var(--text-3); white-space: nowrap;
-        }
-        .marquee-dot {
-            width: 3px; height: 3px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
-        }
-        @keyframes marquee {
-            from { transform: translateX(0); }
-            to   { transform: translateX(-50%); }
-        }
-
-        /* ═══════════════════════════════
-           SECTION SHARED
-        ════════════════════════════════ */
-        .section { padding: 128px 64px; }
-
-        .section-header {
-            display: flex; align-items: flex-end;
-            justify-content: space-between; margin-bottom: 68px;
-        }
-
-        .eyebrow {
-            font-size: 10px; font-weight: 400; letter-spacing: 0.26em;
-            text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
-        }
-
-        .section-title {
-            font-family: var(--font-display);
-            font-size: clamp(34px, 3.4vw, 54px);
-            font-weight: 400; line-height: 1.1; letter-spacing: -0.01em;
-        }
-
-        .view-all {
-            display: flex; align-items: center; gap: 10px;
-            font-size: 10px; font-weight: 300; letter-spacing: 0.18em;
-            text-transform: uppercase; color: var(--text-2);
-            transition: color 0.3s ease; flex-shrink: 0; padding-bottom: 2px;
-        }
-        .view-all::after {
-            content: ''; display: block; width: 22px; height: 1px;
-            background: currentColor; transition: width 0.4s var(--ease-out);
-        }
-        .view-all:hover { color: var(--text-1); }
-        .view-all:hover::after { width: 38px; }
-
-        /* ═══════════════════════════════
-           COLLECTIONS GRID
-        ════════════════════════════════ */
-        .collections-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            gap: 18px;
-        }
-        .col-item { display: flex; flex-direction: column; gap: 14px; cursor: pointer; }
-        .col-item:first-child { grid-row: 1 / 3; }
-
-        .col-img-wrap { overflow: hidden; position: relative; }
-        .col-item:first-child .col-img-wrap { height: 680px; }
-        .col-item:not(:first-child) .col-img-wrap { height: 316px; }
-
-        .col-img {
-            transition: transform 0.95s var(--ease-out), filter 0.95s var(--ease-out);
-            object-position: center 15%;
-            filter: contrast(1.05) brightness(0.96) saturate(0.92);
-        }
-        .col-item:hover .col-img {
-            transform: scale(1.06);
-            filter: contrast(1.06) brightness(1) saturate(0.95);
-        }
-
-        /* Gentle vignette — bottom-heavy to anchor the card, light on sides */
-        .col-grad {
-            position: absolute; inset: 0;
-            background:
-                linear-gradient(to top,    rgba(9,8,10,0.78) 0%,  rgba(9,8,10,0.15) 35%, transparent 58%),
-                linear-gradient(to bottom, rgba(9,8,10,0.35) 0%,  transparent 30%),
-                linear-gradient(to right,  rgba(9,8,10,0.28) 0%,  transparent 28%),
-                linear-gradient(to left,   rgba(9,8,10,0.28) 0%,  transparent 28%);
-            transition: opacity 0.5s ease;
-        }
-        .col-item:hover .col-grad { opacity: 0.85; }
-
-        .col-tag {
-            position: absolute; top: 18px; left: 18px;
-            font-size: 9px; font-weight: 400; letter-spacing: 0.2em;
-            text-transform: uppercase; padding: 5px 12px;
-            background: rgba(9,8,10,0.7); backdrop-filter: blur(8px);
-            border: 1px solid var(--border); color: var(--text-2);
-        }
-
-        .col-name {
-            font-family: var(--font-display); font-size: 18px;
-            font-weight: 400; color: var(--text-1); margin-bottom: 3px;
-        }
-        .col-sub { font-size: 12px; font-weight: 300; color: var(--text-3); }
-
-        /* ═══════════════════════════════
-           EDITORIAL STRIP
-        ════════════════════════════════ */
-        .editorial {
-            position: relative; height: 84vh; overflow: hidden;
-        }
-        .editorial > img {
-            object-position: center 15%;
-            transition: transform 14s ease;
-            filter: contrast(1.04) brightness(0.95) saturate(0.9);
-        }
-        .editorial > img.visible { transform: scale(1.04); }
-
-        .editorial-mask {
-            position: absolute; inset: 0;
-            background:
-                linear-gradient(108deg,
-                    rgba(9,8,10,0.88) 0%,
-                    rgba(9,8,10,0.55) 38%,
-                    rgba(9,8,10,0.12) 62%,
-                    transparent 100%
-                ),
-                linear-gradient(to top,    rgba(9,8,10,0.55) 0%, transparent 30%),
-                linear-gradient(to bottom, rgba(9,8,10,0.40) 0%, transparent 22%);
-        }
-
-        .editorial-content {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            left: 64px; max-width: 520px;
-        }
-        .editorial-eyebrow {
-            font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
-            color: var(--accent); margin-bottom: 22px;
-        }
-        .editorial-quote {
-            font-family: var(--font-display);
-            font-size: clamp(28px, 3vw, 48px);
-            font-weight: 400; font-style: italic;
-            line-height: 1.2; color: var(--text-1); margin-bottom: 26px;
-        }
-        .editorial-body {
-            font-size: 14px; font-weight: 300; color: var(--text-2);
-            line-height: 1.82; max-width: 46ch; margin-bottom: 34px;
-        }
-
-        /* ═══════════════════════════════
-           PRODUCTS — Zig-Zag
-        ════════════════════════════════ */
-        .products-section { padding: 128px 0; }
-        .products-head    { padding: 0 64px; margin-bottom: 80px; }
-
-        .product-item {
-            display: grid; grid-template-columns: 1fr 1fr; min-height: 640px;
-        }
-        .product-item:nth-child(even) { direction: rtl; }
-        .product-item:nth-child(even) > * { direction: ltr; }
-
-        .product-img-wrap { overflow: hidden; }
-        .product-img-wrap { overflow: hidden; position: relative; }
-
-        /* Subtle vignette for product images */
-        .product-img-wrap::after {
-            content: '';
-            position: absolute; inset: 0;
-            pointer-events: none; z-index: 1;
-            background:
-                linear-gradient(to top,    rgba(9,8,10,0.30) 0%, transparent 30%),
-                linear-gradient(to bottom, rgba(9,8,10,0.20) 0%, transparent 22%),
-                linear-gradient(to right,  rgba(9,8,10,0.22) 0%, transparent 22%),
-                linear-gradient(to left,   rgba(9,8,10,0.22) 0%, transparent 22%);
-        }
-
-        .product-img {
-            object-position: center 12%;
-            transition: transform 0.95s var(--ease-out), filter 0.95s var(--ease-out);
-            filter: contrast(1.04) brightness(0.97) saturate(0.93);
-        }
-        .product-item:hover .product-img {
-            transform: scale(1.04);
-            filter: contrast(1.05) brightness(1) saturate(0.96);
-        }
-
-        .product-content {
-            display: flex; flex-direction: column; justify-content: center;
-            padding: 80px 72px; background: var(--surface);
-        }
-
-        .product-cat {
-            font-size: 10px; font-weight: 400; letter-spacing: 0.24em;
-            text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
-        }
-        .product-name {
-            font-family: var(--font-display);
-            font-size: clamp(26px, 2.8vw, 40px);
-            font-weight: 400; line-height: 1.14; margin-bottom: 18px;
-        }
-        .product-desc {
-            font-size: 14px; font-weight: 300; color: var(--text-2);
-            line-height: 1.82; max-width: 42ch; margin-bottom: 32px;
-        }
-        .product-specs {
-            display: flex; gap: 28px; margin-bottom: 36px;
-            padding-bottom: 32px; border-bottom: 1px solid var(--border);
-        }
-        .spec { display: flex; flex-direction: column; gap: 5px; }
-        .spec-label {
-            font-size: 9px; font-weight: 400; letter-spacing: 0.2em;
-            text-transform: uppercase; color: var(--text-3);
-        }
-        .spec-val { font-size: 13px; font-weight: 300; color: var(--text-2); }
-
-        .product-ctas { display: flex; gap: 16px; margin-top: 28px; }
-
-        /* ═══════════════════════════════
-           HERITAGE
-        ════════════════════════════════ */
-        .heritage-grid {
-            display: grid; grid-template-columns: 1.2fr 0.8fr;
-            gap: 96px; align-items: center;
-        }
-
-        .heritage-text .section-title { margin-bottom: 24px; }
-
-        .heritage-body {
-            font-size: 15px; font-weight: 300; color: var(--text-2);
-            line-height: 1.88; max-width: 50ch; margin-bottom: 48px;
-        }
-        .heritage-stats { display: flex; gap: 48px; }
-        .stat  { display: flex; flex-direction: column; gap: 5px; }
-        .stat-num {
-            font-family: var(--font-display); font-size: 44px;
-            font-weight: 400; line-height: 1; color: var(--text-1);
-        }
-        .stat-label {
-            font-size: 10px; font-weight: 300; letter-spacing: 0.16em;
-            text-transform: uppercase; color: var(--text-3);
-        }
-
-        /* Heritage brand emblem */
-        .heritage-media { position: relative; }
-        .heritage-emblem-wrap {
-            overflow: hidden; border: 1px solid var(--border);
-            padding: 32px; background: var(--surface-2);
-            display: flex; flex-direction: column; gap: 24px;
-        }
-        .heritage-emblem {
-            width: 100%; height: auto;
-            object-fit: contain; object-position: center;
-            max-height: 140px;
-        }
-        .heritage-emblem-quote {
-            font-family: var(--font-display); font-size: 15px;
-            font-style: italic; color: var(--text-2); line-height: 1.65;
-            border-top: 1px solid var(--border); padding-top: 20px;
-        }
-
-        .heritage-cap {
-            margin-top: 16px; padding: 14px 18px;
-            background: transparent; border-left: 1px solid var(--border-accent);
-        }
-        .heritage-cap p {
-            font-size: 12px; font-weight: 300; color: var(--text-3);
-            letter-spacing: 0.04em; line-height: 1.6;
-        }
-
-        /* ═══════════════════════════════
-           NEWSLETTER
-        ════════════════════════════════ */
-        .newsletter {
-            background: var(--surface); padding: 100px 64px;
-            text-align: center;
-            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-        }
-        .newsletter .eyebrow { display: block; margin-bottom: 18px; }
-        .newsletter-title {
-            font-family: var(--font-display);
-            font-size: clamp(28px, 3vw, 46px);
-            font-weight: 400; color: var(--text-1); margin-bottom: 12px;
-        }
-        .newsletter-sub {
-            font-size: 14px; font-weight: 300; color: var(--text-2);
-            max-width: 46ch; margin: 0 auto 40px; line-height: 1.75;
-        }
-        .newsletter-form { display: flex; max-width: 440px; margin: 0 auto; }
-        .newsletter-input {
-            flex: 1; padding: 14px 20px; background: transparent;
-            border: 1px solid var(--border); border-right: none;
-            color: var(--text-1); font-family: var(--font-body);
-            font-size: 13px; font-weight: 300; outline: none;
-            transition: border-color 0.3s ease;
-        }
-        .newsletter-input::placeholder { color: var(--text-3); letter-spacing: 0.06em; }
-        .newsletter-input:focus { border-color: var(--border-accent); }
-        .newsletter-btn {
-            padding: 14px 28px; background: var(--accent); color: var(--bg);
-            font-family: var(--font-body); font-size: 10px; font-weight: 400;
-            letter-spacing: 0.18em; text-transform: uppercase; border: none;
-            cursor: pointer; transition: background 0.3s ease; white-space: nowrap;
-        }
-        .newsletter-btn:hover { background: #d4b97e; }
-
-        /* ═══════════════════════════════
-           DETAIL SHOWCASE
-        ════════════════════════════════ */
-        .detail-showcase {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            height: 52vh;
-            min-height: 340px;
-        }
-        .detail-item {
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-        }
-        .detail-item img {
-            width: 100%; height: 100%;
-            object-fit: cover; object-position: center center;
-            transition: transform 0.95s var(--ease-out), filter 0.95s var(--ease-out);
-            filter: contrast(1.05) brightness(0.88) saturate(0.9);
-        }
-        .detail-item:hover img {
-            transform: scale(1.05);
-            filter: contrast(1.07) brightness(0.95) saturate(0.95);
-        }
-        .detail-overlay {
-            position: absolute; inset: 0;
-            display: flex; flex-direction: column;
-            justify-content: flex-end;
-            padding: 36px 40px;
-            background: linear-gradient(to top, rgba(9,8,10,0.82) 0%, rgba(9,8,10,0.1) 45%, transparent 70%);
-            transition: background 0.4s ease;
-        }
-        .detail-item:hover .detail-overlay {
-            background: linear-gradient(to top, rgba(9,8,10,0.9) 0%, rgba(9,8,10,0.2) 50%, transparent 75%);
-        }
-        .detail-label {
-            font-size: 9px; font-weight: 400; letter-spacing: 0.24em;
-            text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
-        }
-        .detail-name {
-            font-family: var(--font-display); font-size: clamp(16px, 1.8vw, 24px);
-            font-weight: 400; color: var(--text-1); line-height: 1.25;
-        }
-        /* Divider between the two panels */
-        .detail-item:first-child {
-            border-right: 1px solid rgba(201, 169, 110, 0.15);
-        }
-        @media (max-width: 768px) {
-            .detail-showcase { grid-template-columns: 1fr; height: auto; }
-            .detail-item { height: 52vw; min-height: 260px; }
-            .detail-item:first-child { border-right: none; border-bottom: 1px solid rgba(201,169,110,0.15); }
-            .detail-overlay { padding: 24px; }
-        }
-
-        /* ═══════════════════════════════
-           STORE INFO
-        ════════════════════════════════ */
-        .store-info {
-            padding: 128px 64px;
-            background: var(--bg);
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0;
-            border-top: 1px solid var(--border);
-        }
-
-        .store-info-left {
-            padding-right: 80px;
-            border-right: 1px solid var(--border);
-        }
-
-        .store-info-right {
-            padding-left: 80px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .store-detail-group {
-            display: flex;
-            flex-direction: column;
-            gap: 32px;
-        }
-
-        .store-detail {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .store-detail-label {
-            font-size: 9px; font-weight: 400; letter-spacing: 0.24em;
-            text-transform: uppercase; color: var(--accent);
-        }
-
-        .store-detail-value {
-            font-size: 15px; font-weight: 300; color: var(--text-1);
-            line-height: 1.6;
-        }
-
-        .store-detail-value a {
-            color: var(--text-1);
-            transition: color 0.3s ease;
-        }
-        .store-detail-value a:hover { color: var(--accent); }
-
-        .store-hours-grid {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 6px 24px;
-        }
-
-        .hours-day {
-            font-size: 13px; font-weight: 300; color: var(--text-3);
-            letter-spacing: 0.04em;
-        }
-        .hours-time {
-            font-size: 13px; font-weight: 300; color: var(--text-2);
-        }
-
-        .store-map-link {
-            display: inline-flex; align-items: center; gap: 10px;
-            margin-top: 32px;
-            font-size: 10px; font-weight: 400; letter-spacing: 0.18em;
-            text-transform: uppercase; color: var(--accent);
-            transition: opacity 0.3s ease;
-        }
-        .store-map-link::after {
-            content: ''; display: block; width: 22px; height: 1px;
-            background: var(--accent); transition: width 0.4s var(--ease-out);
-        }
-        .store-map-link:hover { opacity: 0.75; }
-        .store-map-link:hover::after { width: 36px; }
-
-        @media (max-width: 1100px) {
-            .store-info { padding: 90px 40px; }
-            .store-info-left { padding-right: 48px; }
-            .store-info-right { padding-left: 48px; }
-        }
-        @media (max-width: 768px) {
-            .store-info {
-                grid-template-columns: 1fr;
-                padding: 72px 24px;
-                gap: 56px;
-            }
-            .store-info-left {
-                padding-right: 0;
-                border-right: none;
-                border-bottom: 1px solid var(--border);
-                padding-bottom: 56px;
-            }
-            .store-info-right { padding-left: 0; }
-        }
-
-        /* ═══════════════════════════════
-           FOOTER
-        ════════════════════════════════ */
-        .footer { padding: 80px 64px 40px; background: var(--bg); }
-        .footer-grid {
-            display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
-            gap: 48px; padding-bottom: 60px;
-            border-bottom: 1px solid var(--border); margin-bottom: 32px;
-        }
-        .footer-brand {
-            font-family: var(--font-body); font-weight: 200; font-size: 15px;
-            letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 14px;
-        }
-        .footer-brand span { color: var(--accent); }
-        .footer-tagline {
-            font-size: 13px; font-weight: 300; color: var(--text-3);
-            line-height: 1.75; max-width: 30ch; margin-bottom: 26px;
-        }
-        .footer-socials { display: flex; gap: 22px; }
-        .footer-socials a {
-            font-size: 10px; font-weight: 300; letter-spacing: 0.16em;
-            text-transform: uppercase; color: var(--text-3); transition: color 0.3s ease;
-        }
-        .footer-socials a:hover { color: var(--accent); }
-
-        .footer-col-title {
-            font-size: 10px; font-weight: 400; letter-spacing: 0.22em;
-            text-transform: uppercase; color: var(--text-2); margin-bottom: 22px;
-        }
-        .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-        .footer-links a {
-            font-size: 13px; font-weight: 300; color: var(--text-3); transition: color 0.3s ease;
-        }
-        .footer-links a:hover { color: var(--text-2); }
-
-        .footer-bottom { display: flex; align-items: center; justify-content: space-between; }
-        .footer-copy {
-            font-size: 11px; font-weight: 300; color: var(--text-3); letter-spacing: 0.06em;
-        }
-        .footer-legal { display: flex; gap: 24px; }
-        .footer-legal a {
-            font-size: 11px; font-weight: 300; color: var(--text-3); transition: color 0.3s ease;
-        }
-        .footer-legal a:hover { color: var(--text-2); }
-
-        /* ═══════════════════════════════
-           RESPONSIVE
-        ════════════════════════════════ */
-        @media (max-width: 1100px) {
-            .nav { padding: 22px 40px; }
-            .nav.scrolled { padding: 14px 40px; }
-            .nav-links { display: none; }
-            .nav-burger { display: flex; }
-
-            .hero { padding: 100px 0 60px; }
-            .hero-video-wrap { width: 98%; }
-            .section { padding: 90px 40px; }
-
-            .collections-grid { grid-template-columns: 1fr 1fr; }
-            .col-item:first-child { grid-column: 1 / 3; grid-row: 1; }
-            .col-item:first-child .col-img-wrap { height: 480px; }
-
-            .product-content { padding: 60px 48px; }
-            .heritage-grid { grid-template-columns: 1fr; gap: 56px; }
-
-            .footer-grid { grid-template-columns: 1fr 1fr; }
-            .footer-grid > :first-child { grid-column: 1 / 3; }
-            .footer-grid > :nth-child(5) { grid-column: 1 / 3; }
-
-            .products-head { padding: 0 40px; }
-            .editorial-content { left: 40px; }
-            .newsletter { padding: 90px 40px; }
-            .footer { padding: 70px 40px 36px; }
-        }
-
-        @media (max-width: 768px) {
-            .nav { padding: 18px 24px; }
-            .nav.scrolled { padding: 12px 24px; }
-
-            .hero { padding: 90px 0 60px; }
-            .hero-video-wrap { width: 100%; }
-            .vmask-left, .vmask-right { width: 3%; }
-            .hero-identity { margin-bottom: 24px; }
-            .hero-actions { flex-direction: column; gap: 20px; }
-
-            .section { padding: 72px 24px; }
-            .section-header { flex-direction: column; align-items: flex-start; gap: 20px; }
-
-            .collections-grid { grid-template-columns: 1fr; }
-            .col-item:first-child { grid-column: 1; }
-            .col-item:first-child .col-img-wrap { height: 380px; }
-            .col-item:not(:first-child) .col-img-wrap { height: 260px; }
-
-            .product-item { grid-template-columns: 1fr; min-height: auto; }
-            .product-item:nth-child(even) { direction: ltr; }
-            .product-img-wrap { height: 360px; }
-            .product-content { padding: 48px 24px; }
-            .product-specs { flex-wrap: wrap; gap: 20px; }
-
-            .editorial { height: 75vh; }
-            .editorial-content { left: 24px; right: 24px; max-width: none; }
-
-            .heritage-stats { flex-wrap: wrap; gap: 28px; }
-
-            .newsletter { padding: 72px 24px; }
-            .newsletter-form { flex-direction: column; }
-            .newsletter-input { border-right: 1px solid var(--border); border-bottom: none; }
-
-            .footer { padding: 60px 24px 32px; }
-            .footer-grid { grid-template-columns: 1fr; }
-            .footer-grid > :first-child { grid-column: 1; }
-            .footer-bottom { flex-direction: column; gap: 14px; text-align: center; }
-
-            .products-head { padding: 0 24px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MK STORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #0b0b0c; --ink: #f1efec; --mute: #8d8a86; --red: #b3121b; --ease: cubic-bezier(.2,.8,.2,1); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body {
+  color: var(--ink);
+  font-family: "Inter","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+#art {
+  position: absolute; width: 1500px; height: 1000px; transform-origin: 0 0;
+  background: radial-gradient(70% 55% at 50% 40%, #18181a, var(--bg));
+}
+
+/* Shared text styles */
+.ui { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.pill {
+  height: 34px; padding: 0 20px; border: 1px solid rgba(241,239,236,.6); border-radius: 40px;
+  display: inline-grid; place-items: center; transition: background .25s, color .25s;
+}
+.pill:hover { background: var(--ink); color: var(--bg); }
+
+/* Wash-out states: .dimmer must stay after .dim so its opacity wins */
+.dim { transition: opacity .7s var(--ease), filter .7s; }
+body.open .dim { opacity: .12; filter: blur(2px); }
+body.open .dimmer { opacity: 0; pointer-events: none; }
+
+/* Header */
+#about { position: absolute; left: 46px; top: 46px; }
+#logo {
+  position: absolute; left: 50%; top: 26px; transform: translateX(-50%);
+  font: 400 64px/1 "UnifrakturMaguntia",serif; letter-spacing: .01em; color: var(--ink);
+}
+#contact { position: absolute; right: 46px; top: 46px; }
+
+/* Rail */
+#rail {
+  position: absolute; left: 150px; right: 150px; top: 254px; height: 12px; border-radius: 6px;
+  background: linear-gradient(180deg, #fafafa 0%, #b9bcc1 28%, #5d6066 55%, #a9adb3 78%, #e6e7e9 100%);
+  box-shadow: 0 10px 18px rgba(0,0,0,.45);
+}
+#rail::before, #rail::after {
+  content: ""; position: absolute; top: -9px; width: 16px; height: 30px; border-radius: 5px;
+  background: linear-gradient(90deg, #8d9096, #f3f3f4 45%, #7a7d83);
+}
+#rail::before { left: -14px; }
+#rail::after { right: -14px; }
+
+/* Garments */
+#rack { position: absolute; left: 0; top: 0; width: 1500px; height: 1000px; }
+.g {
+  position: absolute; top: 236px; width: 289px; height: 300px; margin-left: -144.5px;
+  perspective: 900px; cursor: pointer; transition: left .75s var(--ease);
+}
+.g i {
+  position: absolute; inset: 0; background-repeat: no-repeat; transform-origin: 50% 4%;
+  transform: rotateY(-74deg);
+  filter: brightness(.82) drop-shadow(0 18px 18px rgba(0,0,0,.5));
+  transition: transform .75s var(--ease), filter .75s;
+}
+.g.face i { transform: rotateY(0deg); filter: brightness(1) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
+
+/* Caption */
+#cap {
+  position: absolute; top: 552px; transform: translateX(-50%); text-align: center;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute);
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: left .75s var(--ease), opacity .35s;
+}
+#cap b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+/* Scoped to the closed state: an #id rule would otherwise outrank .dimmer */
+body:not(.open) #cap.on { opacity: 1; }
+
+/* Carries both the .dim and .pill transitions; one would override the other */
+#avail {
+  position: absolute; left: 50%; top: 790px; transform: translateX(-50%);
+  transition: opacity .7s var(--ease), filter .7s, background .25s, color .25s;
+}
+
+/* Marquee */
+#band {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: var(--red);
+  overflow: hidden; display: flex; align-items: center;
+}
+#band div {
+  display: flex; white-space: nowrap; font-size: 13px; font-weight: 600; letter-spacing: .14em;
+  animation: mq 22s linear infinite;
+}
+#band span { padding-right: 22px; }
+@keyframes mq { to { transform: translateX(-50%); } }
+
+/* Detail layer */
+#det { position: absolute; inset: 0; pointer-events: none; }
+body.open #det, body.open #det button { pointer-events: auto; }
+.hit { position: absolute; inset: 0; }
+#big, #big2 {
+  position: absolute; left: 50%; top: 244px; width: 473px; height: 492px; margin-left: -236.5px;
+  background-repeat: no-repeat; opacity: 0;
+}
+#big2 { pointer-events: none; }
+#big { transform-origin: 50% 4%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+.arr {
+  position: absolute; top: 452px; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(241,239,236,.5); display: grid; place-items: center; opacity: 0;
+  transition: opacity .4s .25s, background .2s, color .2s;
+}
+.arr:hover { background: var(--ink); color: var(--bg); }
+.arr svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#prev { left: calc(50% - 300px); }
+#next { left: calc(50% + 254px); }
+#info {
+  position: absolute; left: 50%; top: 770px; transform: translateX(-50%); text-align: center;
+  opacity: 0; transition: opacity .5s .25s;
+}
+#num { font-size: 11px; letter-spacing: .16em; color: var(--mute); }
+#name { font: italic 400 40px/1.15 "Instrument Serif",serif; color: var(--ink); margin: 8px 0 6px; }
+#price { font-size: 13px; letter-spacing: .08em; color: var(--mute); margin-bottom: 18px; }
+#close { position: absolute; right: 46px; top: 46px; opacity: 0; transition: opacity .4s .25s; }
+body.open #info, body.open .arr, body.open #close { opacity: 1; }
+</style>
 </head>
 <body>
-
-    <!-- ═══════════════════════════
-         NAVIGATION
-    ════════════════════════════ -->
-    <nav class="nav" id="nav">
-        <a href="#" class="nav-logo">Mario Zegnoti <span>· Milano</span></a>
-        <ul class="nav-links">
-            <li><a href="#collections">Collections</a></li>
-            <li><a href="#products">Atelier</a></li>
-            <li><a href="#heritage">Heritage</a></li>
-            <li><a href="#contact">Contact</a></li>
-            <li><a href="#" class="nav-cta">Lookbook SS 26</a></li>
-        </ul>
-        <div class="nav-burger" id="burger">
-            <span></span><span></span><span></span>
-        </div>
-    </nav>
-
-
-    <!-- ═══════════════════════════
-         HERO — Centered Video
-    ════════════════════════════ -->
-    <section class="hero" id="home">
-
-        <!-- Brand text above video -->
-        <div class="hero-identity">
-            <p class="hero-eyebrow" data-animate="up">Spring · Summer 2026</p>
-            <h1 class="hero-title" data-animate="up" data-delay="1">
-                Mario Zegnoti<br><em>Milano</em>
-            </h1>
-            <p class="hero-sub" data-animate="up" data-delay="2">Artigianato Italiano · Fondato 1978</p>
-        </div>
-
-        <!-- Video with edge masks -->
-        <div class="hero-video-wrap" data-animate="scale" data-delay="2">
-            <video autoplay muted loop playsinline preload="auto">
-                <source src="./3D_clothing_store_1.mp4" type="video/mp4">
-            </video>
-            <div class="vmask vmask-left"></div>
-            <div class="vmask vmask-right"></div>
-            <div class="vmask vmask-top"></div>
-            <div class="vmask vmask-bottom"></div>
-        </div>
-
-        <!-- CTAs below video -->
-        <div class="hero-actions" data-animate="up" data-delay="4">
-            <a href="#collections" class="btn-primary btn-mag">Explore Collections</a>
-            <a href="#heritage" class="btn-ghost">Our Heritage</a>
-        </div>
-
-        <div class="scroll-hint">
-            <div class="scroll-line"></div>
-            <span>Scroll</span>
-        </div>
-    </section>
-
-
-    <!-- ═══════════════════════════
-         MARQUEE
-    ════════════════════════════ -->
-    <div class="marquee-belt">
-        <div class="marquee-track">
-            <div class="marquee-item"><span>Artigianato Italiano</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Mario Zegnoti</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Milano, Italy</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Spring Summer 2026</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Nuova Collezione</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Alta Moda</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Fatto a Mano</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Fondato Nel 1978</span><span class="marquee-dot"></span></div>
-            <!-- Duplicate for seamless loop -->
-            <div class="marquee-item"><span>Artigianato Italiano</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Mario Zegnoti</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Milano, Italy</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Spring Summer 2026</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Nuova Collezione</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Alta Moda</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Fatto a Mano</span><span class="marquee-dot"></span></div>
-            <div class="marquee-item"><span>Fondato Nel 1978</span><span class="marquee-dot"></span></div>
-        </div>
+<div id="art">
+  <div id="about" class="ui dim">About</div>
+  <div id="logo" class="dim">MK STORE</div>
+  <div id="contact" class="ui dim dimmer">Contact</div>
+  <div id="rail" class="dim"></div>
+  <div id="rack" class="dim"></div>
+  <div id="cap" class="dimmer"><b></b><span></span></div>
+  <button id="avail" class="pill ui dim dimmer">See availability</button>
+  <div id="band" class="dimmer"><div></div></div>
+  <div id="det" inert>
+    <div class="hit"></div>
+    <div id="big2"></div>
+    <div id="big"></div>
+    <button id="prev" class="arr" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+    <button id="next" class="arr" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
+    <div id="info">
+      <div id="num"></div>
+      <div id="name"></div>
+      <div id="price"></div>
+      <button class="pill ui">See availability</button>
     </div>
+    <button id="close" class="ui">Close</button>
+  </div>
+</div>
+<script>
+// Two sprite sheets with the same 5 x 2 cell geometry
+const WEAR = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_130252_7b1b8485-d5c5-440c-8921-f5ae01054c6a.png&w=2048&q=90';
+const SUITS = './images/suits.webp';
+const SW = 2048, SH = 1360, CW = 409.6, CH = 530, ROWY = [80, 700], PAD = 50, BW = CW + 2 * PAD;
 
+// Rail order. cell: position on the sheet; clip: traced outline in % of the padded 509.6 x 530 crop box
+const P = [
+  { name: 'Winged Skull Tee', price: '€48', sheet: WEAR, cell: 0,
+    clip: 'polygon(52.98% 2.08%,51.41% 3.96%,51.81% 3.96%,52.98% 2.45%,55.34% 2.45%,56.12% 3.21%,56.12% 5.47%,54.55% 7.17%,54.36% 9.25%,51.61% 10.38%,47.88% 15.09%,45.92% 16.60%,44.74% 16.60%,31.20% 23.40%,29.24% 25.28%,25.51% 30.94%,14.13% 53.58%,25.51% 60.19%,28.85% 61.70%,28.26% 82.45%,28.65% 96.79%,45.33% 96.79%,49.25% 96.42%,52.00% 95.66%,56.51% 95.66%,62.60% 96.79%,79.47% 96.79%,80.06% 90.38%,79.87% 61.89%,94.39% 53.77%,83.99% 32.08%,79.47% 24.72%,75.94% 22.26%,64.76% 16.79%,63.58% 16.79%,60.24% 13.96%,59.26% 12.08%,57.50% 10.19%,54.95% 9.25%,54.95% 7.17%,56.71% 5.09%,56.71% 3.58%,55.14% 1.89%)' },
+  { name: 'Midnight Navy Jacket', price: 'Price on request', sheet: SUITS, cell: 0,
+    clip: 'polygon(50.33% 2.92%,48.96% 3.11%,47.19% 4.81%,47.19% 5.19%,47.78% 5.38%,49.16% 3.87%,50.73% 3.68%,52.10% 5.00%,51.90% 6.51%,50.33% 8.21%,50.33% 10.28%,49.94% 10.66%,49.16% 10.66%,48.18% 11.04%,46.41% 12.55%,45.43% 13.87%,43.47% 14.62%,41.50% 16.89%,41.11% 18.02%,37.97% 20.85%,33.07% 23.68%,32.67% 23.68%,28.94% 25.57%,26.20% 26.51%,25.41% 27.64%,25.02% 29.15%,25.02% 30.85%,24.23% 32.74%,24.23% 34.25%,23.84% 35.38%,23.65% 38.58%,23.25% 40.28%,22.86% 46.32%,22.66% 46.51%,22.66% 48.77%,22.47% 48.96%,22.47% 51.23%,22.27% 51.42%,22.27% 56.13%,22.08% 56.32%,22.08% 58.21%,21.68% 60.09%,21.68% 63.11%,21.49% 63.30%,21.29% 74.06%,21.49% 74.25%,21.49% 83.68%,21.68% 83.87%,21.68% 87.08%,21.88% 87.26%,21.88% 91.04%,22.08% 91.23%,22.08% 92.55%,23.06% 93.30%,23.45% 93.30%,24.04% 92.74%,27.18% 91.42%,28.75% 91.42%,28.94% 91.23%,30.71% 91.42%,30.91% 91.60%,31.30% 95.38%,33.26% 95.57%,33.46% 95.75%,40.52% 95.75%,43.66% 95.19%,44.84% 94.62%,46.21% 93.49%,47.39% 91.79%,48.57% 88.96%,49.16% 89.15%,49.74% 91.42%,57.40% 91.42%,57.99% 88.58%,58.38% 88.21%,58.77% 88.21%,59.56% 89.91%,61.13% 92.17%,62.70% 93.68%,65.25% 94.81%,68.98% 94.81%,69.17% 94.62%,70.94% 94.62%,71.13% 94.43%,73.49% 94.25%,74.47% 93.11%,74.08% 90.09%,74.27% 89.91%,75.26% 90.09%,76.82% 88.58%,78.59% 88.58%,80.16% 88.96%,81.14% 89.53%,81.93% 89.53%,82.12% 89.15%,82.12% 88.21%,81.93% 88.02%,81.93% 80.28%,81.73% 80.09%,81.73% 77.08%,81.34% 76.32%,81.73% 71.98%,81.34% 70.09%,81.34% 68.21%,81.14% 68.02%,80.75% 63.30%,80.36% 61.98%,79.96% 55.94%,79.18% 52.55%,79.18% 51.60%,78.39% 48.77%,77.81% 41.98%,77.22% 39.34%,77.02% 36.51%,76.04% 31.79%,75.65% 31.04%,75.26% 28.96%,74.47% 27.26%,74.08% 25.38%,73.69% 24.62%,73.10% 24.25%,61.72% 20.47%,58.97% 18.77%,58.38% 18.21%,57.59% 16.70%,56.81% 15.94%,56.61% 15.00%,56.02% 14.62%,56.02% 14.25%,55.04% 12.74%,53.67% 11.42%,52.49% 10.85%,50.92% 10.47%,50.92% 8.77%,52.69% 6.51%,52.69% 4.62%,51.51% 3.30%)' },
+  { name: 'Heavy Blank Tee — Black', price: '€38', sheet: WEAR, cell: 1,
+    clip: 'polygon(53.85% 1.89%,52.47% 2.83%,51.88% 3.96%,52.28% 3.96%,53.45% 2.45%,55.61% 2.45%,56.59% 3.58%,56.59% 5.28%,54.83% 7.17%,54.83% 9.25%,52.47% 10.00%,50.90% 11.51%,49.14% 14.34%,46.39% 16.60%,45.41% 16.60%,35.60% 21.51%,30.89% 24.53%,26.77% 31.13%,26.37% 32.64%,21.86% 41.32%,15.97% 54.34%,24.80% 59.81%,29.51% 62.08%,28.53% 86.23%,28.53% 94.91%,28.92% 96.79%,44.62% 96.79%,48.55% 96.42%,52.28% 95.47%,57.77% 95.47%,60.32% 96.23%,64.05% 96.60%,80.73% 96.79%,80.93% 71.51%,80.53% 62.08%,93.88% 54.53%,93.88% 53.96%,92.90% 52.64%,92.90% 51.13%,83.87% 32.08%,79.55% 24.72%,75.63% 21.89%,71.11% 20.00%,64.84% 16.60%,63.85% 16.60%,61.89% 15.28%,58.16% 10.38%,55.22% 9.25%,55.22% 7.55%,56.79% 5.66%,57.18% 3.77%,55.81% 2.08%)' },
+  { name: 'Taupe Suit Jacket', price: 'Price on request', sheet: SUITS, cell: 1,
+    clip: 'polygon(50.14% 2.92%,48.76% 3.11%,47.00% 4.81%,47.00% 5.19%,47.59% 5.38%,48.96% 3.87%,50.53% 3.68%,51.90% 5.00%,51.71% 6.51%,50.14% 8.21%,50.14% 10.28%,49.74% 10.66%,48.96% 10.66%,47.98% 11.04%,46.21% 12.55%,45.23% 13.87%,43.27% 14.62%,41.31% 16.89%,40.91% 18.02%,37.77% 20.85%,32.87% 23.68%,32.48% 23.68%,28.75% 25.57%,26.00% 26.51%,25.22% 27.64%,24.82% 29.15%,24.82% 30.85%,24.04% 32.74%,24.04% 34.25%,23.65% 35.38%,23.45% 38.58%,23.06% 40.28%,22.66% 46.32%,22.47% 46.51%,22.47% 48.77%,22.27% 48.96%,22.27% 51.23%,22.08% 51.42%,22.08% 56.13%,21.88% 56.32%,21.88% 58.21%,21.49% 60.09%,21.49% 63.11%,21.29% 63.30%,21.09% 74.06%,21.29% 74.25%,21.29% 83.68%,21.49% 83.87%,21.49% 87.08%,21.68% 87.26%,21.68% 91.04%,21.88% 91.23%,21.88% 92.55%,22.86% 93.30%,23.25% 93.30%,23.84% 92.74%,26.98% 91.42%,28.55% 91.42%,28.75% 91.23%,30.51% 91.42%,30.71% 91.60%,31.10% 95.38%,33.07% 95.57%,33.26% 95.75%,40.33% 95.75%,43.47% 95.19%,44.64% 94.62%,46.02% 93.49%,47.19% 91.79%,48.37% 88.96%,48.96% 89.15%,49.55% 91.42%,57.20% 91.42%,57.79% 88.58%,58.18% 88.21%,58.58% 88.21%,59.36% 89.91%,60.93% 92.17%,62.50% 93.68%,65.05% 94.81%,68.78% 94.81%,68.98% 94.62%,70.74% 94.62%,70.94% 94.43%,73.29% 94.25%,74.27% 93.11%,73.88% 90.09%,74.08% 89.91%,75.06% 90.09%,76.63% 88.58%,78.39% 88.58%,79.96% 88.96%,80.95% 89.53%,81.73% 89.53%,81.93% 89.15%,81.93% 88.21%,81.73% 88.02%,81.73% 80.28%,81.53% 80.09%,81.53% 77.08%,81.14% 76.32%,81.53% 71.98%,81.14% 70.09%,81.14% 68.21%,80.95% 68.02%,80.55% 63.30%,80.16% 61.98%,79.77% 55.94%,78.98% 52.55%,78.98% 51.60%,78.20% 48.77%,77.61% 41.98%,77.02% 39.34%,76.82% 36.51%,75.84% 31.79%,75.45% 31.04%,75.06% 28.96%,74.27% 27.26%,73.88% 25.38%,73.49% 24.62%,72.90% 24.25%,61.52% 20.47%,58.77% 18.77%,58.18% 18.21%,57.40% 16.70%,56.61% 15.94%,56.42% 15.00%,55.83% 14.62%,55.83% 14.25%,54.85% 12.74%,53.47% 11.42%,52.30% 10.85%,50.73% 10.47%,50.73% 8.77%,52.49% 6.51%,52.49% 4.62%,51.31% 3.30%)' },
+  { name: 'Heavy Blank Tee — White', price: '€38', sheet: WEAR, cell: 2,
+    clip: 'polygon(49.61% 1.89%,48.43% 2.45%,47.45% 3.96%,47.84% 3.96%,49.02% 2.45%,51.18% 2.45%,52.16% 3.40%,52.16% 5.28%,50.59% 6.98%,50.39% 9.25%,47.65% 10.38%,46.27% 11.70%,44.31% 14.72%,42.15% 16.42%,40.78% 16.60%,30.57% 21.70%,26.45% 24.53%,22.33% 31.32%,12.52% 52.08%,13.70% 54.53%,25.67% 61.51%,24.69% 86.79%,24.69% 95.28%,25.08% 96.79%,32.34% 96.42%,42.35% 96.60%,47.25% 95.85%,51.57% 95.85%,56.08% 96.60%,67.66% 96.42%,75.71% 96.79%,76.10% 96.42%,76.30% 83.21%,75.31% 61.51%,89.44% 53.77%,89.64% 53.21%,87.68% 49.81%,79.24% 31.70%,75.12% 24.91%,71.39% 22.08%,58.24% 15.85%,56.48% 14.15%,53.73% 10.38%,50.98% 9.25%,50.98% 7.17%,52.55% 5.47%,52.75% 3.58%,51.77% 2.26%)' },
+  { name: 'Light Blue Jacket', price: 'Price on request', sheet: SUITS, cell: 2,
+    clip: 'polygon(50.33% 2.92%,48.96% 3.11%,47.19% 4.81%,47.19% 5.19%,47.78% 5.38%,49.16% 3.87%,50.73% 3.68%,52.10% 5.00%,51.90% 6.51%,50.33% 8.21%,50.33% 10.28%,49.94% 10.66%,49.16% 10.66%,48.18% 11.04%,46.41% 12.55%,45.43% 13.87%,43.47% 14.62%,41.50% 16.89%,41.11% 18.02%,37.97% 20.85%,33.07% 23.68%,32.67% 23.68%,28.94% 25.57%,26.20% 26.51%,25.41% 27.64%,25.02% 29.15%,25.02% 30.85%,24.23% 32.74%,24.23% 34.25%,23.84% 35.38%,23.65% 38.58%,23.25% 40.28%,22.86% 46.32%,22.66% 46.51%,22.66% 48.77%,22.47% 48.96%,22.47% 51.23%,22.27% 51.42%,22.27% 56.13%,22.08% 56.32%,22.08% 58.21%,21.68% 60.09%,21.68% 63.11%,21.49% 63.30%,21.29% 74.06%,21.49% 74.25%,21.49% 83.68%,21.68% 83.87%,21.68% 87.08%,21.88% 87.26%,21.88% 91.04%,22.08% 91.23%,22.08% 92.55%,23.06% 93.30%,23.45% 93.30%,24.04% 92.74%,27.18% 91.42%,28.75% 91.42%,28.94% 91.23%,30.71% 91.42%,30.91% 91.60%,31.30% 95.38%,33.26% 95.57%,33.46% 95.75%,40.52% 95.75%,43.66% 95.19%,44.84% 94.62%,46.21% 93.49%,47.39% 91.79%,48.57% 88.96%,49.16% 89.15%,49.74% 91.42%,57.40% 91.42%,57.99% 88.58%,58.38% 88.21%,58.77% 88.21%,59.56% 89.91%,61.13% 92.17%,62.70% 93.68%,65.25% 94.81%,68.98% 94.81%,69.17% 94.62%,70.94% 94.62%,71.13% 94.43%,73.49% 94.25%,74.47% 93.11%,74.08% 90.09%,74.27% 89.91%,75.26% 90.09%,76.82% 88.58%,78.59% 88.58%,80.16% 88.96%,81.14% 89.53%,81.93% 89.53%,82.12% 89.15%,82.12% 88.21%,81.93% 88.02%,81.93% 80.28%,81.73% 80.09%,81.73% 77.08%,81.34% 76.32%,81.73% 71.98%,81.34% 70.09%,81.34% 68.21%,81.14% 68.02%,80.75% 63.30%,80.36% 61.98%,79.96% 55.94%,79.18% 52.55%,79.18% 51.60%,78.39% 48.77%,77.81% 41.98%,77.22% 39.34%,77.02% 36.51%,76.04% 31.79%,75.65% 31.04%,75.26% 28.96%,74.47% 27.26%,74.08% 25.38%,73.69% 24.62%,73.10% 24.25%,61.72% 20.47%,58.97% 18.77%,58.38% 18.21%,57.59% 16.70%,56.81% 15.94%,56.61% 15.00%,56.02% 14.62%,56.02% 14.25%,55.04% 12.74%,53.67% 11.42%,52.49% 10.85%,50.92% 10.47%,50.92% 8.77%,52.69% 6.51%,52.69% 4.62%,51.51% 3.30%)' },
+  { name: 'Barbed Heart Tee', price: '€48', sheet: WEAR, cell: 8,
+    clip: 'polygon(45.96% 1.32%,44.00% 3.02%,44.19% 3.40%,45.96% 1.70%,47.53% 1.70%,48.90% 2.83%,48.90% 4.53%,47.14% 6.42%,46.94% 8.68%,44.00% 9.81%,41.64% 13.21%,38.70% 15.85%,37.32% 16.04%,23.98% 22.64%,21.62% 24.72%,17.90% 30.75%,7.30% 51.70%,21.62% 59.62%,20.84% 75.09%,21.04% 98.87%,33.59% 98.68%,38.50% 99.25%,44.39% 98.30%,50.08% 98.30%,53.61% 99.06%,62.64% 98.68%,72.84% 99.06%,73.23% 98.87%,73.63% 88.68%,73.04% 60.00%,86.77% 52.26%,86.77% 51.70%,76.77% 31.51%,73.04% 25.28%,69.90% 22.45%,57.14% 16.04%,55.97% 16.04%,53.22% 13.77%,50.47% 9.81%,47.53% 8.68%,47.53% 6.42%,49.10% 4.91%,49.49% 3.40%,48.12% 1.51%,46.94% 1.13%)' },
+  { name: 'Khaki Resort Jacket', price: 'Price on request', sheet: SUITS, cell: 3,
+    clip: 'polygon(50.14% 2.92%,48.76% 3.11%,47.00% 4.81%,47.00% 5.19%,47.59% 5.38%,48.96% 3.87%,50.53% 3.68%,51.90% 5.00%,51.71% 6.51%,50.14% 8.21%,50.14% 10.28%,49.74% 10.66%,48.96% 10.66%,47.98% 11.04%,46.21% 12.55%,45.23% 13.87%,43.27% 14.62%,41.31% 16.89%,40.91% 18.02%,37.77% 20.85%,32.87% 23.68%,32.48% 23.68%,28.75% 25.57%,26.00% 26.51%,25.22% 27.64%,24.82% 29.15%,24.82% 30.85%,24.04% 32.74%,24.04% 34.25%,23.65% 35.38%,23.45% 38.58%,23.06% 40.28%,22.66% 46.32%,22.47% 46.51%,22.47% 48.77%,22.27% 48.96%,22.27% 51.23%,22.08% 51.42%,22.08% 56.13%,21.88% 56.32%,21.88% 58.21%,21.49% 60.09%,21.49% 63.11%,21.29% 63.30%,21.09% 74.06%,21.29% 74.25%,21.29% 83.68%,21.49% 83.87%,21.49% 87.08%,21.68% 87.26%,21.68% 91.04%,21.88% 91.23%,21.88% 92.55%,22.86% 93.30%,23.25% 93.30%,23.84% 92.74%,26.98% 91.42%,28.55% 91.42%,28.75% 91.23%,30.51% 91.42%,30.71% 91.60%,31.10% 95.38%,33.07% 95.57%,33.26% 95.75%,40.33% 95.75%,43.47% 95.19%,44.64% 94.62%,46.02% 93.49%,47.19% 91.79%,48.37% 88.96%,48.96% 89.15%,49.55% 91.42%,57.20% 91.42%,57.79% 88.58%,58.18% 88.21%,58.58% 88.21%,59.36% 89.91%,60.93% 92.17%,62.50% 93.68%,65.05% 94.81%,68.78% 94.81%,68.98% 94.62%,70.74% 94.62%,70.94% 94.43%,73.29% 94.25%,74.27% 93.11%,73.88% 90.09%,74.08% 89.91%,75.06% 90.09%,76.63% 88.58%,78.39% 88.58%,79.96% 88.96%,80.95% 89.53%,81.73% 89.53%,81.93% 89.15%,81.93% 88.21%,81.73% 88.02%,81.73% 80.28%,81.53% 80.09%,81.53% 77.08%,81.14% 76.32%,81.53% 71.98%,81.14% 70.09%,81.14% 68.21%,80.95% 68.02%,80.55% 63.30%,80.16% 61.98%,79.77% 55.94%,78.98% 52.55%,78.98% 51.60%,78.20% 48.77%,77.61% 41.98%,77.02% 39.34%,76.82% 36.51%,75.84% 31.79%,75.45% 31.04%,75.06% 28.96%,74.27% 27.26%,73.88% 25.38%,73.49% 24.62%,72.90% 24.25%,61.52% 20.47%,58.77% 18.77%,58.18% 18.21%,57.40% 16.70%,56.61% 15.94%,56.42% 15.00%,55.83% 14.62%,55.83% 14.25%,54.85% 12.74%,53.47% 11.42%,52.30% 10.85%,50.73% 10.47%,50.73% 8.77%,52.49% 6.51%,52.49% 4.62%,51.31% 3.30%)' },
+  { name: 'Black Zip Hoodie', price: '€98', sheet: WEAR, cell: 9,
+    clip: 'polygon(45.25% 1.51%,43.29% 3.21%,43.49% 3.58%,45.25% 1.89%,47.02% 1.89%,48.19% 3.02%,48.19% 4.91%,46.43% 6.79%,46.43% 9.06%,43.29% 10.38%,34.46% 11.13%,29.75% 12.26%,28.57% 13.77%,28.18% 15.85%,25.63% 20.94%,25.63% 22.26%,20.13% 25.85%,16.60% 32.64%,13.27% 43.40%,10.32% 55.47%,7.18% 73.77%,6.59% 79.81%,6.59% 87.36%,7.18% 91.13%,8.56% 92.64%,8.36% 97.55%,8.75% 98.11%,16.60% 98.87%,17.97% 93.40%,19.15% 92.45%,19.94% 90.75%,21.70% 90.94%,22.88% 96.98%,23.47% 97.36%,35.44% 96.23%,45.45% 96.42%,46.04% 98.11%,46.62% 97.92%,46.62% 96.60%,47.41% 96.23%,56.44% 96.23%,69.00% 97.36%,69.58% 96.60%,70.57% 91.13%,72.33% 90.94%,73.31% 92.83%,74.29% 93.58%,75.86% 99.06%,83.32% 98.30%,83.71% 97.92%,83.71% 92.83%,84.89% 91.51%,85.48% 88.87%,85.68% 81.13%,85.09% 72.83%,82.34% 55.66%,79.20% 42.45%,76.06% 32.26%,72.72% 25.85%,67.43% 22.26%,67.43% 20.94%,66.05% 18.87%,64.29% 13.02%,61.73% 11.70%,56.83% 10.94%,50.35% 10.57%,48.98% 9.62%,47.02% 9.25%,46.82% 6.98%,48.59% 5.09%,48.78% 3.21%,47.21% 1.51%)' },
+  { name: 'Classic Black Jacket', price: 'Price on request', sheet: SUITS, cell: 4,
+    clip: 'polygon(49.55% 2.92%,48.57% 3.30%,47.39% 4.62%,47.39% 5.19%,47.98% 5.19%,49.35% 3.68%,49.94% 3.49%,50.92% 3.68%,51.90% 4.62%,52.10% 6.13%,50.33% 8.21%,50.33% 10.28%,47.78% 11.23%,45.43% 13.87%,44.45% 14.06%,43.27% 14.81%,42.88% 14.81%,42.68% 15.75%,42.09% 16.13%,41.31% 17.45%,37.77% 20.28%,32.48% 23.30%,27.57% 25.57%,26.00% 25.94%,25.41% 26.51%,24.82% 27.83%,24.43% 30.47%,23.45% 32.74%,23.45% 33.49%,22.47% 36.51%,22.47% 40.66%,22.27% 40.85%,22.27% 42.92%,21.68% 45.57%,21.49% 55.00%,21.29% 55.19%,21.09% 58.21%,20.90% 58.40%,20.70% 67.26%,20.51% 67.45%,20.51% 70.28%,20.31% 70.47%,20.11% 74.62%,19.92% 74.81%,19.92% 81.79%,20.11% 81.98%,20.11% 84.43%,20.31% 84.62%,20.70% 92.55%,20.90% 92.74%,22.27% 92.74%,24.43% 91.79%,27.77% 91.42%,29.53% 91.98%,29.73% 94.62%,30.32% 95.00%,33.46% 95.19%,33.65% 95.38%,40.91% 95.57%,43.86% 95.00%,45.82% 93.87%,47.39% 92.36%,48.57% 90.47%,49.16% 90.66%,49.35% 92.55%,57.01% 92.55%,57.59% 90.09%,58.18% 89.91%,58.58% 90.85%,60.15% 93.11%,62.11% 94.62%,64.46% 95.19%,67.60% 95.19%,67.80% 95.00%,71.13% 94.81%,72.12% 94.43%,72.12% 91.98%,72.90% 91.79%,74.27% 90.47%,75.06% 90.09%,77.02% 89.72%,78.59% 90.09%,79.57% 90.66%,80.55% 90.47%,80.36% 87.26%,80.16% 87.08%,80.36% 78.58%,80.16% 78.40%,80.16% 75.94%,79.96% 75.75%,79.96% 71.60%,79.57% 69.72%,78.98% 62.17%,78.20% 59.72%,78.00% 55.38%,77.02% 50.85%,76.82% 45.38%,76.63% 45.19%,76.63% 43.49%,76.43% 43.30%,76.24% 40.09%,76.04% 39.91%,76.04% 37.26%,75.84% 37.08%,75.65% 34.25%,75.06% 31.60%,75.06% 29.91%,74.47% 28.21%,74.47% 26.89%,74.27% 26.13%,73.69% 25.38%,70.74% 24.06%,69.17% 23.68%,61.91% 20.66%,59.75% 19.34%,57.99% 17.64%,57.20% 16.51%,57.01% 15.19%,56.02% 14.43%,54.65% 12.17%,53.47% 11.23%,52.10% 10.66%,51.31% 10.66%,50.92% 10.28%,50.92% 8.77%,52.30% 7.26%,52.88% 5.38%,52.69% 4.43%,51.90% 3.49%,50.73% 2.92%)' }
+];
 
-    <!-- ═══════════════════════════
-         COLLECTIONS
-    ════════════════════════════ -->
-    <section class="section" id="collections">
-        <div class="section-header">
-            <div>
-                <p class="eyebrow" data-animate="up">The Wardrobe</p>
-                <h2 class="section-title" data-animate="up" data-delay="1">SS 2026 Collections</h2>
-            </div>
-            <a href="#" class="view-all" data-animate="up" data-delay="2">View All</a>
-        </div>
+const N = P.length, SLOT = 108, OPEN = 86, CX = 750, EASE = 'cubic-bezier(.2,.8,.2,1)';
+const $ = id => document.getElementById(id);
+const art = $('art'), rack = $('rack'), cap = $('cap'), det = $('det'), big = $('big'), big2 = $('big2');
+let hov = -1, open = -1, closing = false;
 
-        <div class="collections-grid">
-            <!-- Main large — navy suit -->
-            <div class="col-item" data-animate="scale">
-                <div class="col-img-wrap">
-                    <img class="col-img" src="./images/3.png" alt="Uomo Primavera — Navy Suit" style="object-position: center 5%;">
-                    <div class="col-grad"></div>
-                    <span class="col-tag">Signature Line</span>
-                </div>
-                <div>
-                    <p class="col-name">Uomo Blu Notte</p>
-                    <p class="col-sub">The navy suit — a Zegnoti classic</p>
-                </div>
-            </div>
+function fit() {
+  const k = Math.min(innerWidth / 1500, innerHeight / 1000);
+  art.style.transform = `scale(${k})`;
+  art.style.left = (innerWidth - 1500 * k) / 2 + 'px';
+  art.style.top = (innerHeight - 1000 * k) / 2 + 'px';
+}
+addEventListener('resize', fit);
+fit();
 
-            <!-- Black suit -->
-            <div class="col-item" data-animate="up" data-delay="1">
-                <div class="col-img-wrap">
-                    <img class="col-img" src="./images/1.png" alt="Collezione Classica — Brown Suit" style="object-position: center 5%;">
-                    <div class="col-grad"></div>
-                    <span class="col-tag">Classic</span>
-                </div>
-                <div>
-                    <p class="col-name">Collezione Classica</p>
-                    <p class="col-sub">Timeless tailoring in warm earth tones</p>
-                </div>
-            </div>
+// Map garment k's padded crop box onto the element's layout size, in px
+function paint(el, k) {
+  const sx = el.offsetWidth / BW, sy = el.offsetHeight / CH;
+  const { sheet, cell, clip } = P[k];
+  const x = (cell % 5) * CW - PAD, y = ROWY[Math.floor(cell / 5)];
+  el.style.backgroundImage = `url("${sheet}")`;
+  el.style.backgroundSize = `${SW * sx}px ${SH * sy}px`;
+  el.style.backgroundPosition = `${-x * sx}px ${-y * sy}px`;
+  el.style.clipPath = clip;
+}
 
-            <!-- Taupe suit -->
-            <div class="col-item" data-animate="up" data-delay="2">
-                <div class="col-img-wrap">
-                    <img class="col-img" src="./images/9.png" alt="Resort Azzurro — Light Blue Suit" style="object-position: center 5%;">
-                    <div class="col-grad"></div>
-                    <span class="col-tag">Resort</span>
-                </div>
-                <div>
-                    <p class="col-name">Resort Azzurro</p>
-                    <p class="col-sub">Light blue elegance for warm seasons</p>
-                </div>
-            </div>
+const G = P.map((_, k) => {
+  const g = document.createElement('div'), i = document.createElement('i');
+  g.className = 'g';
+  g.append(i);
+  rack.append(g);
+  paint(i, k);
+  g.addEventListener('pointerenter', () => { if (open < 0) setHov(k); });
+  g.addEventListener('click', () => openG(k));
+  return g;
+});
+rack.addEventListener('pointerleave', () => { if (open < 0) setHov(-1); });
 
-            <!-- Tie/accessories detail -->
-            <div class="col-item" data-animate="up" data-delay="3">
-                <div class="col-img-wrap">
-                    <img class="col-img" src="./images/6.png" alt="Accessori Milano" style="object-position: center 20%;">
-                    <div class="col-grad"></div>
-                    <span class="col-tag">Accessories</span>
-                </div>
-                <div>
-                    <p class="col-name">Accessori Milano</p>
-                    <p class="col-sub">The finishing touch, perfected</p>
-                </div>
-            </div>
-        </div>
-    </section>
+function layout() {
+  G.forEach((g, k) => {
+    let x = CX + (k - (N - 1) / 2) * SLOT;
+    if (hov >= 0 && k !== hov) x += Math.sign(k - hov) * OPEN;
+    g.style.left = x + 'px';
+    g.classList.toggle('face', k === hov);
+  });
+  if (hov >= 0) {
+    cap.style.left = G[hov].style.left;
+    cap.firstChild.textContent = P[hov].name;
+    cap.lastChild.textContent = P[hov].price;
+  }
+  cap.classList.toggle('on', hov >= 0);
+}
+function setHov(k) { hov = k; layout(); }
 
+const two = n => String(n).padStart(2, '0');
+function fill(k) {
+  $('num').textContent = `${two(k + 1)} / ${two(N)}`;
+  $('name').textContent = P[k].name;
+  $('price').textContent = P[k].price;
+}
+const stopBig = () => big.getAnimations().forEach(a => a.cancel());
+const slot = k => `translate(${parseFloat(G[k].style.left) - CX}px, -8px) scale(.61)`;
 
-    <!-- ═══════════════════════════
-         EDITORIAL — Beige blazer
-    ════════════════════════════ -->
-    <div class="editorial">
-        <img
-            id="editImg"
-            src="./images/11.jpeg"
-            alt="Mario Zegnoti — The Store, Baghdad"
-            style="object-position: center center;"
-        >
-        <div class="editorial-mask"></div>
-        <div class="editorial-content">
-            <p class="editorial-eyebrow" data-animate="up">The Philosophy</p>
-            <blockquote class="editorial-quote" data-animate="up" data-delay="1">
-                "Luxury is not what<br>you wear — it is<br>
-                <em>how you are made.</em>"
-            </blockquote>
-            <p class="editorial-body" data-animate="up" data-delay="2">
-                Mario Zegnoti founded the house on a singular conviction:
-                that true elegance is the silence between opulence and
-                restraint. Every seam placed with intention. Every fabric
-                chosen with patience.
-            </p>
-            <a href="#heritage" class="btn-ghost" data-animate="up" data-delay="3">Discover Our Story</a>
-        </div>
-    </div>
+function openG(k) {
+  if (open >= 0) return;
+  open = k;
+  setHov(k);
+  stopBig();
+  paint(big, k);
+  fill(k);
+  document.body.classList.add('open');
+  det.inert = false;
+  big.animate(
+    [{ transform: slot(k), opacity: 1 }, { transform: 'none', opacity: 1 }],
+    { duration: 750, easing: EASE, fill: 'forwards' });
+  G[k].style.visibility = 'hidden';
+}
 
+function step(d) {
+  if (open < 0 || closing) return;
+  const from = open;
+  open = (open + d + N) % N;
+  fill(open);
+  G[from].style.visibility = '';
+  G[open].style.visibility = 'hidden';
+  setHov(open);
+  paint(big2, from);
+  big2.animate(
+    [{ transform: 'none', opacity: 1, filter: 'blur(0)' },
+     { transform: `translateX(${-d * 120}px) scale(.94)`, opacity: 0, filter: 'blur(6px)' }],
+    { duration: 600, easing: EASE });
+  stopBig();
+  paint(big, open);
+  big.animate(
+    [{ transform: `translateX(${d * 120}px) scale(.94)`, opacity: 0, filter: 'blur(6px)' },
+     { transform: 'none', opacity: 1, filter: 'blur(0)' }],
+    { duration: 600, easing: EASE, fill: 'forwards' });
+}
 
-    <!-- ═══════════════════════════
-         FEATURED PRODUCTS — Zig-Zag
-         (no prices shown)
-    ════════════════════════════ -->
-    <section class="products-section" id="products">
-        <div class="products-head">
-            <p class="eyebrow" data-animate="up">The Atelier</p>
-            <h2 class="section-title" data-animate="up" data-delay="1">Pieces of Note</h2>
-        </div>
+function closeG() {
+  if (open < 0 || closing) return;
+  closing = true; // ignore input until the garment is back on the rail
+  const k = open;
+  big.animate(
+    [{ transform: 'none', opacity: 1 }, { transform: slot(k), opacity: 1 }],
+    { duration: 650, easing: EASE, fill: 'forwards' });
+  document.body.classList.remove('open');
+  det.inert = true; // the invisible buttons must not keep keyboard focus
+  setTimeout(() => {
+    G[k].style.visibility = '';
+    stopBig();
+    big.style.opacity = 0;
+    open = -1;
+    closing = false;
+    setHov(-1);
+  }, 650);
+}
 
-        <!-- Product 1 — Grey blazer -->
-        <div class="product-item">
-            <div class="product-img-wrap">
-                <img class="product-img" src="./images/4.png" alt="Abito Verde Oliva" style="object-position: center 5%;">
-            </div>
-            <div class="product-content">
-                <p class="product-cat" data-animate="up">Tailoring · Menswear</p>
-                <h3 class="product-name" data-animate="up" data-delay="1">
-                    Abito Verde<br>Oliva
-                </h3>
-                <p class="product-desc" data-animate="up" data-delay="2">
-                    A single-breasted suit in a refined olive wool blend, styled
-                    with a sage tie and burgundy pocket square. Understated authority
-                    for the man who dresses with intention, not effort.
-                </p>
-                <div class="product-specs" data-animate="up" data-delay="3">
-                    <div class="spec">
-                        <span class="spec-label">Material</span>
-                        <span class="spec-val">Wool Blend</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Origin</span>
-                        <span class="spec-val">Milano, Italy</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Care</span>
-                        <span class="spec-val">Dry clean only</span>
-                    </div>
-                </div>
-                <div class="product-ctas" data-animate="up" data-delay="4">
-                    <a href="#contact" class="btn-primary btn-mag">Request in Atelier</a>
-                    <a href="#" class="btn-ghost">View Details</a>
-                </div>
-            </div>
-        </div>
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('close').addEventListener('click', closeG);
+document.querySelector('.hit').addEventListener('click', closeG);
 
-        <!-- Product 2 — Black suit -->
-        <div class="product-item">
-            <div class="product-img-wrap">
-                <img class="product-img" src="./images/7.png" alt="Abito Classico Nero" style="object-position: center 15%;">
-            </div>
-            <div class="product-content">
-                <p class="product-cat" data-animate="up">Tailoring · Evening</p>
-                <h3 class="product-name" data-animate="up" data-delay="1">
-                    Abito Classico<br>Nero
-                </h3>
-                <p class="product-desc" data-animate="up" data-delay="2">
-                    The black suit, reimagined. A slim silhouette in pure Italian
-                    wool, fully canvassed with hand-stitched lapels, finished with
-                    a teal silk tie. Worn for evenings that demand to be remembered.
-                </p>
-                <div class="product-specs" data-animate="up" data-delay="3">
-                    <div class="spec">
-                        <span class="spec-label">Material</span>
-                        <span class="spec-val">Pure Wool 120s</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Origin</span>
-                        <span class="spec-val">Milano, Italy</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Lining</span>
-                        <span class="spec-val">Silk bemberg</span>
-                    </div>
-                </div>
-                <div class="product-ctas" data-animate="up" data-delay="4">
-                    <a href="#contact" class="btn-primary btn-mag">Request in Atelier</a>
-                    <a href="#" class="btn-ghost">View Details</a>
-                </div>
-            </div>
-        </div>
+addEventListener('keydown', e => {
+  if (open >= 0) {
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'Escape') closeG();
+  } else if (e.key === 'ArrowRight') setHov(Math.min(N - 1, hov + 1));
+  else if (e.key === 'ArrowLeft') setHov(hov < 0 ? N - 1 : Math.max(0, hov - 1));
+  else if (e.key === 'Enter' && hov >= 0) openG(hov);
+});
 
-        <!-- Product 3 — Accessories detail -->
-        <div class="product-item">
-            <div class="product-img-wrap">
-                <img class="product-img" src="./images/10.png" alt="Giacca Khaki — Resort Style" style="object-position: center 5%;">
-            </div>
-            <div class="product-content">
-                <p class="product-cat" data-animate="up">Casual · Resort</p>
-                <h3 class="product-name" data-animate="up" data-delay="1">
-                    Giacca Khaki<br>Resort Style
-                </h3>
-                <p class="product-desc" data-animate="up" data-delay="2">
-                    A camel-gold blazer paired with navy trousers — the resort
-                    combination refined by Zegnoti. Lightweight construction,
-                    natural drape, effortless from morning meetings to evening terraces.
-                </p>
-                <div class="product-specs" data-animate="up" data-delay="3">
-                    <div class="spec">
-                        <span class="spec-label">Material</span>
-                        <span class="spec-val">Linen-Wool Mix</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Origin</span>
-                        <span class="spec-val">Napoli, Italy</span>
-                    </div>
-                    <div class="spec">
-                        <span class="spec-label">Season</span>
-                        <span class="spec-val">Spring · Summer</span>
-                    </div>
-                </div>
-                <div class="product-ctas" data-animate="up" data-delay="4">
-                    <a href="#contact" class="btn-primary btn-mag">Request in Atelier</a>
-                    <a href="#" class="btn-ghost">View Details</a>
-                </div>
-            </div>
-        </div>
-    </section>
+document.querySelector('#band div').innerHTML =
+  ['MK STORE', '•', 'LIMITED RUN', '•', 'NO RESTOCKS', '•'].map(t => `<span>${t}</span>`).join('').repeat(16);
 
-
-    <!-- ═══════════════════════════
-         DETAIL SHOWCASE — 2-up
-    ════════════════════════════ -->
-    <div class="detail-showcase">
-        <div class="detail-item" data-animate="scale">
-            <img src="./images/2.png" alt="Light Blue Jacket — Detail">
-            <div class="detail-overlay">
-                <p class="detail-label">Craftsmanship Detail</p>
-                <p class="detail-name">Giacca Azzurra — Cravatta Paesley</p>
-            </div>
-        </div>
-        <div class="detail-item" data-animate="scale" data-delay="1">
-            <img src="./images/8.png" alt="Blue Medallion Tie — Detail">
-            <div class="detail-overlay">
-                <p class="detail-label">Accessori</p>
-                <p class="detail-name">Cravatta Medaglione — Seta di Como</p>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- ═══════════════════════════
-         HERITAGE
-    ════════════════════════════ -->
-    <section class="section" id="heritage">
-        <div class="heritage-grid">
-            <div class="heritage-text">
-                <p class="eyebrow" data-animate="up">Since 1978</p>
-                <h2 class="section-title" data-animate="up" data-delay="1">
-                    Born from the<br>
-                    <em style="font-family: var(--font-display)">Golden Triangle</em>
-                </h2>
-                <p class="heritage-body" data-animate="up" data-delay="2">
-                    Mario Zegnoti opened his first atelier on Via della Spiga in 1978,
-                    with a handful of artisans and an obsessive belief that garments
-                    should outlast fashion. Three generations later, the same families
-                    still cut, stitch, and press in the same rooms — passing knowledge
-                    through hands rather than manuals.
-                    <br><br>
-                    Today the house operates from two ateliers: one in Milan's fashion
-                    district, one in the textile town of Biella — producing fewer than
-                    2,000 pieces each season, by design.
-                </p>
-                <div class="heritage-stats" data-animate="up" data-delay="3">
-                    <div class="stat">
-                        <span class="stat-num">47</span>
-                        <span class="stat-label">Years of craft</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-num">1,847</span>
-                        <span class="stat-label">Pieces per season</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-num">3</span>
-                        <span class="stat-label">Generations</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Brand emblem card -->
-            <div class="heritage-media" data-animate="right">
-                <div class="heritage-emblem-wrap">
-                    <img
-                        class="heritage-emblem"
-                        src="./images/12.png"
-                        alt="Mario Zegnoti — Brand Mark"
-                    >
-                    <p class="heritage-emblem-quote">
-                        "We do not follow trends. We set the standard by which
-                        elegance measures itself."
-                        <br><br>— Mario Zegnoti, 1978
-                    </p>
-                </div>
-                <div class="heritage-cap">
-                    <p>Via della Spiga, Milano · Atelier founded 1978 · Still standing</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ═══════════════════════════
-         STORE INFO
-    ════════════════════════════ -->
-    <section class="store-info" id="contact">
-        <div class="store-info-left">
-            <p class="eyebrow" data-animate="up">Visit the Store</p>
-            <h2 class="section-title" data-animate="up" data-delay="1">
-                Find Us in<br>
-                <em style="font-family: var(--font-display)">Baghdad</em>
-            </h2>
-            <div style="margin-top: 40px;" data-animate="up" data-delay="2">
-                <div class="store-detail-group">
-                    <div class="store-detail">
-                        <span class="store-detail-label">Address</span>
-                        <span class="store-detail-value">
-                            31 Street, Baghdad<br>
-                            Baghdad Governorate, 10070<br>
-                            Iraq
-                        </span>
-                    </div>
-                    <div class="store-detail">
-                        <span class="store-detail-label">Phone</span>
-                        <span class="store-detail-value">
-                            <a href="tel:+9647800932940">0780 093 2940</a>
-                        </span>
-                    </div>
-                </div>
-                <a
-                    href="https://www.google.com/maps/dir/34.5789399,43.6854926/Mario+zegnoti%D8%8C+31+Str%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF+%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9%D8%8C+10070%E2%80%AD/@33.9223945,44.5963361,9z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x15577f4a0f0b9f49:0xb8b29ceec50a80de!2m2!1d44.3854971!2d33.2851175?entry=ttu&g_ep=EgoyMDI2MDMxOC4xIKXMDSoASAFQAw%3D%3D"
-                    target="_blank"
-                    rel="noopener"
-                    class="store-map-link"
-                >Get Directions</a>
-            </div>
-        </div>
-
-        <div class="store-info-right" data-animate="right">
-            <p class="eyebrow">Opening Hours</p>
-            <div class="store-hours-grid" style="margin-top: 20px;">
-                <span class="hours-day">Saturday – Thursday</span>
-                <span class="hours-time">9:00 AM – 9:00 PM</span>
-                <span class="hours-day">Friday</span>
-                <span class="hours-time">Closed</span>
-            </div>
-            <div style="margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border);">
-                <p class="store-detail-label" style="margin-bottom: 14px;">Atelier Appointments</p>
-                <p style="font-size: 14px; font-weight: 300; color: var(--text-2); line-height: 1.78; max-width: 38ch;">
-                    Made-to-measure consultations are available by appointment.
-                    Call or visit the store to schedule a private fitting.
-                </p>
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ═══════════════════════════
-         NEWSLETTER
-    ════════════════════════════ -->
-    <div class="newsletter" id="newsletter">
-        <span class="eyebrow" data-animate="up">The Inner Circle</span>
-        <h2 class="newsletter-title" data-animate="up" data-delay="1">First to the Collection</h2>
-        <p class="newsletter-sub" data-animate="up" data-delay="2">
-            Members receive private viewing invitations, seasonal lookbooks,
-            and priority access to made-to-measure appointments.
-        </p>
-        <form class="newsletter-form" data-animate="up" data-delay="3" onsubmit="return false;">
-            <input
-                class="newsletter-input"
-                type="email"
-                placeholder="Your email address"
-                aria-label="Email address"
-            >
-            <button class="newsletter-btn btn-mag" type="submit">Join</button>
-        </form>
-    </div>
-
-
-    <!-- ═══════════════════════════
-         FOOTER
-    ════════════════════════════ -->
-    <footer class="footer">
-        <div class="footer-grid">
-            <div>
-                <p class="footer-brand">Mario Zegnoti <span>· Milano</span></p>
-                <p class="footer-tagline">
-                    Luxury Italian fashion, crafted by hand in Milan since 1978.
-                    Fewer pieces. More intention.
-                </p>
-                <div class="footer-socials">
-                    <a href="#">Instagram</a>
-                    <a href="#">Pinterest</a>
-                    <a href="#">Weibo</a>
-                </div>
-            </div>
-            <div>
-                <p class="footer-col-title">Collections</p>
-                <ul class="footer-links">
-                    <li><a href="#">Uomo Primavera</a></li>
-                    <li><a href="#">Collezione Sera</a></li>
-                    <li><a href="#">Terre di Lombardia</a></li>
-                    <li><a href="#">Accessori Milano</a></li>
-                    <li><a href="#">Archive</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="footer-col-title">Atelier</p>
-                <ul class="footer-links">
-                    <li><a href="#">Made to Measure</a></li>
-                    <li><a href="#">Fabric Guide</a></li>
-                    <li><a href="#">Care Instructions</a></li>
-                    <li><a href="#">Repairs & Alterations</a></li>
-                    <li><a href="#">Gifting</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="footer-col-title">The House</p>
-                <ul class="footer-links">
-                    <li><a href="#">Heritage</a></li>
-                    <li><a href="#">Stockists</a></li>
-                    <li><a href="#">Press & Media</a></li>
-                    <li><a href="#">Careers</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                </ul>
-            </div>
-            <div>
-                <p class="footer-col-title">Store</p>
-                <ul class="footer-links">
-                    <li><a href="https://www.google.com/maps/dir/34.5789399,43.6854926/Mario+zegnoti%D8%8C+31+Str%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF+%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9%D8%8C+10070%E2%80%AD/@33.9223945,44.5963361,9z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x15577f4a0f0b9f49:0xb8b29ceec50a80de!2m2!1d44.3854971!2d33.2851175?entry=ttu&g_ep=EgoyMDI2MDMxOC4xIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">31 Str, Baghdad</a></li>
-                    <li><a href="https://www.google.com/maps/dir/34.5789399,43.6854926/Mario+zegnoti%D8%8C+31+Str%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF%D8%8C+%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF+%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9%D8%8C+10070%E2%80%AD/@33.9223945,44.5963361,9z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x15577f4a0f0b9f49:0xb8b29ceec50a80de!2m2!1d44.3854971!2d33.2851175?entry=ttu&g_ep=EgoyMDI2MDMxOC4xIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">Baghdad Governorate, 10070</a></li>
-                    <li style="margin-top: 8px;"><a href="tel:+9647800932940">0780 093 2940</a></li>
-                    <li style="margin-top: 8px; color: var(--text-3); font-size: 12px; pointer-events: none;">Sat – Thu: 9 AM – 9 PM</li>
-                    <li style="color: var(--text-3); font-size: 12px; pointer-events: none;">Friday: Closed</li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p class="footer-copy">© 2026 Mario Zegnoti — Baghdad, Iraq. All rights reserved.</p>
-            <div class="footer-legal">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Service</a>
-                <a href="#">Cookie Preferences</a>
-            </div>
-        </div>
-    </footer>
-
-
-    <script>
-        // ── Scroll reveal ──────────────────────────────────────────
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) e.target.classList.add('visible');
-            });
-        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-        document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
-
-        // Trigger hero elements on load
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                document.querySelectorAll('.hero [data-animate]').forEach(el =>
-                    el.classList.add('visible')
-                );
-            }, 100);
-        });
-
-        // ── Nav scroll state ───────────────────────────────────────
-        const nav = document.getElementById('nav');
-        window.addEventListener('scroll', () => {
-            nav.classList.toggle('scrolled', window.scrollY > 60);
-        }, { passive: true });
-
-        // ── Editorial image parallax scale ─────────────────────────
-        const editImg = document.getElementById('editImg');
-        const editObs = new IntersectionObserver(([e]) => {
-            if (e.isIntersecting) editImg.classList.add('visible');
-        }, { threshold: 0.05 });
-        editObs.observe(editImg);
-
-        // ── Magnetic buttons ───────────────────────────────────────
-        document.querySelectorAll('.btn-mag').forEach(btn => {
-            btn.addEventListener('mousemove', e => {
-                const r  = btn.getBoundingClientRect();
-                const dx = e.clientX - r.left  - r.width  / 2;
-                const dy = e.clientY - r.top   - r.height / 2;
-                btn.style.transition = 'transform 0.08s ease';
-                btn.style.transform  = `translate(${dx * 0.22}px, ${dy * 0.22}px)`;
-            });
-            btn.addEventListener('mouseleave', () => {
-                btn.style.transition = 'transform 0.65s cubic-bezier(0.16,1,0.3,1)';
-                btn.style.transform  = 'translate(0,0)';
-            });
-        });
-
-        // ── Smooth anchor scroll ───────────────────────────────────
-        document.querySelectorAll('a[href^="#"]').forEach(a => {
-            a.addEventListener('click', e => {
-                const t = document.querySelector(a.getAttribute('href'));
-                if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
-            });
-        });
-    </script>
+layout();
+window.__closet = { openG, step, closeG, setHov };
+</script>
 </body>
 </html>
