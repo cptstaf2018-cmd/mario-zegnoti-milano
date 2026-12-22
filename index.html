@@ -118,6 +118,10 @@ img { display: block; }
 .row.pick { background: linear-gradient(#f6f3ec,#f6f3ec) 50%/calc(100% + 56px) 100% no-repeat; box-shadow: 28px 0 #f6f3ec, -28px 0 #f6f3ec; }
 .row .one { justify-self: start; min-height: 40px; padding: 0 18px; font-size: 14px; background: none; color: var(--text); border: 1px solid var(--line); }
 .row .one:hover { background: none; border-color: var(--text); }
+.row .one[aria-pressed=true] { border-color: transparent; padding: 0; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; }
+#rows h3 { margin: 0; padding: 22px 0 2px; font-size: 16px; font-weight: 700; }
+#rows h3 span { font-weight: 400; font-size: 14px; color: var(--soft); margin-inline-start: 6px; }
+#all:disabled { opacity: .45; cursor: default; }
 .row .pic { aspect-ratio: 4/5; background: var(--card); position: relative; align-self: start; }
 .tie { position: absolute; inset: 8%; width: 84%; height: 84%; }
 .row .nm { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; font-size: 15px; }
@@ -170,6 +174,7 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 #cart.till::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fdfcf9; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x; }
 #cart.till::backdrop { background: none; }
 #cart.till header, #cart.till .line { border-bottom-style: dashed; border-color: #cfc8bb; }
+html:has(#cart[open]) { overflow: hidden; }
 body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); } to { clip-path: inset(0); transform: none; } }
 @media (orientation: portrait) { #cart.till { inset: auto 0 0 0; width: 100vw; height: 54dvh; max-height: none; padding-bottom: 0; } #cart.till { background: #fdfcf9; border-radius: 16px 16px 0 0; } #cart.till::before { content: none; } #cart.till[open] { animation: rise .6s var(--ease) 1.1s both; } }
@@ -283,6 +288,7 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
 <div id="toast" role="status"></div>
 
 <script src="./js/three.min.js"></script>
+<script>if (location.protocol === 'file:') document.write('<script src="./js/pictures.js"><\/script>'); // opened from disk: see tools/pack.py</script>
 <script src="./js/shop.js"></script>
 <script src="./js/room.js"></script>
 <script>
@@ -334,7 +340,7 @@ const CATS = [
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
-const src = f => `./images/shop/${f}.webp`;
+const src = f => typeof PICTURES === 'object' && PICTURES[f] || `./images/shop/${f}.webp`;
 const split = id => id.split('-');
 const prod = id => PRODUCTS[split(id)[0]];
 const nameOf = id => `${prod(id).name} ${COLORS[split(id)[1]][0]}`;
@@ -471,7 +477,7 @@ function openFit() {
   document.body.classList.add('open');
   $('det').inert = false; $('top').firstElementChild.inert = true;
   tag.hidden = true;
-  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now]); } catch { $('det').classList.add('flat'); }
+  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now], true, picked); } catch { $('det').classList.add('flat'); }
   fig?.play(true); fig?.puff();
   $('det').scrollTop = 0;
   $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
@@ -489,10 +495,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && 
 /* ---------- Stylist: one outfit in the round ---------- */
 const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }, brand = {}; // sizes are picked once and kept for every outfit
 let now = 0, mine = false, picked = '', fig = null;
+// `main` is the piece the shopper came for: only it is bought until they add another. A ready outfit has none, and starts whole.
+let main = '', buy = new Set(), shown = new Set();
 const brandFor = (s, id) => brandsOf(id).includes(brand[s]) ? brand[s] : '';
 const active = () => now, mod = (a, n) => ((a % n) + n) % n;
 function wearLook(i) {
-  now = mod(i, N); picked = '';
+  now = mod(i, N); picked = main = ''; buy = new Set(slotsOf(LOOKS[now])); shown = new Set(buy);
   $('ticks').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === now));
   panel(); fig?.show(LOOKS[now], true);
 }
@@ -503,20 +511,29 @@ $('prev').addEventListener('click', () => wearLook(now - 1));
 
 const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shirt', 'tie', 'shoes'] : ['top', 'pants', 'shoes'];
 function panel() {
-  const l = LOOKS[active()], S = slotsOf(l);
-  $('rows').innerHTML = S.map(s => {
+  const l = LOOKS[active()], S = slotsOf(l).sort((a, b) => (b === main) - (a === main));
+  $('rows').innerHTML = S.map((s, i) => {
+    const head = main && i === 1 ? '<h3>كمّل اللبسة<span>اختياري</span></h3>' : '', on = buy.has(s);
     const id = l[s], k = id ? split(id)[0] : '', kinds = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => [t, p.type]);
     if (s === 'tie') kinds.push(['', 'بدون']);
     const types = kinds.map(([t, n]) => `<button data-type="${t}" aria-pressed="${t === k}">${n}</button>`).join('');
-    if (!id) return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic"></div><div class="in"><div class="nm"><span>بدون ربطة</span></div><div class="types">${types}</div></div></div>`;
-    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${brHTML(id, brandFor(s, id))}${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
+    if (!id) return head + `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic"></div><div class="in"><div class="nm"><span>بدون ربطة</span></div><div class="types">${types}</div></div></div>`;
+    return head + `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${brHTML(id, brandFor(s, id))}${swHTML(id)}${on ? szHTML(id, size[s]) : ''}${on && s === main && buy.size === 1 ? '' : `<button class="btn one" data-buy aria-pressed="${on}">${on ? 'لا أريد هذه' : 'أضفها'}</button>`}</div></div>`;
   }).join('');
-  $('sum').textContent = money(S.reduce((a, s) => a + (l[s] ? prod(l[s]).price : 0), 0));
+  const all = S.filter(s => l[s]), L = all.filter(s => buy.has(s));
+  $('sum').textContent = money(L.reduce((a, s) => a + prod(l[s]).price, 0));
+  $('all').disabled = !L.length;
+  $('all').textContent = !L.length ? 'اختر قطعة' : L.length === 1 ? 'أضف للسلة' : L.length === all.length ? 'أضف اللبسة للسلة' : L.length === 2 ? 'أضف القطعتين للسلة' : `أضف ${L.length} قطع للسلة`;
   $('msg').hidden = true;
 }
 function wear(slot, id) {
   LOOKS[now][slot] = id;
-  fig?.show(LOOKS[now]);
+  const S = slotsOf(LOOKS[now]);
+  if (slot === main) buy.add(slot);
+  if (!main) S.forEach(s => shown.has(s) || buy.add(s)); // a suit brings a shirt and a tie
+  shown = new Set(S);
+  picked = slot;
+  fig?.show(LOOKS[now], false, slot);
   panel();
 }
 // Put one piece on. The first one brings an outfit that suits it; the next ones go on the same outfit.
@@ -530,16 +547,17 @@ function dress(id, s) {
   if (suit && slot === 'pants') l.top = l.shirt; // a suit has its own trousers
   if (slot === 'tie' && !suit) l.top = 'suit-navy';
   if (s) size[slot] = s;
-  picked = slot;
+  main = slot; buy = new Set([slot]);
   wear(slot, id);
 }
 $('rows').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const slot = b.closest('.row').dataset.slot, back = q => $('rows').querySelector(`[data-slot=${slot}] ${q}`).focus({ preventScroll: true });
-  if ('one' in b.dataset) {
-    if (size[slot]) return add([{ id: LOOKS[active()][slot], size: size[slot], brand: brandFor(slot, LOOKS[active()][slot]) }]);
-    ask(b.parentNode.querySelector('.sizes')); return toast('اختر المقاس');
+  const slot = b.closest('.row').dataset.slot, back = q => $('rows').querySelector(`[data-slot=${slot}] ${q}`)?.focus({ preventScroll: true });
+  if ('buy' in b.dataset) {
+    buy.has(slot) ? buy.delete(slot) : buy.add(slot);
+    panel(); back('[data-buy]');
+    return;
   }
   if (b.dataset.brand) { const on = b.getAttribute('aria-pressed') !== 'true'; brand[slot] = on ? b.dataset.brand : ''; press(b.parentNode, on ? b : null); return; }
   if (b.dataset.id) { wear(slot, b.dataset.id); back(`[data-id="${b.dataset.id}"]`); }
@@ -551,8 +569,12 @@ $('rows').addEventListener('click', e => {
   } else { size[slot] = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); $('msg').hidden = true; }
 });
 $('all').addEventListener('click', () => {
-  const l = LOOKS[active()], S = slotsOf(l).filter(s => l[s]), miss = S.filter(s => !size[s]);
-  if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s], brand: brandFor(s, l[s]) })));
+  const l = LOOKS[active()], S = slotsOf(l).filter(s => l[s] && buy.has(s)), miss = S.filter(s => !size[s]);
+  if (!miss.length) {
+    add(S.map(s => ({ id: l[s], size: size[s], brand: brandFor(s, l[s]) })));
+    if (main) { buy.clear(); panel(); } // so the next piece does not bring this one again
+    return;
+  }
   miss.forEach(s => ask($('rows').querySelector(`[data-slot=${s}] .sizes`)));
   $('msg').textContent = 'اختر المقاس: ' + miss.map(s => prod(l[s]).name).join('، ');
   $('msg').hidden = false;
