@@ -390,8 +390,8 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const spot = a => { const r = reach(); return [Math.sin(a) * r, MID + Math.cos(a) * r]; }; // step back from the wall being looked at
   function frame(t) {
     raf = 0;
-    const gone = last ? (t - last) / 1000 : .016, dt = Math.min(.05, gone), step = Math.min(.25, gone), k = still ? 1 : 1 - Math.exp(-dt * 7);
-    let busy = false;
+    const gone = last ? Math.max(.001, (t - last) / 1000) : .016, dt = Math.min(.05, gone), step = Math.min(.25, gone), k = still ? 1 : 1 - Math.exp(-dt * 7);
+    let busy = false; // `gone` is never 0: browsers may give two frames the same time, and speeds are divided by it
     if (last && gone < .5) { // a weak device gets a lighter picture instead of a slow one
       lag += (gone - lag) * .15;
       if (++seenFrames > 14 && lag > .045 && lighter < 2) { lighter++; seenFrames = 0; if (lighter === 1) renderer.setPixelRatio(ratio()); else twin.visible = false; }
@@ -460,6 +460,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   /* ---- Cloth: every hanger is a pendulum, its hem a second one that trails it ---- */
   function move(it, dt, kick) {
     if (it.row) it.av += kick;
+    if (!Number.isFinite(it.a + it.av + it.s + it.sv + it.r)) it.a = it.av = it.s = it.sv = it.r = 0; // one bad number would hide the piece for good
     if (Math.abs(it.a) + Math.abs(it.av) * .1 + Math.abs(it.s) + it.r < .003) { it.a = it.av = it.s = it.sv = it.r = 0; setCloth(it); return false; }
     for (let n = 0, h = dt / 4; n < 4; n++) {
       const acc = (it.row ? -58 : -190) * it.a - (it.row ? 3.4 : 9) * it.av;
