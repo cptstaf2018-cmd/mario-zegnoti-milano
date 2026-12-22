@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#ffffff">
 <title>MK STORE</title>
 <meta name="description" content="MK STORE: قاط رسمي، قمصان، تيشيرتات، بناطيل وأحذية رجالية">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,16 +23,15 @@ a { color: inherit; text-decoration: none; }
 img { display: block; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.logo { font: 600 26px/1 "Jost","Helvetica Neue",Arial,sans-serif; letter-spacing: .06em; white-space: nowrap; direction: ltr; }
+.logo { display: inline-flex; align-items: center; gap: 12px; font: 600 26px/1 "Jost","Helvetica Neue",Arial,sans-serif; letter-spacing: .06em; white-space: nowrap; direction: ltr; }
+
+.logo svg { height: 28px; fill: none; stroke: currentColor; stroke-width: 10; stroke-miterlimit: 3; }
 
 /* Header */
 .top {
   position: sticky; top: 0; z-index: 20; height: var(--head); padding: 0 32px;
-  display: flex; align-items: center; gap: 32px; background: var(--bg); color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; background: #fff; color: var(--text); border-bottom: 1px solid var(--line);
 }
-.top nav { display: flex; gap: 26px; font-size: 15px; margin-inline-end: auto; }
-.top nav a { padding: 12px 0; color: var(--mute); transition: color .2s; white-space: nowrap; }
-.top nav a:hover { color: var(--ink); }
 .bag { position: relative; width: 44px; height: 44px; display: grid; place-items: center; margin-inline-end: -10px; }
 .bag svg { width: 24px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .bag b {
@@ -61,73 +60,49 @@ img { display: block; }
 .sw button::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(128,124,118,.55); }
 .sw button[aria-pressed=true] { border-color: currentColor; }
 
-/* Rail */
-.hero {
-  position: relative; height: calc(100svh - var(--head) - 44px); min-height: 540px; max-height: 860px; overflow: hidden;
-  color: var(--ink); background: radial-gradient(70% 55% at 50% 45%, #1e1e21, var(--bg));
-  display: flex; flex-direction: column; align-items: center; user-select: none; -webkit-user-select: none;
+/* The store */
+.hero { position: relative; height: calc(100svh - var(--head)); min-height: 520px; overflow: hidden; background: #dcdad6; user-select: none; -webkit-user-select: none; }
+.hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#room { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+#tag { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; background: #fff; padding: 7px 14px; font-size: 14px; white-space: nowrap; text-align: center; box-shadow: 0 6px 20px rgba(40,32,24,.16); }
+#tag b { display: block; font-weight: 500; }
+#tag span { color: var(--soft); }
+.dept { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 10px; direction: ltr; transition: opacity .5s, visibility .5s; }
+.dept.wait { opacity: 0; visibility: hidden; }
+.dept button {
+  width: 168px; height: 84px; padding: 0 14px; display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px; background: #fff; color: var(--text);
+  font-size: 19px; font-weight: 700; text-align: center; white-space: nowrap; border-radius: 6px; box-shadow: 0 8px 26px rgba(40,32,24,.2); transition: background .25s, color .25s, translate .25s;
 }
-.hero h1 { font-size: clamp(40px, 6vw, 76px); margin-top: clamp(20px, 5vh, 52px); }
-.dept { display: flex; gap: 8px; margin: clamp(14px, 3vh, 28px) 0 0; }
-.dept button { height: 42px; padding: 0 24px; border-radius: 21px; border: 1px solid rgba(241,239,236,.35); font-size: 15px; transition: background .25s, color .25s; }
-.dept button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
-.railbox { flex: 1; width: 100%; position: relative; min-height: 0; touch-action: pan-y; direction: ltr; }
-#stage { position: absolute; top: 50%; left: 0; height: 420px; transform-origin: 0 0; }
-#bar {
-  position: absolute; left: 150px; right: 150px; top: 16px; height: 12px; border-radius: 6px;
-  background: linear-gradient(180deg, #fafafa 0%, #b9bcc1 28%, #5d6066 55%, #a9adb3 78%, #e6e7e9 100%); box-shadow: 0 10px 18px rgba(0,0,0,.45);
-}
-#bar::before, #bar::after { content: ""; position: absolute; top: -9px; width: 16px; height: 30px; border-radius: 5px; background: linear-gradient(90deg, #8d9096, #f3f3f4 45%, #7a7d83); }
-#bar::before { left: -14px; } #bar::after { right: -14px; }
-.g { position: absolute; top: 0; width: 289px; height: 350px; margin-left: -144.5px; perspective: 900px; cursor: pointer; transition: left .75s var(--ease); }
-.g i {
-  position: absolute; inset: 0; transform-origin: 50% 4%; transform: rotateY(-74deg);
-  filter: brightness(.85) drop-shadow(0 18px 18px rgba(0,0,0,.5)); transition: transform .75s var(--ease), filter .75s;
-}
-.g.face i { transform: none; filter: brightness(1.05) drop-shadow(0 22px 26px rgba(0,0,0,.55)); }
-.g .hook { position: absolute; left: 114.5px; top: 2px; width: 62px; }
-.g .cloth { position: absolute; left: 6.5px; top: 36px; width: 276px; }
-#cap { position: absolute; top: 366px; width: 300px; margin-left: -150px; text-align: center; direction: rtl; font-size: 15px; line-height: 1.6; color: var(--mute); pointer-events: none; transition: left .75s var(--ease); }
-#cap b { display: block; color: var(--ink); font-weight: 500; font-size: 17px; }
-.go { margin: 0 0 clamp(18px, 4vh, 40px); padding: 0 30px; height: 48px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 500; transition: background .2s; }
-.go:hover { background: #fff; }
-
-/* Detail over the rail */
-#det { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: #111113; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
-.open #det { opacity: 1; visibility: visible; transition: opacity .4s; }
-#big { height: min(76%, 600px); aspect-ratio: 640/700; justify-self: end; margin-inline-end: 40px; position: relative; min-width: 0; }
-#big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.05) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
-#info { padding-inline-start: 40px; display: grid; gap: 18px; justify-items: start; }
-#info h2 { font-size: 36px; font-weight: 700; line-height: 1.3; }
-#info p { font-size: 19px; color: var(--mute); }
-#info .sizes button { border-color: rgba(241,239,236,.35); min-width: 48px; height: 44px; }
-#info .sizes button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
-#info .sizes.ask button { border-color: #ff6b72; }
-#info .btn { background: var(--ink); color: var(--bg); min-width: 220px; }
-#info .btn:hover { background: #fff; }
-.x { width: 44px; height: 44px; display: grid; place-items: center; font-size: 28px; line-height: 1; }
-#det .x { position: absolute; top: 16px; inset-inline-end: 24px; }
-
-/* Marquee */
-.band { height: 44px; background: var(--red); color: #fff; overflow: hidden; display: flex; align-items: center; direction: ltr; }
-.band div { display: flex; white-space: nowrap; font-size: 15px; font-weight: 500; animation: mq 40s linear infinite; }
-.band span { padding-right: 34px; }
-@keyframes mq { to { transform: translateX(-50%); } }
+.dept button:hover { translate: 0 -3px; }
+.dept img { width: 56px; height: 68px; object-fit: contain; }
+.dept button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--text), 0 8px 26px rgba(40,32,24,.2); }
+.dept .mix { background: var(--red); color: #fff; width: auto; display: flex; padding: 0 24px; }
+#hint { position: absolute; bottom: 118px; left: 50%; translate: -50% 0; z-index: 2; pointer-events: none; font-size: 15px; font-weight: 500; white-space: nowrap; background: rgba(255,255,255,.92); padding: 7px 16px; border-radius: 6px; transition: opacity .4s; }
+.dept.wait ~ #hint, #hint.off { opacity: 0; }
 
 /* Stylist */
-.style { display: grid; grid-template-columns: 420px minmax(0,1fr); height: calc(100svh - var(--head)); min-height: 660px; max-height: 960px; background: #fff; }
+#det {
+  position: fixed; inset: var(--head) 0 0; z-index: 15; display: grid; grid-template-columns: 440px minmax(0,1fr); background: #fff;
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s;
+}
+.open #det { opacity: 1; visibility: visible; transition: opacity .3s; }
+.open { overflow: hidden; }
+.flat .walk { display: none; }
+.flat#det { display: block; overflow-y: auto; }
+.flat .panel { max-width: 620px; margin: 76px auto 0; border: 0; }
+#shut { position: absolute; top: 22px; inset-inline-end: 32px; z-index: 5; height: 46px; padding: 0 22px; border-radius: 6px; background: var(--text); color: #fff; font-weight: 500; }
+.turn { position: absolute; top: 82px; inset-inline-start: 44px; font-size: 15px; color: var(--soft); pointer-events: none; }
+#shut:hover { background: #3a3733; }
+.bag.got { animation: got .4s; }
+@keyframes got { 40% { transform: scale(1.18); } }
+.x { width: 44px; height: 44px; display: grid; place-items: center; font-size: 28px; line-height: 1; }
 .walk { order: 2; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: linear-gradient(#fff 60%, #eceae5); }
 .walk h2, .shop h2 { font-size: 34px; font-weight: 700; line-height: 1.3; }
-.walk h2 { padding: 32px 44px 0; position: relative; z-index: 3; pointer-events: none; }
-#ring { flex: 1; position: relative; min-height: 0; direction: ltr; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-#ring:active { cursor: grabbing; }
-.body { position: absolute; left: 0; bottom: 0; transform-origin: 50% 100%; will-change: transform; height: var(--h); aspect-ratio: 640/1400; }
-.body::before { content: ""; position: absolute; left: 10%; right: 0; bottom: -1.5%; height: 5%; background: radial-gradient(closest-side, rgb(20 16 12/.32), rgb(20 16 12/0)); }
+.walk h2 { position: absolute; top: 30px; inset-inline-start: 44px; z-index: 3; pointer-events: none; }
+#fig { flex: 1; min-height: 0; width: 100%; display: block; touch-action: pan-y; cursor: grab; }
+#fig:active { cursor: grabbing; }
 .fit { position: absolute; inset: 0; }
 .fit img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
-.fit .t { top: 0; left: 0; width: 100%; }
-.fit .p { top: 27.86%; left: 50%; height: 60%; transform: translateX(-50%); }
-.fit .s { top: 85%; left: 25%; width: 50%; }
 .ctl { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 8px 34px 24px; direction: ltr; }
 .ctl > button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; }
 .ctl > button:hover { background: rgba(0,0,0,.06); }
@@ -136,13 +111,15 @@ img { display: block; }
 #ticks button { flex: 1; height: 44px; display: grid; align-items: center; }
 #ticks button::before { content: ""; height: 3px; background: linear-gradient(var(--text),var(--text)) 0/0 100% no-repeat #d9d5cd; }
 #ticks button[aria-current=true]::before { background-size: 100% 100%; }
-.playing #ticks button[aria-current=true]::before { animation: fill 5s linear; }
-@keyframes fill { from { background-size: 0 100%; } }
 .panel { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid var(--line); }
 #rows { flex: 1; overflow-y: auto; padding: 8px 28px; scrollbar-width: thin; }
 .row { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border: 0; }
+.row.pick { background: linear-gradient(#f6f3ec,#f6f3ec) 50%/calc(100% + 56px) 100% no-repeat; box-shadow: 28px 0 #f6f3ec, -28px 0 #f6f3ec; }
+.row .one { justify-self: start; min-height: 40px; padding: 0 18px; font-size: 14px; background: none; color: var(--text); border: 1px solid var(--line); }
+.row .one:hover { background: none; border-color: var(--text); }
 .row .pic { aspect-ratio: 4/5; background: var(--card); position: relative; align-self: start; }
+.tie { position: absolute; inset: 8%; width: 84%; height: 84%; }
 .row .nm { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; font-size: 15px; }
 .row .nm span + span { white-space: nowrap; }
 .row .in { display: grid; gap: 9px; align-content: start; }
@@ -202,21 +179,27 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 #toast { position: fixed; z-index: 40; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: #fff; padding: 12px 24px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 1100px) { .style { grid-template-columns: 370px minmax(0,1fr); } }
+@media (max-width: 1100px) { #det { grid-template-columns: 380px minmax(0,1fr); } }
 @media (max-width: 860px) {
   :root { --head: 58px; }
-  .top { padding: 0 18px; justify-content: space-between; }
-  .top nav { display: none; }
+  .top { padding: 0 18px; }
   .logo { font-size: 23px; }
-  .hero h1 { font-size: 46px; }
-  .style { display: flex; flex-direction: column; height: auto; max-height: none; }
-  .walk { order: 0; height: 74svh; min-height: 480px; max-height: 720px; }
-  .walk h2 { padding: 26px 18px 0; }
+  .dept { bottom: 12px; left: 8px; right: 8px; transform: none; gap: 6px; }
+  .dept button { flex: 1; width: auto; min-width: 0; height: 96px; padding: 6px 2px; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-size: 16px; }
+  .dept .mix { white-space: normal; line-height: 1.4; }
+  .dept img { height: 54px; }
+  #hint { bottom: 120px; }
+  #det { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .walk { height: 42svh; min-height: 260px; position: sticky; top: 0; z-index: 3; } /* the outfit stays in view while its pieces change */
+  #shut { position: fixed; top: calc(var(--head) + 14px); inset-inline-end: 18px; height: 42px; padding: 0 16px; font-size: 14px; }
+  .walk h2 { top: 16px; inset-inline-start: 18px; }
+  .turn { top: 52px; inset-inline-start: 18px; font-size: 13px; }
   .walk h2, .shop h2 { font-size: 28px; }
   .ctl { padding: 4px 8px 10px; gap: 6px; }
   .panel { border: 0; border-top: 1px solid var(--line); }
   #rows { padding: 4px 18px; overflow: visible; }
-  .foot { padding: 16px 18px 24px; }
+  .foot { padding: 12px 18px 16px; }
+  .row.pick { background-size: calc(100% + 36px) 100%; box-shadow: 18px 0 #f6f3ec, -18px 0 #f6f3ec; }
   .sizes button { min-width: 44px; height: 44px; }
   .sw button { width: 38px; height: 38px; }
   .types button { padding: 9px 0; }
@@ -227,11 +210,7 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
   .card .sizes button { flex: 1; min-width: 0; padding: 0; height: 42px; }
   .card .sizes.six { display: grid; grid-template-columns: repeat(3, 1fr); }
   .card .act { grid-template-columns: 1fr; }
-  #det { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; }
-  #big { height: auto; width: 100%; aspect-ratio: auto; align-self: stretch; margin: 50px 0 8px; }
-  #info { padding: 0 20px 20px; justify-items: center; gap: 12px; }
-  #info h2 { font-size: 26px; }
-  #info .sizes, #info .sw { justify-content: center; }
+  #det .foot { position: sticky; bottom: 0; z-index: 4; background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -241,39 +220,34 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#top">MK STORE</a>
-  <nav aria-label="الأقسام">
-    <a href="#style">نسّق لبستك</a>
-    <a href="#shop" data-cat="formal">رسمي</a>
-    <a href="#shop" data-cat="casual">كاجوال</a>
-    <a href="#shop" data-cat="pants">بناطيل</a>
-    <a href="#shop" data-cat="shoes">أحذية</a>
-  </nav>
+  <a class="logo" href="#top"><svg viewBox="0 0 122 84" aria-hidden="true"><path d="M5 84V10L35 54 65 10v74M117 2L78 43l41 41"/></svg>MK STORE</a>
   <button class="bag" id="bag" aria-label="السلة"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/></svg><b id="count" hidden></b></button>
 </header>
 
 <main id="top">
   <section class="hero" id="hero">
-    <h1 class="logo">MK STORE</h1>
-    <div class="dept" id="dept"><button data-d="formal" aria-pressed="true">رسمي</button><button data-d="casual" aria-pressed="false">كاجوال</button></div>
-    <div class="railbox" id="railbox"><div id="stage"><div id="bar"></div><div id="rack"></div><div id="cap"><b></b><span></span></div></div></div>
-    <a class="go" href="#style">نسّق لبستك</a>
-    <div id="det" inert>
-      <div id="big"></div>
-      <div id="info"></div>
-      <button class="x" id="shut" aria-label="إغلاق">×</button>
+    <h1>MK STORE</h1>
+    <canvas id="room" role="img" aria-label="داخل المتجر: الرسمي أمامك، الكاجوال على يسارك، الأحذية على يمينك"></canvas>
+    <div id="tag" hidden><b></b><span></span></div>
+    <div class="dept wait" id="dept" role="group" aria-label="التفت داخل المتجر">
+      <button data-d="casual" aria-pressed="false"><img src="./images/shop/hoodie-burgundy.webp" alt="">كاجوال</button>
+      <button data-d="formal" aria-pressed="true"><img src="./images/shop/suit-navy.webp" alt="">رسمي</button>
+      <button data-d="shoes" aria-pressed="false"><img src="./images/shop/oxford-brown.webp" alt="">أحذية</button>
+      <button class="mix" data-open>نسّق لبستك</button>
     </div>
+    <div id="hint">اسحب أو اضغط لتلتفت داخل المتجر</div>
   </section>
-  <div class="band" aria-hidden="true"><div></div></div>
 
-  <section class="style" id="style">
+  <!-- The outfit opens over the store, with the chosen piece already on it -->
+  <section id="det" inert aria-label="نسّق لبستك">
+    <button id="shut">رجوع للمحل</button>
     <div class="walk" id="walk">
       <h2>نسّق لبستك</h2>
-      <div id="ring" tabindex="0" role="group" aria-label="اللبسات، استخدم الأسهم للتنقل"></div>
+      <canvas id="fig" tabindex="0" role="img" aria-label="اللبسة، اسحب أو استخدم الأسهم لتديرها"></canvas>
+      <p class="turn">اسحب لتدير اللبسة</p>
       <div class="ctl">
         <button id="prev" aria-label="اللبسة السابقة"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div id="ticks"></div>
-        <button id="auto" aria-label="حركة تلقائية" aria-pressed="false"><svg viewBox="0 0 24 24"><path/></svg></button>
         <button id="next" aria-label="اللبسة التالية"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
@@ -283,7 +257,8 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
     </div>
   </section>
 
-  <section class="shop" id="shop"><h2>المتجر</h2><div id="tabs"></div><div id="list"></div></section>
+  <!-- Shown only on devices that cannot draw the 3D store -->
+  <section class="shop" id="shop" hidden><h2>المتجر</h2><div id="tabs"></div><div id="list"></div></section>
 </main>
 <footer><div class="logo">MK STORE</div></footer>
 
@@ -294,34 +269,38 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 </dialog>
 <div id="toast" role="status"></div>
 
+<script src="./js/three.min.js"></script>
+<script src="./js/room.js"></script>
 <script>
 /* ---------- Products: edit names, prices and colours here ---------- */
 const COLORS = {
   white: ['أبيض', '#f6f6f4'], black: ['أسود', '#232326'], navy: ['كحلي', '#21305a'], olive: ['زيتوني', '#58613c'],
   burgundy: ['ماروني', '#6e1b2a'], beige: ['بيجي', '#d2c09c'], grey: ['رصاصي', '#8f9093'], charcoal: ['فحمي', '#47494e'],
   sky: ['سمائي', '#a5c6e8'], pink: ['وردي', '#e6bcc2'], blue: ['أزرق', '#3f62a0'], lightblue: ['أزرق فاتح', '#90acc6'],
-  taupe: ['رمادي', '#988e8c'], khaki: ['كاكي', '#a4916d'], brown: ['بني', '#6b3d22'], tan: ['عسلي', '#b57a3e'],
+  taupe: ['رمادي', '#988e8c'], khaki: ['كاكي', '#a4916d'], brown: ['بني', '#6b3d22'], tan: ['عسلي', '#b57a3e'], mint: ['نعناعي', '#a8ccba'],
+  red: ['أحمر', '#a31d26'], gold: ['ذهبي', '#b8923f'],
 };
+const TIES = ['navy', 'blue', 'burgundy', 'red', 'black', 'grey', 'olive', 'gold'], ONE = ['قياس واحد'];
 const CLOTH = ['S', 'M', 'L', 'XL'], FEET = ['40', '41', '42', '43', '44', '45'];
 const PRODUCTS = {
-  suit:     { name: 'قاط',            type: 'قاط',      group: 'قاط رسمي',       price: 350000, slot: 'top',   dept: 'formal', colors: ['navy', 'black', 'taupe', 'lightblue', 'khaki'] },
-  shirt:    { name: 'قميص',           type: 'قميص',     group: 'قمصان',          price: 55000,  slot: 'top',   dept: 'formal', colors: ['white', 'sky', 'pink', 'beige', 'navy', 'black'] },
-  trousers: { name: 'بنطلون رسمي',    type: 'رسمي',     group: 'بناطيل رسمية',   price: 60000,  slot: 'pants', dept: 'formal', colors: ['black', 'charcoal', 'navy', 'grey', 'beige'] },
-  oxford:   { name: 'حذاء رسمي',      type: 'رسمي',     group: 'أحذية رسمية',    price: 120000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'tan'] },
-  loafer:   { name: 'حذاء لوفر',      type: 'لوفر',     group: 'أحذية لوفر',     price: 110000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'burgundy'] },
-  tee:      { name: 'تيشيرت',         type: 'تيشيرت',   group: 'تيشيرتات',       price: 60000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige', 'grey'] },
+  suit:     { name: 'قاط',            type: 'قاط',      group: 'قاط رسمي',       price: 350000, slot: 'top',   dept: 'formal', colors: ['navy', 'black', 'taupe', 'lightblue', 'khaki', 'charcoal', 'burgundy', 'brown'] },
+  shirt:    { name: 'قميص',           type: 'قميص',     group: 'قمصان',          price: 55000,  slot: 'top',   dept: 'formal', colors: ['white', 'sky', 'pink', 'beige', 'navy', 'black', 'grey', 'burgundy', 'olive', 'charcoal', 'mint', 'blue'] },
+  trousers: { name: 'بنطلون رسمي',    type: 'رسمي',     group: 'بناطيل رسمية',   price: 60000,  slot: 'pants', dept: 'formal', colors: ['black', 'charcoal', 'navy', 'grey', 'beige', 'brown', 'olive', 'khaki', 'burgundy', 'taupe'] },
+  oxford:   { name: 'حذاء رسمي',      type: 'رسمي',     group: 'أحذية رسمية',    price: 120000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'tan', 'burgundy', 'navy'] },
+  loafer:   { name: 'حذاء لوفر',      type: 'لوفر',     group: 'أحذية لوفر',     price: 110000, slot: 'shoes', dept: 'formal', colors: ['black', 'brown', 'burgundy', 'tan', 'navy'] },
+  tee:      { name: 'تيشيرت',         type: 'تيشيرت',   group: 'تيشيرتات',       price: 60000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige', 'grey', 'sky', 'pink', 'charcoal', 'brown', 'mint'] },
   skull:    { name: 'تيشيرت جمجمة',   type: 'جمجمة',    group: 'تيشيرتات',       price: 75000,  slot: 'top',   dept: 'casual', colors: ['grey'] },
   heart:    { name: 'تيشيرت قلب',     type: 'قلب',      group: 'تيشيرتات',       price: 75000,  slot: 'top',   dept: 'casual', colors: ['grey'] },
-  polo:     { name: 'بولو',           type: 'بولو',     group: 'بولو',           price: 50000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige'] },
-  hoodie:   { name: 'هودي بسحّاب',    type: 'هودي',     group: 'هوديات',         price: 150000, slot: 'top',   dept: 'casual', colors: ['black', 'navy', 'olive', 'burgundy', 'grey'] },
-  jeans:    { name: 'جينز',           type: 'جينز',     group: 'جينز',           price: 65000,  slot: 'pants', dept: 'casual', colors: ['blue', 'lightblue', 'black', 'grey', 'white'] },
-  sneaker:  { name: 'حذاء رياضي',     type: 'رياضي',    group: 'أحذية رياضية',   price: 90000,  slot: 'shoes', dept: 'casual', colors: ['white', 'black', 'grey', 'navy'] },
+  polo:     { name: 'بولو',           type: 'بولو',     group: 'بولو',           price: 50000,  slot: 'top',   dept: 'casual', colors: ['white', 'black', 'navy', 'olive', 'burgundy', 'beige', 'sky', 'pink', 'grey', 'charcoal', 'brown', 'mint'] },
+  hoodie:   { name: 'هودي بسحّاب',    type: 'هودي',     group: 'هوديات',         price: 150000, slot: 'top',   dept: 'casual', colors: ['black', 'navy', 'olive', 'burgundy', 'grey', 'beige', 'charcoal', 'brown', 'blue'] },
+  jeans:    { name: 'جينز',           type: 'جينز',     group: 'جينز',           price: 65000,  slot: 'pants', dept: 'casual', colors: ['blue', 'lightblue', 'black', 'grey', 'white', 'navy', 'charcoal', 'beige', 'olive'] },
+  sneaker:  { name: 'حذاء رياضي',     type: 'رياضي',    group: 'أحذية رياضية',   price: 90000,  slot: 'shoes', dept: 'casual', colors: ['white', 'black', 'grey', 'navy', 'beige', 'burgundy', 'olive', 'sky', 'blue', 'charcoal'] },
+  tie:       { name: 'ربطة سادة',      type: 'سادة',     group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  tiestripe: { name: 'ربطة مخططة',     type: 'مخططة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  tiedot:    { name: 'ربطة منقطة',     type: 'منقطة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
+  bow:       { name: 'ربطة فراشة',     type: 'فراشة',    group: 'ربطات',          price: 25000,  slot: 'tie',   dept: 'formal', colors: TIES },
 };
-const RAIL = {
-  formal: ['suit-navy', 'shirt-white', 'suit-taupe', 'shirt-sky', 'suit-black', 'shirt-pink', 'suit-lightblue', 'shirt-black', 'suit-khaki', 'shirt-beige'],
-  casual: ['tee-white', 'hoodie-black', 'polo-navy', 'skull-grey', 'tee-olive', 'hoodie-burgundy', 'tee-black', 'heart-grey', 'polo-beige', 'hoodie-grey'],
-};
-// A suit already includes its trousers
+// A suit already includes its trousers. The shirt and tie are worn under it
 const LOOKS = [
   { top: 'suit-navy', pants: 'trousers-grey', shoes: 'oxford-brown' },
   { top: 'tee-white', pants: 'jeans-blue', shoes: 'sneaker-white' },
@@ -329,10 +308,10 @@ const LOOKS = [
   { top: 'hoodie-black', pants: 'jeans-grey', shoes: 'sneaker-black' },
   { top: 'suit-taupe', pants: 'trousers-black', shoes: 'loafer-burgundy' },
   { top: 'polo-olive', pants: 'trousers-beige', shoes: 'loafer-brown' },
-];
+].map(l => ({ shirt: 'shirt-white', tie: l.top === 'suit-taupe' ? 'tie-burgundy' : 'tie-blue', ...l }));
 const CATS = [
   ['all', 'الكل', () => true], ['formal', 'رسمي', p => p.dept === 'formal'], ['casual', 'كاجوال', p => p.dept === 'casual'],
-  ['suits', 'قاط', p => p.group === 'قاط رسمي'], ['shirts', 'قمصان', p => p.group === 'قمصان'],
+  ['suits', 'قاط', p => p.group === 'قاط رسمي'], ['shirts', 'قمصان', p => p.group === 'قمصان'], ['ties', 'ربطات', p => p.slot === 'tie'],
   ['tees', 'تيشيرتات', p => p.group === 'تيشيرتات'], ['polos', 'بولو', p => p.group === 'بولو'], ['hoodies', 'هوديات', p => p.group === 'هوديات'],
   ['pants', 'بناطيل', p => p.slot === 'pants'], ['shoes', 'أحذية', p => p.slot === 'shoes'],
 ];
@@ -344,25 +323,30 @@ const split = id => id.split('-');
 const prod = id => PRODUCTS[split(id)[0]];
 const nameOf = id => `${prod(id).name} ${COLORS[split(id)[1]][0]}`;
 const money = n => `${n.toLocaleString('en-US')} د.ع`;
-const sizesOf = id => prod(id).slot === 'shoes' ? FEET : CLOTH;
+const sizesOf = id => ({ shoes: FEET, tie: ONE })[prod(id).slot] || CLOTH;
 const isId = id => { const [k, c] = split(String(id)); return Object.hasOwn(PRODUCTS, k) && PRODUCTS[k].colors.includes(c); };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const suitHTML = (c, lazy = '') => `<img class="p" src="${src('suitpants-' + c)}" alt="" ${lazy}><img class="t" src="${src('suit-' + c)}" alt="" ${lazy}>`;
+const tieHTML = (k, c) => { // ties are drawn, there is no photo of them
+  const f = COLORS[c][1], on = ['gold', 'grey'].includes(c) ? '#1c1c20' : '#f1ece0', id = `t-${k}-${c}-${++tieHTML.n}`;
+  const pat = { tiestripe: `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="${f}"/><rect width="14" height="3.5" fill="${on}"/></pattern>`, tiedot: `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${f}"/><circle cx="2.5" cy="2.5" r="1.3" fill="${on}"/><circle cx="7.5" cy="7.5" r="1.3" fill="${on}"/></pattern>` }[k];
+  const fill = pat ? `url(#${id})` : f, shape = k === 'bow'
+    ? '<path d="M54 95C40 82 24 74 12 78c-5 14-5 30 0 44 12 4 28-4 42-17zM66 95c14-13 30-21 42-17 5 14 5 30 0 44-12 4-28-4-42-17z"/><rect x="51" y="87" width="18" height="26" rx="4"/>'
+    : '<path d="M48 14h24l-5 22H53zM53 38h14l13 118-20 26-20-26z"/>';
+  return `<svg class="tie" viewBox="0 0 120 200" aria-hidden="true"><defs>${pat || ''}<linearGradient id="${id}s"><stop offset=".25" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-opacity=".25"/></linearGradient></defs><g fill="${fill}">${shape}</g><g fill="url(#${id}s)">${shape}</g></svg>`;
+};
+tieHTML.n = 0;
 const picHTML = (id, lazy = '') => {
   const [k, c] = split(id);
+  if (prod(id).slot === 'tie') return tieHTML(k, c);
   return k === 'suit' ? `<div class="fit">${suitHTML(c, lazy)}</div>` : `<img src="${src(id)}" alt="" ${lazy}>`;
-};
-const fitHTML = l => {
-  const [k, c] = split(l.top);
-  return `<img class="s" src="${src(l.shoes)}" alt="">` + (k === 'suit' ? suitHTML(c)
-    : `<img class="p" src="${src(l.pants)}" alt=""><img class="t" src="${src(l.top)}" alt="">`);
 };
 const swHTML = id => {
   const [k, now] = split(id);
   return `<div class="sw">${PRODUCTS[k].colors.map(c => `<button data-id="${k}-${c}" style="--c:${COLORS[c][1]}" aria-label="${COLORS[c][0]}" title="${COLORS[c][0]}" aria-pressed="${c === now}"></button>`).join('')}</div>`;
 };
-const szHTML = (id, now) => `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
+const szHTML = (id, now) => sizesOf(id) === ONE ? '' : `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
 const press = (box, btn) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
 function ask(box) { box.classList.remove('ask'); void box.offsetWidth; box.classList.add('ask'); }
 
@@ -384,7 +368,7 @@ function saveCart() {
   $('cart-f').hidden = !n;
   $('total').textContent = money(cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0));
   $('lines').innerHTML = n ? cart.map((e, i) => `<div class="line"><div class="pic">${picHTML(e.id)}</div>
-    <div><b>${nameOf(e.id)}</b><small>المقاس <bdi>${e.size}</bdi></small><div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
+    <div><b>${nameOf(e.id)}</b>${e.size === ONE[0] ? '' : `<small>المقاس <bdi>${e.size}</bdi></small>`}<div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
     <div><span>${money(e.qty * prod(e.id).price)}</span><button class="rm" data-i="${i}" data-q="0">حذف</button></div></div>`).join('') : '<p class="empty">السلة فارغة</p>';
 }
 function add(items) {
@@ -394,6 +378,7 @@ function add(items) {
   }
   saveCart();
   toast('أضيف إلى السلة');
+  $('bag').classList.remove('got'); void $('bag').offsetWidth; $('bag').classList.add('got');
 }
 $('lines').addEventListener('click', e => {
   const b = e.target.closest('[data-q]');
@@ -408,7 +393,7 @@ $('bag').addEventListener('click', () => $('cart').showModal());
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
 $('copy').addEventListener('click', async () => {
-  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)} - مقاس ${e.size} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
+  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea');
@@ -419,209 +404,120 @@ $('copy').addEventListener('click', async () => {
   setTimeout(() => $('copy').textContent = 'انسخ الطلب', 2000);
 });
 
-/* ---------- Rail ---------- */
-const rack = $('rack'), cap = $('cap'), stage = $('stage'), box = $('railbox');
-let rail = RAIL.formal, G = [], hov = 0, narrow = false, SW = 1500, slotW = 108, gap = 86, scale = 1;
-const cloth = id => src(id.replace('suit-', 'jacket-'));
-function hang(d) {
-  rail = RAIL[d];
-  rack.innerHTML = rail.map((id, k) => `<div class="g" data-k="${k}"><i><img class="hook" src="${src('hanger')}" alt=""><img class="cloth" src="${cloth(id)}" alt="" draggable="false"></i></div>`).join('');
-  G = [...rack.children];
-  hov = 4;
-  layout();
+/* ---------- The store ---------- */
+const hero = $('hero'), tag = $('tag'), dept = $('dept');
+let room = null, tagged = null;
+async function build() {
+  // the signs are painted, so their fonts have to be here first
+  await Promise.race([Promise.all([document.fonts.load('600 100px Jost', 'MK'), document.fonts.load('700 100px "IBM Plex Sans Arabic"', 'أحذية')]).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+  try {
+    room = openRoom($('room'), {
+      sign: 'MK STORE', label: { formal: 'رسمي', casual: 'كاجوال', shoes: 'أحذية' }, still, looks: LOOKS,
+      picture: { file: src, ids: k => PRODUCTS[k].colors.map(c => `${k}-${c}`) },
+      onPick: id => { dress(id); openFit(); },
+      onLook: i => { wearLook(i); openFit(); },
+      onTurn: (d, inside) => { if (d !== 'formal') $('hint').classList.add('off'); press(dept, dept.querySelector(`[data-d=${d}]`)); if (inside) dept.classList.remove('wait'); },
+      onHover: h => {
+        tag.hidden = !h;
+        if (!h) return tagged = null;
+        if (tagged !== h.it) {
+          tagged = h.it;
+          $('hint').classList.add('off');
+          const { id } = h.it;
+          tag.firstChild.textContent = id ? nameOf(id) : 'نسّق لبستك';
+          tag.lastChild.textContent = id ? money(prod(id).price) : '';
+        }
+        tag.style.transform = `translate(${h.x}px,${Math.min(h.y, hero.clientHeight - 180)}px) translate(-50%,8px)`;
+      },
+    });
+  } catch (e) { console.warn(e); hero.hidden = true; $('shop').hidden = false; show('all'); } // no 3D on this device: list the products instead
 }
-function sizeRail() {
-  const w = box.clientWidth, h = box.clientHeight;
-  narrow = w < 760;
-  scale = narrow ? Math.min(1.1, (h - 10) / 425) : Math.min(1.35, w / 1500, (h - 10) / 425);
-  SW = narrow ? w / scale : 1500;
-  slotW = narrow ? Math.min(108, (SW - 116) / 9) : 108;
-  gap = narrow ? 112 : 86;
-  stage.style.cssText = `width:${SW}px;transform:translate(${(w - SW * scale) / 2}px,${-212 * scale}px) scale(${scale})`;
-  $('bar').style.left = $('bar').style.right = narrow ? '28px' : '';
-}
-function layout() {
-  const mid = narrow ? hov : (rail.length - 1) / 2;
-  G.forEach((g, k) => {
-    g.style.left = SW / 2 + (k - mid) * slotW + Math.sign(k - hov) * gap + 'px';
-    g.classList.toggle('face', k === hov);
-  });
-  cap.style.left = G[hov].style.left;
-  cap.firstChild.textContent = nameOf(rail[hov]);
-  cap.lastChild.textContent = money(prod(rail[hov]).price);
-}
-const face = k => { hov = Math.max(0, Math.min(rail.length - 1, k)); layout(); };
-new ResizeObserver(() => { sizeRail(); layout(); }).observe(box);
-rack.addEventListener('pointerover', e => { const g = e.target.closest('.g'); if (g && e.pointerType === 'mouse' && !narrow) face(+g.dataset.k); });
-let sx = null, swiped = false;
-box.addEventListener('pointerdown', e => { sx = e.clientX; swiped = false; });
-addEventListener('pointerup', e => {
-  if (sx !== null && Math.abs(e.clientX - sx) > 30) { swiped = true; face(hov + (e.clientX < sx ? 1 : -1)); }
-  sx = null;
-});
-addEventListener('pointercancel', () => sx = null);
-box.addEventListener('click', e => {
-  if (swiped) return;
-  const x = (e.clientX - stage.getBoundingClientRect().left) / scale, at = k => parseFloat(G[k].style.left);
-  if (Math.abs(x - at(hov)) < 130) return openG(rail[hov]);
-  face(G.reduce((best, _, k) => Math.abs(at(k) - x) < Math.abs(at(best) - x) ? k : best, 0));
-});
-$('dept').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { press($('dept'), b); hang(b.dataset.d); } });
+dept.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('open' in b.dataset) openFit(); else if (room) room.go(b.dataset.d); });
 
-/* Detail */
-let cur = null, curSize = null;
-function showInfo(id) {
-  cur = id;
-  const im = new Image();
-  im.src = cloth(id); im.alt = nameOf(id);
-  $('big').replaceChildren(im);
-  $('info').innerHTML = `<h2>${nameOf(id)}</h2><p>${money(prod(id).price)}</p>${swHTML(id)}${szHTML(id, curSize)}<button class="btn" data-add>أضف للسلة</button>`;
+/* The outfit, opened over the store */
+function openFit() {
+  document.body.classList.add('open');
+  $('det').inert = false; $('top').firstElementChild.inert = true;
+  tag.hidden = true;
+  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now]); } catch { $('det').classList.add('flat'); }
+  fig?.play(true);
+  $('det').scrollTop = 0;
+  $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
+  $('det').scrollTop = 0;
+  $('shut').focus({ preventScroll: true, focusVisible: false });
 }
-function openG(id) {
-  const from = G[hov].querySelector('.cloth').getBoundingClientRect();
-  showInfo(id);
-  $('hero').classList.add('open');
-  $('det').inert = false;
-  $('shut').focus({ preventScroll: true });
-  if (still) return;
-  const im = $('big').firstChild, to = im.getBoundingClientRect(), s = Math.min(to.width / 640, to.height / 700) * 640;
-  im.animate([{ transform: `translate(${from.x + from.width / 2 - to.x - to.width / 2}px,${from.y + from.height / 2 - to.y - to.height / 2}px) scale(${from.width / s})` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+function closeFit() {
+  document.body.classList.remove('open');
+  $('det').inert = true; $('top').firstElementChild.inert = false;
+  fig?.play(false);
 }
-function closeG() { $('hero').classList.remove('open'); $('det').inert = true; }
-$('shut').addEventListener('click', closeG);
-$('det').addEventListener('click', e => { if (e.target === $('det') || e.target === $('big')) closeG(); });
-$('info').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.id) { const id = b.dataset.id; showInfo(id); $('info').querySelector(`[data-id="${id}"]`).focus(); }
-  else if (b.dataset.size) { curSize = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); }
-  else if (!curSize) { ask($('info').querySelector('.sizes')); toast('اختر المقاس'); }
-  else add([{ id: cur, size: curSize }]);
-});
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('hero').classList.contains('open')) closeG(); });
+$('shut').addEventListener('click', closeFit);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && document.body.classList.contains('open')) closeFit(); });
 
-/* ---------- Stylist: outfits on a turning ring ---------- */
-const ring = $('ring'), N = LOOKS.length, BODIES = N * 2, STEP = 2 * Math.PI / BODIES;
-const size = { top: null, pants: null, shoes: null }; // picked once, kept for every outfit
-let target = 0, pos = still ? 0 : -1.15, vel = 0, W = 0, H = 0, raf = 0, last = 0, seen = false, drag = null, playing = false, timer = 0;
-const mod = (a, n) => ((a % n) + n) % n;
-const active = () => mod(Math.round(target), N);
-ring.innerHTML = Array.from({ length: BODIES }, (_, a) => `<div class="body"><div class="fit">${fitHTML(LOOKS[a % N])}</div></div>`).join('');
-const bodies = [...ring.children];
-function draw() {
-  const phone = W < 700, R = (phone ? .78 : .62) * W, P = (phone ? 1.9 : 1.65) * W, floor = H - 26, horizon = .36 * H, w = H * .86 * 640 / 1400;
-  bodies.forEach((b, a) => {
-    let f = mod((a - pos) * STEP, 2 * Math.PI);
-    if (f > Math.PI) f -= 2 * Math.PI;
-    const persp = P / (P + R * (1 - Math.cos(f))), sl = Math.abs(f) / STEP;
-    const sc = persp * (1 + .08 * Math.max(0, 1 - sl)), x = .5 * W + R * Math.sin(f) * persp, y = H - horizon - (floor - horizon) * persp;
-    const op = Math.min(1, Math.max(0, (Math.cos(f) + .55) / .3));
-    b.style.transform = `translate3d(${x - w / 2}px,${-y}px,0) scale(${sc})`;
-    b.style.opacity = op;
-    b.style.visibility = op < .01 ? 'hidden' : '';
-    b.style.zIndex = Math.round(sc * 1000);
-    const blur = phone ? 0 : Math.round((sl <= 1 ? 1.8 * sl : Math.min(1.8 + (sl - 1) * 2, 6.5)) * 10) / 10;
-    const fl = blur > .1 ? `blur(${blur}px)` : '';
-    if (b.style.filter !== fl) b.style.filter = fl;
-  });
-}
-function tick(t) {
-  raf = 0;
-  const dt = last ? Math.min(.034, (t - last) / 1000) : 1 / 60;
-  last = t;
-  if (still) { pos = target; vel = 0; }
-  else for (let i = 0; i < 3; i++) { vel += (-95 * (pos - target) - 19.49 * vel) * dt / 3; pos += vel * dt / 3; }
-  if (Math.abs(pos - target) < .0005 && Math.abs(vel) < .0005) { pos = target; vel = 0; }
-  draw();
-  if (pos !== target || drag) kick(); else last = 0;
-}
-function kick() { if (!raf && seen) raf = requestAnimationFrame(tick); }
-new ResizeObserver(() => { W = ring.clientWidth; H = ring.clientHeight; ring.style.setProperty('--h', H * .86 + 'px'); draw(); }).observe(ring);
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; kick(); }).observe(ring);
-
-function moveTo(t) { const was = active(); target = t; kick(); if (active() !== was) { panel(); restart(); } }
-const step = d => moveTo(Math.round(target) + d);
-function restart() {
-  clearTimeout(timer);
-  $('ticks').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === active()));
-  if (playing) timer = setTimeout(() => { if (seen && !drag && !document.hidden) step(1); else restart(); }, 5000);
-}
-function play(on) {
-  playing = on;
-  $('walk').classList.toggle('playing', on);
-  $('auto').setAttribute('aria-pressed', on);
-  $('auto').querySelector('path').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
-  restart();
+/* ---------- Stylist: one outfit in the round ---------- */
+const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }; // sizes are picked once and kept for every outfit
+let now = 0, mine = false, picked = '', fig = null;
+const active = () => now, mod = (a, n) => ((a % n) + n) % n;
+function wearLook(i) {
+  now = mod(i, N); picked = '';
+  $('ticks').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === now));
+  panel(); fig?.show(LOOKS[now], true);
 }
 $('ticks').innerHTML = LOOKS.map((_, i) => `<button aria-label="لبسة ${i + 1}"></button>`).join('');
-$('ticks').addEventListener('click', e => {
-  const i = [...$('ticks').children].indexOf(e.target.closest('button'));
-  if (i < 0) return;
-  let d = mod(i - active(), N);
-  if (d > N / 2) d -= N;
-  step(d);
-});
-$('next').addEventListener('click', () => step(1));
-$('prev').addEventListener('click', () => step(-1));
-$('auto').addEventListener('click', () => play(!playing));
-ring.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
-ring.addEventListener('pointerdown', e => { if (e.button === 0) drag = { id: e.pointerId, x: e.clientX, t: target, x0: e.clientX, time: e.timeStamp, on: false }; });
-ring.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x0;
-  if (!drag.on && Math.abs(dx) > 8) { drag.on = true; ring.setPointerCapture(e.pointerId); }
-  if (drag.on) { target = drag.t - dx / Math.max(90, .3 * W); kick(); }
-});
-const drop = e => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const d = drag, dx = e.clientX - d.x0, from = Math.round(d.t);
-  drag = null;
-  let to = from;
-  if (d.on) {
-    to = Math.round(target);
-    if (to === from && Math.abs(dx) > 30) to = from + (dx < 0 ? 1 : -1);
-  } else if (e.type === 'pointerup') { // a tap on a side outfit brings it forward
-    const off = e.clientX - ring.getBoundingClientRect().left - W / 2;
-    if (Math.abs(off) > .16 * W) to = from + Math.sign(off) * (Math.abs(off) > .38 * W ? 2 : 1);
-  }
-  target = from;
-  moveTo(to);
-};
-ring.addEventListener('pointerup', drop);
-ring.addEventListener('pointercancel', drop);
+$('ticks').addEventListener('click', e => { const i = [...$('ticks').children].indexOf(e.target.closest('button')); if (i >= 0) wearLook(i); });
+$('next').addEventListener('click', () => wearLook(now + 1));
+$('prev').addEventListener('click', () => wearLook(now - 1));
 
-const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shoes'] : ['top', 'pants', 'shoes'];
+const slotsOf = l => split(l.top)[0] === 'suit' ? ['top', 'shirt', 'tie', 'shoes'] : ['top', 'pants', 'shoes'];
 function panel() {
   const l = LOOKS[active()], S = slotsOf(l);
   $('rows').innerHTML = S.map(s => {
-    const id = l[s], k = split(id)[0];
-    const types = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => `<button data-type="${t}" aria-pressed="${t === k}">${p.type}</button>`).join('');
-    return `<div class="row" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div><div class="types">${types}</div>${swHTML(id)}${szHTML(id, size[s])}</div></div>`;
+    const id = l[s], k = id ? split(id)[0] : '', kinds = Object.entries(PRODUCTS).filter(([, p]) => p.slot === s).map(([t, p]) => [t, p.type]);
+    if (s === 'tie') kinds.push(['', 'بدون']);
+    const types = kinds.map(([t, n]) => `<button data-type="${t}" aria-pressed="${t === k}">${n}</button>`).join('');
+    if (!id) return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic"></div><div class="in"><div class="nm"><span>بدون ربطة</span></div><div class="types">${types}</div></div></div>`;
+    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
   }).join('');
-  $('sum').textContent = money(S.reduce((a, s) => a + prod(l[s]).price, 0));
+  $('sum').textContent = money(S.reduce((a, s) => a + (l[s] ? prod(l[s]).price : 0), 0));
   $('msg').hidden = true;
 }
 function wear(slot, id) {
-  const i = active();
-  LOOKS[i][slot] = id;
-  [i, i + N].forEach(a => bodies[a].firstChild.innerHTML = fitHTML(LOOKS[i]));
+  LOOKS[now][slot] = id;
+  fig?.show(LOOKS[now]);
   panel();
+}
+// Put one piece on. The first one brings an outfit that suits it; the next ones go on the same outfit.
+const START = { suit: 0, tie: 0, tiestripe: 0, tiedot: 0, bow: 0, tee: 1, skull: 1, heart: 1, jeans: 1, sneaker: 1, shirt: 2, trousers: 2, oxford: 2, loafer: 2, hoodie: 3, polo: 5 };
+function dress(id, s) {
+  let slot = prod(id).slot;
+  if (!mine) { mine = true; wearLook(START[split(id)[0]]); }
+  const l = LOOKS[active()];
+  const suit = split(l.top)[0] === 'suit';
+  if (suit && split(id)[0] === 'shirt') slot = 'shirt'; // it goes under the jacket
+  if (suit && slot === 'pants') l.top = l.shirt; // a suit has its own trousers
+  if (slot === 'tie' && !suit) l.top = 'suit-navy';
+  if (s) size[slot] = s;
+  picked = slot;
+  wear(slot, id);
 }
 $('rows').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  play(false); // the shopper is choosing: stop turning
   const slot = b.closest('.row').dataset.slot, back = q => $('rows').querySelector(`[data-slot=${slot}] ${q}`).focus({ preventScroll: true });
+  if ('one' in b.dataset) {
+    if (size[slot]) return add([{ id: LOOKS[active()][slot], size: size[slot] }]);
+    ask(b.parentNode.querySelector('.sizes')); return toast('اختر المقاس');
+  }
   if (b.dataset.id) { wear(slot, b.dataset.id); back(`[data-id="${b.dataset.id}"]`); }
+  else if (b.dataset.type === '') { wear(slot, null); back('[data-type=""]'); }
   else if (b.dataset.type) {
-    const now = split(LOOKS[active()][slot])[1], cs = PRODUCTS[b.dataset.type].colors;
+    const now = split(LOOKS[active()][slot] || 'x-navy')[1], cs = PRODUCTS[b.dataset.type].colors;
     wear(slot, `${b.dataset.type}-${cs.includes(now) ? now : cs[0]}`);
     back(`[data-type="${b.dataset.type}"]`);
   } else { size[slot] = b.dataset.size; press(b.parentNode, b); b.parentNode.classList.remove('ask'); $('msg').hidden = true; }
 });
 $('all').addEventListener('click', () => {
-  play(false);
-  const l = LOOKS[active()], S = slotsOf(l), miss = S.filter(s => !size[s]);
+  const l = LOOKS[active()], S = slotsOf(l).filter(s => l[s]), miss = S.filter(s => !size[s]);
   if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s] })));
   miss.forEach(s => ask($('rows').querySelector(`[data-slot=${s}] .sizes`)));
   $('msg').textContent = 'اختر المقاس: ' + miss.map(s => prod(l[s]).name).join('، ');
@@ -644,25 +540,16 @@ $('list').addEventListener('click', e => {
   if (!b) return;
   const card = b.closest('.card'), id = card.dataset.id, sizes = card.querySelector('.sizes');
   if (b.dataset.size) { press(sizes, b); sizes.classList.remove('ask'); return; }
-  const s = sizes.querySelector('[aria-pressed=true]')?.dataset.size;
+  const s = sizes ? sizes.querySelector('[aria-pressed=true]')?.dataset.size : ONE[0];
   if (b.dataset.do === 'add') {
     if (s) add([{ id, size: s }]); else { ask(sizes); toast('اختر المقاس'); }
     return;
   }
-  const slot = prod(id).slot;
-  play(false);
-  // trousers need an outfit that is not a full suit
-  if (slot === 'pants' && slotsOf(LOOKS[active()]).length < 3) step(1);
-  if (s) size[slot] = s;
-  wear(slot, id);
-  $('style').scrollIntoView();
+  dress(id, s); openFit();
 });
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.cat); if ($('shop').getBoundingClientRect().top < 0) $('shop').scrollIntoView({ behavior: 'instant' }); } });
-document.querySelectorAll('nav [data-cat]').forEach(a => a.addEventListener('click', () => show(a.dataset.cat)));
 
-document.querySelector('.band div').innerHTML = ['MK STORE', 'قاط رسمي', 'قمصان', 'تيشيرتات', 'بناطيل', 'أحذية'].map(t => `<span>${t}</span>`).join('').repeat(8);
-
-sizeRail(); hang('formal'); panel(); show('all'); saveCart(); play(!still);
+wearLook(0); saveCart(); build();
 </script>
 </body>
 </html>
