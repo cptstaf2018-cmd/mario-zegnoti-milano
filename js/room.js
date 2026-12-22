@@ -80,6 +80,111 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     put(w, new T.BoxGeometry(width, .03, .04), basic({ color: '#fffaf0' }), u, y1 - .03, .07);
   };
 
+  /* ---- Fittings: walnut, brass, art, plants, seats and lamps. All of it is painted light, none of it can be picked ---- */
+  {
+  const gold = '#b08d57';
+  const only = m => { m.userData.real = true; return m; }; // left out of the floor's reflection
+  const slats = (w, h) => { const t = paint(512, 512, (g, W, H) => {
+    for (let i = 0; i < 16; i++) { const x = i * W / 16, l = g.createLinearGradient(x, 0, x + W / 16, 0); [[0, '#2a1a10'], [.14, '#6d4a30'], [.45, '#835c3e'], [.8, '#6a472d'], [1, '#2a1a10']].forEach(s => l.addColorStop(...s)); g.fillStyle = l; g.fillRect(x, 0, W / 16 + 1, H); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${i % 2 ? '30,16,8' : '190,140,100'},${.04 + i % 4 * .015})`; g.fillRect(i * 389 % W, i * 211 % H, 1.5, 40 + i * 37 % 160); }
+  }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / .9, h / 2); return basic({ map: t }); };
+  const wash = basic({ transparent: true, depthWrite: false, blending: 2, map: paint(256, 256, (g, W, H) => { // a lamp's pool of light on a wall
+    const l = g.createRadialGradient(W / 2, H * .4, 4, W / 2, H / 2, W / 2 - 1); l.addColorStop(0, 'rgba(255,214,150,.5)'); l.addColorStop(.4, 'rgba(255,205,140,.2)'); l.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+  }) });
+  const round = (a, b, c) => paint(128, 8, (g, W, H) => { const l = g.createLinearGradient(0, 0, W, 0); [[0, a], [.25, b], [.5, c], [.75, b], [1, a]].forEach(s => l.addColorStop(...s)); g.fillStyle = l; g.fillRect(0, 0, W, H); });
+  const feature = (w, u, width, h) => { // a walnut panel with brass edges
+    put(w, new T.PlaneGeometry(width, h), slats(width, h), u, h / 2, .012);
+    for (const s of [-1, 1]) put(w, new T.BoxGeometry(.03, h, .03), basic({ color: gold }), u + s * width / 2, h / 2, .02);
+    if (h < TOP) put(w, new T.BoxGeometry(width + .03, .03, .03), basic({ color: gold }), u, h, .02);
+  };
+  feature(WALLS.formal, 0, 3.62, TOP); feature(WALLS.casual, 0, 2.58, TOP); feature(WALLS.shoes, 0, 3.2, TOP);
+  const band = (w, u0, u1) => { // cornice over the side bays with light behind it
+    const L = u1 - u0, u = (u0 + u1) / 2;
+    put(w, new T.BoxGeometry(L, .1, .1), basic({ color: '#5a3d28' }), u, 2.84, .05); put(w, new T.BoxGeometry(L, .015, .11), basic({ color: gold }), u, 2.9, .055);
+    only(put(w, new T.PlaneGeometry(L, .9), basic({ transparent: true, depthWrite: false, map: paint(8, 128, (g, W, H) => { const l = g.createLinearGradient(0, H, 0, 0); l.addColorStop(0, 'rgba(255,214,150,.55)'); l.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = l; g.fillRect(0, 0, W, H); }) }), u, 3.36, .008));
+  };
+  band(WALLS.formal, -4.5, -1.83); band(WALLS.formal, 1.83, 4.5); band(WALLS.casual, -5.5, -1.31); band(WALLS.casual, 1.31, 4.5);
+  // framed abstract prints
+  const art = (w, u, y, W0, H0, n) => {
+    only(put(w, new T.BoxGeometry(W0 + .06, H0 + .06, .035), basic({ color: n % 2 ? gold : '#2b2018' }), u, y, .03));
+    only(put(w, new T.PlaneGeometry(W0, H0), basic({ map: paint(256, Math.round(256 * H0 / W0), (g, W, H) => {
+      const P = [['#efe6d6', '#6e1b2a', '#c79a5b', '#21305a'], ['#e9e2d4', '#58613c', '#b57a3e', '#2b2018'], ['#f1ebdf', '#21305a', '#d2a86a', '#8c3a2b']][n % 3];
+      g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(W * .1, W * .1, W * .8, H - W * .2); g.clip(); g.fillStyle = P[0]; g.fillRect(0, 0, W, H);
+      const disc = (c, x, y, q) => { g.fillStyle = c; g.beginPath(); g.arc(x * W, y * H, q * W, 0, 7); g.fill(); };
+      const arch = (c, x, y, q) => { g.fillStyle = c; g.beginPath(); g.arc(x * W, y * H, q * W, Math.PI, 0); g.lineTo((x + q) * W, H); g.lineTo((x - q) * W, H); g.fill(); };
+      if (n % 3 === 0) { disc(P[2], .62, .3, .17); arch(P[1], .36, .52, .24); arch(P[3], .68, .7, .2); }
+      else if (n % 3 === 1) { arch(P[1], .5, .4, .32); arch(P[2], .5, .52, .22); arch(P[0], .5, .64, .12); disc(P[3], .74, .2, .07); }
+      else { disc(P[2], .4, .32, .2); g.fillStyle = P[1]; g.beginPath(); g.moveTo(0, H * .62); g.bezierCurveTo(W * .3, H * .45, W * .6, H * .75, W, H * .52); g.lineTo(W, H); g.lineTo(0, H); g.fill(); g.fillStyle = P[3]; g.beginPath(); g.moveTo(0, H * .8); g.bezierCurveTo(W * .4, H * .66, W * .7, H * .9, W, H * .74); g.lineTo(W, H); g.lineTo(0, H); g.fill(); }
+      g.restore();
+    }) }), u, y, .05));
+    only(put(w, new T.PlaneGeometry(W0 * 2.1, H0 * 1.7), wash, u, y + .1, .01));
+  };
+  [[-3.65, 0], [-2.65, 1], [2.65, 2], [3.65, 3]].forEach(([u, n]) => art(WALLS.formal, u, 3.6, .56, .76, n));
+  [[-4.6, 1], [-3.4, 2], [-2.2, 3], [2.1, 4], [3.3, 5]].forEach(([u, n]) => art(WALLS.casual, u, 3.6, .56, .76, n));
+  [[-3.75, 2, 2], [-2.5, 3.45, 3], [2.35, 3.45, 4], [3.55, 3.45, 5]].forEach(([u, y, n]) => art(WALLS.shoes, u, y, .66, .9, n));
+  // lit arches behind the dressed outfits
+  const arch = (w, u, width, h) => {
+    put(w, new T.PlaneGeometry(width, h), basic({ transparent: true, map: paint(Math.round(1024 * width / h), 1024, (g, W, H) => {
+      const shape = k => { const q = W / 2 - k; g.beginPath(); g.moveTo(k, H); g.lineTo(k, W * .4 + k); g.ellipse(W / 2, W * .4 + k, q, W * .4, 0, Math.PI, 0); g.lineTo(W - k, H); g.closePath(); };
+      shape(1); g.fillStyle = gold; g.fill(); shape(13); g.fillStyle = '#b99a78'; g.fill(); g.clip();
+      const l = g.createRadialGradient(W / 2, H * .3, 10, W / 2, H * .4, H * .62); l.addColorStop(0, 'rgba(255,240,212,.95)'); l.addColorStop(.6, 'rgba(255,228,190,.35)'); l.addColorStop(1, 'rgba(70,40,20,.28)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+    }) }), u, h / 2, .016);
+  };
+  arch(WALLS.shoes, -2.45, 1.35, 2.75); arch(WALLS.shoes, 3.1, 2.75, 2.75);
+  // plants
+  const leafTex = [0, 1].map(v => paint(512, 768, (g, W, H) => {
+    const N = 15; let q = 7 + v * 13; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; rnd(); rnd();
+    for (let i = 0; i < N; i++) {
+      const k = i / (N - 1), a = (k - .5) * 2.3 + (rnd() - .5) * .25, len = H * (.5 + .34 * Math.cos(a) + rnd() * .1), x0 = W / 2 + (k - .5) * 26, y0 = H - 4, x1 = x0 + Math.sin(a) * len * .62, y1 = Math.max(70, y0 - Math.cos(a * .8) * len);
+      g.strokeStyle = '#4d5f34'; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (x1 - x0) * .25, y0 - (y0 - y1) * .7, x1, y1); g.stroke();
+      const t = Math.atan2(y1 - (y0 - (y0 - y1) * .7), x1 - (x0 + (x1 - x0) * .25)), s = 72 + rnd() * 40, b = 21 + rnd() * 10, d = i % 3;
+      g.save(); g.translate(x1, y1); g.rotate(t); const l = g.createLinearGradient(0, -b, 0, b); [['#6f8f4e', '#3e5a30'], ['#587a42', '#2f4a28'], ['#84a35e', '#4b6a38']][d].forEach((c, j) => l.addColorStop(j, c));
+      g.fillStyle = l; g.beginPath(); g.moveTo(-s * .75, 0); g.bezierCurveTo(-s * .4, -b * 1.5, s * .35, -b * 1.4, s * .75, 0); g.bezierCurveTo(s * .35, b * 1.4, -s * .4, b * 1.5, -s * .75, 0); g.fill();
+      g.strokeStyle = 'rgba(220,235,180,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-s * .7, 0); g.lineTo(s * .7, 0); g.stroke(); g.restore();
+    }
+  }));
+  const potMat = basic({ map: round('#2b2622', '#4a423a', '#85796b') }), clay = basic({ map: round('#7a4a33', '#a4674a', '#d29a78') });
+  const plant = (x, z, h, v, mat) => {
+    const ph = h * .24, pr = h * .115; add(new T.CylinderGeometry(pr, pr * .78, ph, 28), mat, x, ph / 2, z, Math.atan2(-x, -z)); add(new T.CylinderGeometry(pr * .93, pr * .93, .01, 24), basic({ color: '#2c2219' }), x, ph - .004, z);
+    const sh = add(new T.PlaneGeometry(pr * 4.4, pr * 4.4), soft, x, .006, z); sh.rotation.x = -Math.PI / 2; only(sh);
+    const m = basic({ map: leafTex[v], transparent: true, alphaTest: .35, side: T.DoubleSide }), W0 = h * .56, H0 = h * .82, ry = Math.atan2(-x, MID - z);
+    for (const a of [0, 1.15, -1.15]) add(new T.PlaneGeometry(W0, H0), m, x, ph + H0 / 2 - .03, z, ry + a);
+  };
+  plant(4.2, -4.05, 1.2, 0, potMat); plant(3.95, 4.35, 2.1, 1, clay); plant(-3.95, 4.35, 2.0, 0, potMat);
+  // seats: a leather bench by the shoes, low tables with folded clothes by the others
+  const pad = (w, h, d, a, b) => [new T.BoxGeometry(w, h, d).translate(0, h / 2, 0), [b, b, a, b, b, b].map(color => basic({ color }))]; // a block with a lighter top
+  const group = (x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; world.add(g); return g; };
+  const under = (w, d, g) => { const m = add(new T.PlaneGeometry(w, d), soft, 0, .012, 0, 0, g); m.rotation.x = -Math.PI / 2; only(m); };
+  { const g = group(2.45, MID, Math.PI / 2); under(2.5, 1.1, g); add(...pad(1.7, .13, .5, '#8a5432', '#6b3f25'), 0, .33, 0, 0, g);
+    for (const x of [-.42, 0, .42]) only(add(new T.CylinderGeometry(.011, .011, .004, 10), basic({ color: '#4c2b18' }), x, .478, 0, 0, g));
+    for (const x of [-.72, .72]) for (const z of [-.17, .17]) only(box(.028, .33, .028, gold, x, .165, z, g)); }
+  const table = (x, z, ry, stacks) => { const g = group(x, z, ry); under(2.1, 1.3, g); add(...pad(1.35, .045, .62, '#8b6547', '#5f412b'), 0, .36, 0, 0, g);
+    for (const a of [-.56, .56]) for (const b of [-.22, .22]) only(box(.03, .36, .03, gold, a, .18, b, g));
+    stacks.forEach((s, i) => s.forEach((c, j) => { const t = new T.Color(c); only(add(...pad(.32, .05, .27, t, t.clone().multiplyScalar(.72)), (i - (stacks.length - 1) / 2) * .42, .406 + j * .054, 0, (j % 2 - .5) * .06, g)); })); };
+  table(-2.5, MID, Math.PI / 2, [['#21305a', '#d2c09c', '#6e1b2a'], ['#f1efe9', '#58613c'], ['#47494e', '#a5c6e8', '#f1efe9']]);
+  table(0, -2.75, 0, [['#f1efe9', '#a5c6e8'], ['#e6bcc2', '#f1efe9'], ['#21305a', '#f1efe9']]);
+  // a rug in the middle
+  { const m = add(new T.PlaneGeometry(3.6, 3.6), basic({ transparent: true, map: paint(512, 512, (g, W, H) => {
+      g.fillStyle = '#6b2430'; g.fillRect(0, 0, W, H); g.fillStyle = '#e3d5bb'; g.fillRect(26, 26, W - 52, H - 52); g.strokeStyle = '#6b2430'; g.lineWidth = 5; g.strokeRect(48, 48, W - 96, H - 96);
+      g.lineWidth = 2; g.strokeStyle = 'rgba(107,36,48,.4)'; for (let y = 80; y < H - 80; y += 44) for (let x = 80; x < W - 80; x += 44) { g.beginPath(); g.moveTo(x + 22, y + 4); g.lineTo(x + 40, y + 22); g.lineTo(x + 22, y + 40); g.lineTo(x + 4, y + 22); g.closePath(); g.stroke(); }
+      for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${i % 2 ? '60,30,20' : '255,250,238'},.07)`; g.fillRect(i * 379 % W, i * 617 % H, 2, 2); }
+    }) }), 0, .008, MID); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; only(m); }
+  // lamps: globes on brass stems, and spotlights on the tracks
+  const globe = basic({ transparent: true, alphaTest: .4, map: paint(128, 128, g => { const l = g.createRadialGradient(56, 50, 6, 64, 64, 60); l.addColorStop(0, '#fffdf6'); l.addColorStop(.7, '#ffeecb'); l.addColorStop(1, '#eec98c'); g.fillStyle = l; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); }) }), halo = basic({ transparent: true, depthWrite: false, blending: 2, map: paint(128, 128, (g, W) => { const l = g.createRadialGradient(64, 64, 8, 64, 64, 64); l.addColorStop(0, 'rgba(255,220,160,.55)'); l.addColorStop(1, 'rgba(255,210,140,0)'); g.fillStyle = l; g.fillRect(0, 0, W, W); }) });
+  for (const [x, z, y] of [[-3, MID - .75, 3.35], [-3, MID + .75, 3.35], [3, MID - .75, 3.35], [3, MID + .75, 3.35], [-1.35, -3.4, 3.5], [1.35, -3.4, 3.5]]) {
+    only(box(.012, TOP - y, .012, gold, x, (TOP + y) / 2, z)); only(add(new T.CylinderGeometry(.045, .045, .06, 14), basic({ color: gold }), x, y + .14, z)); const face = Math.atan2(-x, MID - z); add(new T.PlaneGeometry(.27, .27), globe, x, y, z, face);
+    const m = only(add(new T.PlaneGeometry(.95, .95), halo, x, y, z, face)); m.renderOrder = 50;
+  }
+  for (const x of [-1.1, 1.1]) for (const z of [-3.2, -1.6, 0, 1.6, 3.2]) { const m = only(add(new T.CylinderGeometry(.045, .055, .17, 14), basic({ color: '#26251f' }), x, TOP - .14, z)); m.rotation.z = Math.sign(x) * .5; }
+  // either side of the doors, seen from inside: the till, and the fitting room
+  { const z = DOOR - .02, g = group(-3.05, DOOR - .75, Math.PI);
+    under(2.6, 1.3, g); const face = add(new T.PlaneGeometry(1.7, .98), slats(1.7, 1), 0, .5, .3, 0, g); face.position.y = .5; box(1.7, .98, .58, '#5f412b', 0, .5, 0, g); box(1.82, .05, .7, '#efe7da', 0, 1.02, 0, g); box(1.7, .03, .6, gold, 0, .06, .02, g);
+    only(logo('#f4e6cc', '', .62, 0, .56, .315, g)); box(.34, .24, .02, '#1f1f22', .45, 1.2, -.05, g); box(.05, .1, .05, '#1f1f22', .45, 1.08, -.05, g);
+    add(new T.PlaneGeometry(2.6, 3), slats(2.6, 3), -3.05, 1.5, z, Math.PI);
+    add(new T.PlaneGeometry(1.9, 2.7), basic({ map: paint(512, 256, (g, W, H) => { for (let i = 0; i < 16; i++) { const x = i * W / 16, l = g.createLinearGradient(x, 0, x + W / 16, 0); l.addColorStop(0, '#3d0f18'); l.addColorStop(.45, '#7d2434'); l.addColorStop(1, '#3d0f18'); g.fillStyle = l; g.fillRect(x, 0, W / 16 + 1, H); } const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(0,0,0,.35)'); l.addColorStop(.12, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = l; g.fillRect(0, 0, W, H); }) }), 2.85, 1.38, z - .03, Math.PI);
+    const rod = add(new T.CylinderGeometry(.018, .018, 2.15, 12), basic({ color: gold }), 2.85, 2.76, z - .06); rod.rotation.z = Math.PI / 2; }
+  }
+
   /* ---- Things that can be picked ---- */
   const items = [], owner = new Map(), look = new T.Vector3();
   // soft edges need painting back to front: every piece gets its own place in the order
@@ -99,20 +204,22 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     return m;
   };
   const reach = () => camera.aspect < 1 ? 3.3 : 1.7;
-  let waiting = 0, ready;
-  const loaded = new Promise(r => ready = r);
+  // pictures arrive in the order the shopper meets them: 0 the windows, 1 the formal wall, 2 everything else
+  const lanes = [0, 1, 2].map(() => { const l = { jobs: [], left: 0 }; l.done = new Promise(r => l.end = r); return l; }), pics = new Map();
+  let lane = 2;
+  const pic = name => { if (!pics.has(name)) pics.set(name, new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = picture.file(name); })); return pics.get(name); };
   function texture(files, w, h) { // several cut-outs drawn into one picture, keeping a small alpha map for picking
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const tex = smooth(new T.CanvasTexture(c)); waiting++;
-    Promise.all(files.map(f => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = picture.file(f.name); }))).then(ims => {
+    const tex = smooth(new T.CanvasTexture(c)), my = lanes[lane]; my.left++;
+    my.jobs.push(() => Promise.all(files.map(f => pic(f.name))).then(ims => {
       const g = c.getContext('2d');
       ims.forEach((im, k) => { if (!im) return; const f = files[k], ih = f.h || f.w * im.height / im.width, iw = f.w || f.h * im.width / im.height; g.drawImage(im, f.x === undefined ? (w - iw) / 2 : f.x, f.bottom ? h - ih : f.y || 0, iw, ih); });
       tex.needsUpdate = true;
       const s = document.createElement('canvas'); s.width = 48; s.height = 64;
       const q = s.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, 0, 48, 64);
       try { tex.userData.a = q.getImageData(0, 0, 48, 64).data; (tex.userData.wait || []).forEach(f => f(tex.userData.a)); } catch {}
-      wake(); if (!--waiting) ready();
-    });
+      wake();
+    }).catch(() => {}).then(() => { if (!--my.left) my.end(); }));
     return tex;
   }
   function inflate(geo, tex, mw, mh, turn) {
@@ -156,6 +263,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     for (const x of [-.12, .12]) box(.028, .05, .05, '#2a2a2c', x, -drop - .012, 0, g);
   }
   function rail(w, u, y, gap, ids) {
+    lane = w === F ? 1 : 2;
     const span = gap * (ids.length - 1), bar = put(w, new T.CylinderGeometry(.017, .017, span + .56, 12), basic({ color: dark }), u, y, .43);
     bar.rotation.z = Math.PI / 2; bar.rotation.order = 'YXZ';
     for (const s of [-1, 1]) put(w, new T.BoxGeometry(.025, .025, .42), basic({ color: dark }), u + s * (span / 2 + .24), y, .22);
@@ -164,7 +272,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
       const kind = k === 'suit' ? 'suit' : k === 'jeans' || k === 'trousers' ? 'pants' : 'top';
       const [mw, mh, drop, tex] = kind === 'suit' ? [.84, 1.63, .1, texture([{ name: 'suitpants-' + id.split('-')[1], h: 840, y: 420 }, { name: id, w: 640, y: 0 }], 640, 1240)]
         : kind === 'pants' ? [.44, 1.06, .09, texture([{ name: id, h: 840, y: 8 }], 352, 848)] : [.84, .92, .1, texture([{ name: id, w: 640, y: 0 }], 640, 700)];
-      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .62 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
+      const side = u > 1 ? -1 : 1, it = item(w, { id }, uu, y, .43, mw, mh, tex, side * .4 - Math.atan2(u, 6.2)); // the same angle to the shopper in every bay
       it.m.position.y = it.b.position.y = -drop - mh / 2;
       hanger(it.g, kind === 'pants', drop);
       const sh = put(w, new T.PlaneGeometry(mw * 1.05, mh * 1.05), soft, uu + .05, y - drop - mh / 2 - .06, .06); sh.renderOrder = -1;
@@ -173,8 +281,8 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     row.forEach((it, i) => { it.row = row; it.rank = 100 + (it.turn > 0 ? i : row.length - i) * 2; }); // nearer pieces are painted last
   }
   const F = WALLS.formal, C = WALLS.casual, S = WALLS.shoes, { ids } = picture;
-  logo('#1b1a18', '', 1.18, 0, 3.8, BACK + .03, world);
-  words(label.formal, '700 210px "IBM Plex Sans Arabic", Tahoma', '#1b1a18', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(F, 0, .03)), 0);
+  logo('#fbeed6', 'rgba(255,205,130,.8)', 1.18, 0, 3.8, BACK + .03, world);
+  words(label.formal, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(F, 0, .03)), 0);
   const half = (k, n) => { const l = ids(k), m = Math.ceil(l.length / 2); return n ? l.slice(m) : l.slice(0, m); };
   bay(F, 0, 3.5, .15, 2.72); rail(F, 0, 2.5, .37, ids('suit'));
   bay(F, -3.08, 2.5, .15, 2.72); bay(F, 3.08, 2.5, .15, 2.72);
@@ -182,26 +290,28 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const tees = [...ids('tee'), ...ids('skull'), ...ids('heart')];
   [2.5, 1.36].forEach((y, n) => {
     rail(F, -3.08, y, .3, half('shirt', n)); rail(F, 3.08, y, .42, half('trousers', n));
-    rail(C, 0, y, .25, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .26, half('polo', n));
+    rail(C, 0, y, .28, tees.slice(n * 7, n * 7 + 7)); rail(C, 2.45, y, .28, half('polo', n));
   });
   rail(C, -2.76, 2.5, .24, ids('hoodie')); rail(C, -2.76, 1.36, .29, ids('jeans'));
-  words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#1b1a18', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(C, 0, .03)), C.ry);
-  words(label.shoes, '700 210px "IBM Plex Sans Arabic", Tahoma', '#1b1a18', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(S, 0, .03)), S.ry);
+  words(label.casual, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 3.08, p[1]])(at(C, 0, .03)), C.ry);
+  words(label.shoes, '700 210px "IBM Plex Sans Arabic", Tahoma', '#fbeed6', 1.5, .44, ...(p => [p[0], 2.72, p[1]])(at(S, 0, .03)), S.ry);
   const shelf = (w, u, y, width, list, gap) => {
+    lane = w === F ? 1 : 2;
     put(w, new T.BoxGeometry(width, .035, .42), basic({ color: '#f5efe4' }), u, y, .25);
     put(w, new T.BoxGeometry(width, .02, .02), basic({ color: '#fffaf0' }), u, y - .03, .44);
     list.forEach((id, i) => {
-      const uu = u + (i - (list.length - 1) / 2) * gap, it = item(w, { id }, uu, y + .02, .3, .74, .5, texture([{ name: id, w: 420, bottom: true }], 420, 285), 0);
-      it.m.position.y = .245;
-      const sh = put(w, new T.PlaneGeometry(.78, .22), soft, uu, y + .021, .3); sh.rotation.order = 'YXZ'; sh.rotation.x = -Math.PI / 2;
+      const uu = u + (i - (list.length - 1) / 2) * gap, it = item(w, { id }, uu, y + .02, .28, .46, .312, texture([{ name: id, w: 420, bottom: true }], 420, 285), 0);
+      it.m.position.y = .152;
+      const sh = put(w, new T.PlaneGeometry(.48, .16), soft, uu, y + .021, .28); sh.rotation.order = 'YXZ'; sh.rotation.x = -Math.PI / 2;
     });
   };
-  bay(S, 0, 4.2, .15, 2.72);
-  [ids('oxford'), ids('loafer'), half('sneaker', 0), half('sneaker', 1)].forEach((list, i) => shelf(S, 0, 2.06 - i * .6, 4.1, list, .81));
+  bay(S, 0, 2.9, .15, 2.3);
+  [ids('oxford'), ids('loafer'), half('sneaker', 0), half('sneaker', 1)].forEach((list, i) => shelf(S, 0, 1.79 - i * .5, 2.8, list, .54));
   // a row of shoes under the suits as well
-  shelf(F, 0, .22, 3.4, [...ids('oxford').slice(0, 3), 'loafer-black'], .82);
+  shelf(F, 0, .22, 3.4, [...ids('oxford').slice(0, 3), ...ids('loafer').slice(0, 3)], .54);
   // dressed outfits stand on plinths either side of the shoes
-  [[0, -2.65], [1, 2.65], [3, 3.75]].forEach(([i, u]) => {
+  lane = 2;
+  [[0, -2.15], [1, 2.15], [3, 3.3]].forEach(([i, u]) => {
     const l = looks[i], suit = l.top.startsWith('suit-');
     const tex = texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, suit ? { name: 'suitpants-' + l.top.split('-')[1], h: 840, y: 420 } : { name: l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400);
     const it = item(S, { look: i }, u, .16, .75, .84, 1.84, tex, 0);
@@ -249,8 +359,9 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, 0, W, H);
     for (const [x, w, a] of [[60, 90, .16], [170, 26, .12], [330, 130, .1]]) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x + 150, 0); g.lineTo(x + 150 + w, 0); g.lineTo(x - 90 + w, H); g.lineTo(x - 90, H); g.fill(); }
   });
-  const milk = basic({ color: '#f6ecd9', transparent: true, opacity: .97, depthWrite: false }); // the glass clears once every piece has arrived
-  const glaze = (w, h, to, x, y, z) => { add(new T.PlaneGeometry(w, h), basic({ map: pane, transparent: true, depthWrite: false }), x, y, z, 0, to).renderOrder = 400; add(new T.PlaneGeometry(w, h), milk, x, y, z + .002, 0, to).renderOrder = 401; };
+  const frost = () => { const m = basic({ color: '#f6ecd9', transparent: true, opacity: still ? 0 : .97, depthWrite: false }); m.userData.clear = still; return m; };
+  const milk = [frost(), frost()]; // the windows' glass and the doors' glass clear once what is behind them has arrived
+  const glaze = (w, h, to, x, y, z, m) => { add(new T.PlaneGeometry(w, h), basic({ map: pane, transparent: true, depthWrite: false }), x, y, z, 0, to).renderOrder = 400; add(new T.PlaneGeometry(w, h), m, x, y, z + .002, 0, to).renderOrder = 401; };
   // doorway
   for (const s of [-1, 1]) {
     slab(flute, ...(s < 0 ? [-PX, -gapW / 2] : [gapW / 2, PX]), 0, gapH, OUT, .8);
@@ -269,6 +380,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   logo('#fffdf8', 'rgba(255,226,178,.85)', 2.9, 0, 4.12, OUT + .02, front);
   // windows
   const cream = paint(256, 256, (g, W, H) => { const l = g.createRadialGradient(W / 2, H * .2, 10, W / 2, H * .4, W * .8); l.addColorStop(0, '#fffaf0'); l.addColorStop(.6, '#efe3cf'); l.addColorStop(1, '#cdb997'); g.fillStyle = l; g.fillRect(0, 0, W, H); });
+  lane = 0;
   const flat = looks.map(l => () => { const suit = l.top.startsWith('suit-'); return texture([{ name: l.shoes, w: 255, x: 192, y: 1225 }, { name: suit ? 'suitpants-' + l.top.split('-')[1] : l.pants, h: 840, y: 420 }, { name: l.top, w: 640, y: 30 }], 640, 1400); });
   for (const s of [-1, 1]) {
     const a = s < 0 ? -WX - WW : WX, b = a + WW, mid = (a + b) / 2, hi = HEAD - SILL, back = DOOR + .1;
@@ -286,7 +398,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
       add(new T.CylinderGeometry(.36, .36, .1, 40), basic({ color: '#fffaf0' }), x, SILL + .07, back + .36, 0, front);
       fade(1.1, 2.2, x + .07, SILL + 1.15, back + .004, [[0, 'rgba(90,66,36,.3)'], [.6, 'rgba(90,66,36,.12)'], [1, 'rgba(90,66,36,0)']], true);
     });
-    glaze(WW, hi, front, mid, SILL + hi / 2, FACE - .01);
+    glaze(WW, hi, front, mid, SILL + hi / 2, FACE - .01, milk[0]);
     fade(4.6, 3, mid, HEAD + .15, FACE + .004, [[0, 'rgba(255,224,170,.5)'], [.5, 'rgba(255,224,170,.18)'], [1, 'rgba(255,224,170,0)']], true);
     const lx = s * (PX + WX) / 2; // wall lights
     metal(.09, 1.02, .05, lx, 2.02, FACE + .03, '#2a2119'); metal(.045, .92, .05, lx, 2.02, FACE + .045, '#fff3d8');
@@ -296,7 +408,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   // doors
   const glass = [-1, 1].map(s => {
     const g = new T.Group(); front.add(g); g.position.set(s * gapW / 4, gapH / 2, DOOR + .08); g.userData.s = s;
-    glaze(gapW / 2, gapH, g, 0, 0, 0);
+    glaze(gapW / 2, gapH, g, 0, 0, 0, milk[1]);
     for (const x of [-1, 1]) box(.035, gapH, .05, '#2a2119', x * (gapW / 4 - .018), 0, 0, g);
     for (const y of [-1, 1]) box(gapW / 2, y < 0 ? .16 : .05, .05, '#2a2119', 0, y * (gapH / 2 - (y < 0 ? .08 : .025)), 0, g);
     box(.035, 1.5, .035, brass, -s * (gapW / 4 - .13), -.05, .09, g);
@@ -309,7 +421,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const spare = []; twin.traverse(m => { if (m.userData.real) spare.push(m); }); spare.forEach(m => m.removeFromParent()); // too small to notice in the floor
   twin.scale.y = -1; scene.add(twin);
   items.forEach(it => { it.m.renderOrder = it.rank; if (it.b) it.b.renderOrder = it.rank - 1; }); // the reflection stays below the floor's order
-  const pairs = [], collect = (a, b) => a.children.forEach((c, i) => { pairs.push([c, b.children[i]]); collect(c, b.children[i]); });
+  const pairs = [], collect = (a, b) => a.children.filter(c => !c.userData.real).forEach((c, i) => { pairs.push([c, b.children[i]]); collect(c, b.children[i]); });
   collect(world, twin);
   const live = pairs.filter(([a]) => a.isGroup);
   const floorTex = paint(512, 512, (g, w, h) => {
@@ -336,13 +448,14 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
 
   /* ---- Walking and turning ---- */
   let yaw = 0, want = 0, walk = still ? 1 : 0, walking = false, hot = null, drag = null, raf = 0, last = 0, seen = true, facing = 'formal', turned = false, spun = 0, px = 0, lx = 0, ly = 0;
-  let clear = still;
   const later = [];
   const mouse = new T.Vector2(9, 9), ray = new T.Raycaster(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let lag = .016, seenFrames = 0, lighter = 0;
+  const ratio = () => lighter ? 1 : Math.min(2, Math.max(1.5, devicePixelRatio || 1));
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio || 1)));
+    renderer.setPixelRatio(ratio());
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = camera.aspect < 1 ? 56 : 48;
@@ -352,12 +465,16 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const spot = a => { const r = reach(); return [Math.sin(a) * r, MID + Math.cos(a) * r]; }; // step back from the wall being looked at
   function frame(t) {
     raf = 0;
-    const dt = Math.min(.05, last ? (t - last) / 1000 : .016), k = still ? 1 : 1 - Math.exp(-dt * 7);
-    last = t;
+    const gone = last ? (t - last) / 1000 : .016, dt = Math.min(.05, gone), step = Math.min(.25, gone), k = still ? 1 : 1 - Math.exp(-dt * 7);
     let busy = false;
+    if (last && gone < .5) { // a weak device gets a lighter picture instead of a slow one
+      lag += (gone - lag) * .15;
+      if (++seenFrames > 14 && lag > .045 && lighter < 2) { lighter++; seenFrames = 0; if (lighter === 1) renderer.setPixelRatio(ratio()); else twin.visible = false; }
+    }
     const was = yaw;
-    if (walking) { walk = Math.min(1, walk + dt / 3.6); busy = true; if (walk === 1) { walking = false; onTurn(facing, true); } }
+    if (walking) { walk = Math.min(1, walk + step / 3.6); busy = true; if (walk === 1) { walking = false; onTurn(facing, true); } }
     if (Math.abs(want - yaw) > .0005) { yaw += (want - yaw) * k; busy = true; } else yaw = want;
+    last = t;
     const spin = (yaw - was) / dt, kick = Math.max(-.6, Math.min(.6, (spin - spun) * .025)); // clothes lag when the shopper turns
     spun = busy ? spin : 0;
     for (let i = later.length; i--;) if (later[i].t <= t) { later[i].it.av += later[i].v; later.splice(i, 1); }
@@ -370,7 +487,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
     camera.rotation.set((1 - e) * .125, yaw, 0, 'YXZ');
     const d = Math.min(1, Math.max(0, (walk - .08) / .32));
     glass.forEach(g => g.position.x = g.userData.s * (gapW / 4 + ease(d) * gapW / 2 * .98));
-    if (clear && milk.opacity > 0) { milk.opacity = Math.max(0, milk.opacity - dt * 1.3); busy = true; }
+    for (const m of milk) if (m.userData.clear && m.opacity > 0) { m.opacity = Math.max(0, m.opacity - step * 1.6); busy = true; }
     front.visible = camera.position.z > DOOR - 2 || Math.abs(yaw) > 1;
     camera.updateMatrixWorld();
     pick();
@@ -471,7 +588,9 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; wake(); }, { rootMargin: '-72px 0px 0px' }).observe(canvas); // the header hides the top strip
   resize();
-  loaded.then(() => { clear = true; wake(); still ? enter(true) : setTimeout(enter, 1700); });
+  const soon = (i, ms) => Promise.race([lanes[i].done, new Promise(r => setTimeout(r, ms))]).then(() => { milk[i].userData.clear = true; wake(); }); // never keep the shopper at the door for a slow line
+  (async () => { for (const l of lanes) { if (!l.left) l.end(); l.jobs.forEach(j => j()); await l.done; } })();
+  soon(0, 2500); soon(1, 3500).then(() => still ? enter(true) : setTimeout(enter, 900));
   if (still) { walk = 1; onTurn(facing, true); }
   // where a product is on screen, used by the tests
   const find = id => { const it = items.find(i => i.id === id || i.look === id); look.set(0, it.m.position.y, 0); it.g.updateMatrixWorld(); look.applyMatrix4(it.g.matrixWorld).project(camera); return [(look.x + 1) / 2 * canvas.clientWidth, (1 - look.y) / 2 * canvas.clientHeight]; };
@@ -535,30 +654,78 @@ function openFigure(canvas, { file, tint, still }) {
     const mesh = (data, solidData = data) => {
     const [z] = relief(solidData, X, Y, mw, mh, kind === 'top' ? .15 : .085, kind === 'top' ? .125 : kind === 'pants' ? .076 : .05, kind === 'pants');
     const A = (x, y) => { x = x * X - .5; y = y * Y - .5; const i = Math.floor(x), j = Math.floor(y), p = x - i, t = y - j, v = (m, n) => m < 0 || n < 0 || m >= X || n >= Y ? 0 : data[(n * X + m) * 4 + 3]; return (v(i, j) * (1 - p) + v(i + 1, j) * p) * (1 - t) + (v(i, j + 1) * (1 - p) + v(i + 1, j + 1) * p) * t; };
-    const cell = kind === 'shoes' ? 4 : kind === 'top' ? 5 : 7, NX = Math.round(w / cell) + 2, NY = Math.round(h / cell) + 2, row = NX + 1, V = row * (NY + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), rim = new Float32Array(V * 2), inside = new Uint8Array(V), idx = [];
+    const cell = kind === 'shoes' ? 4 : 3, NX = Math.round(w / cell) + 2, NY = Math.round(h / cell) + 2, row = NX + 1, V = row * (NY + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), rim = new Float32Array(V * 2), inside = new Uint8Array(V), idx = [];
+    const way = (x, y) => { // which way the cloth lies from a point on the outline, read over a wide patch so a small step in the photo cannot turn it
+      let ex = 0, ey = 0; for (const r of [7, 14]) for (let k = 0; k < 16; k++) { const c = Math.cos(k * Math.PI / 8), s = Math.sin(k * Math.PI / 8), a = A(x + c * r / w, y + s * r / h); ex += c * a; ey += s * a; }
+      const l = Math.hypot(ex, ey) || 1; return [ex / l, ey / l];
+    };
     const gx = i => (i - 1) / (NX - 2), gy = j => (j - 1) / (NY - 2);
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) inside[j * row + i] = A(gx(i), gy(j)) > 140 ? 1 : 0;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
       const n = j * row + i; let x = gx(i), y = gy(j), tx = x, ty = y, d = 0;
       if (inside[n]) d = z(x * X - .5, y * Y - .5);
       else {
-        let sx = 0, sy = 0, c = 0, ix = 0, iy = 0;
+        let sx = 0, sy = 0, c = 0;
         for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
           const a = i + p, b = j + q; if (a < 0 || b < 0 || a > NX || b > NY || !inside[b * row + a]) continue;
           let lo = 0, hi = 1; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; A(x + (gx(a) - x) * m, y + (gy(b) - y) * m) > 140 ? hi = m : lo = m; }
-          sx += x + (gx(a) - x) * hi; sy += y + (gy(b) - y) * hi; ix += gx(a); iy += gy(b); c++;
+          sx += x + (gx(a) - x) * hi; sy += y + (gy(b) - y) * hi; c++;
         }
         if (c) {
-          x = sx / c; y = sy / c; const ex = (ix / c - x) * w, ey = (iy / c - y) * h, l = Math.hypot(ex, ey) || 1;
-          tx = x + ex / l * 5 / w; ty = y + ey / l * 5 / h; rim[n * 2] = -ex / l; rim[n * 2 + 1] = ey / l; // colour comes from just inside the edge
-          if (kind !== 'shoes' && (ey < 0 ? y > .6 : kind === 'pants')) { const t = Math.max(0, Math.min(1, (Math.abs(ey) / l - .25) / .5)); d = z(tx * X - .5, ty * Y - .5) * t * t * (3 - 2 * t); } // hems and waist stay open
+          x = sx / c; y = sy / c; const [ex, ey] = way(x, y);
+          tx = x + ex * 5 / w; ty = y + ey * 5 / h; rim[n * 2] = -ex; rim[n * 2 + 1] = ey; // colour comes from just inside the edge
+          if (kind !== 'shoes' && ey < 0 && y > .6) { const t = Math.max(0, Math.min(1, (Math.abs(ey) - .45) / .4)); const near = Math.min(A(x - 14 / w, ty), A(x + 14 / w, ty)) / 255; d = z(x * X - .5, ty * Y - .5) * t * t * (3 - 2 * t) * near; } // hems and waist stay open
           if (solidData !== data && x > .3 && x < .7 && y > .4) d = z(tx * X - .5, ty * Y - .5); // a jacket's front edges hang clear of the trousers
         }
       }
       pos[n * 3] = (x - .5) * mw; pos[n * 3 + 1] = (.5 - y) * mh; pos[n * 3 + 2] = d; uv[n * 2] = tx; uv[n * 2 + 1] = 1 - ty;
     }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * row + i, b = a + 1, c = a + row, d = c + 1; for (const t of [[a, c, b], [c, d, b]]) if (t.some(n => inside[n])) idx.push(...t); }
+    if (kind === 'top') { // even out the outline and the swell, so a turned sleeve has no steps
+      const live = new Uint8Array(V); for (const n of idx) live[n] = 1;
+      for (let k = 0; k < 6; k++) {
+        const P = pos.slice();
+        for (let j = 1; j < NY; j++) for (let i = 1; i < NX; i++) {
+          const n = j * row + i; if (!live[n]) continue; const edge = !inside[n]; let a = 0, b = 0, c = 0, s = 0;
+          for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const m = n + q * row + p; if (!live[m] || (edge && inside[m])) continue; a += P[m * 3]; b += P[m * 3 + 1]; c += P[m * 3 + 2]; s++; }
+          if (edge) { if (s < 3) continue; pos[n * 3] = (P[n * 3] + a / s) / 2; pos[n * 3 + 1] = (P[n * 3 + 1] + b / s) / 2; }
+          pos[n * 3 + 2] = (P[n * 3 + 2] + c / s) / 2;
+        }
+      }
+    }
     return { pos, uv, rim, idx, V, A };
+    };
+    // Trousers are two smooth legs that run together at the hips, so their sides stay clean from every angle
+    const legs = () => {
+      const full = document.createElement('canvas'); full.width = w; full.height = h; const f = full.getContext('2d', { willReadFrequently: true }); f.drawImage(im, 0, 0);
+      const px = f.getImageData(0, 0, w, h).data, a = (x, y) => px[(y * w + x) * 4 + 3];
+      const cut = (x, y, s) => { const p = a(x, y), o = x - s < 0 || x - s >= w ? 0 : a(x - s, y); return x + .5 - s * .5 - s * Math.max(0, Math.min(1, (p - 128) / Math.max(1, p - o) )) ; }; // the edge between two pixels
+      const E = [];
+      for (let y = 0; y < h; y++) {
+        let l = 0, m = w - 1; while (l < w && a(l, y) < 128) l++; while (m > 0 && a(m, y) < 128) m--;
+        if (l >= m) { E.push(null); continue; }
+        let best = 0, i0 = 0, i1 = 0, s = -1; for (let x = w * .25 | 0; x < w * .75; x++) { if (a(x, y) < 128) { if (s < 0) s = x; if (x - s + 1 > best) { best = x - s + 1; i0 = s; i1 = x; } } else s = -1; }
+        E.push([cut(l, y, 1), y > h * .2 && best > 1 ? cut(i0 - 1, y, -1) : null, y > h * .2 && best > 1 ? cut(i1 + 1, y, 1) : null, cut(m, y, -1)]);
+      }
+      let y0 = E.findIndex(e => e), fork = E.findIndex(e => e && e[1] !== null), bot = [0, 1].map(k => { let v = h - 1; while (v > fork && !(E[v] && E[v][1] !== null && E[v][k * 2 + 1] - E[v][k * 2] > w * .2)) v--; return v; });
+      const px1 = 840 / h, mid = (E[fork][1] + E[fork][2]) / 2, N = 24, M = 150, pos = [], uv = [], idx = [], rim = [];
+      const arc = (t, p) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), p)), 1 / p);
+      for (const leg of [0, 1]) {
+        const from = pos.length / 3;
+        for (let j = 0; j <= M; j++) {
+          const y = y0 + (bot[leg] - y0) * j / M, e = E[Math.round(y)] || E[Math.min(...bot)], two = e[1] !== null && y >= fork, lo = leg ? (two ? e[2] : mid) : e[0], hi = leg ? e[3] : (two ? e[1] : mid);
+          const near = Math.max(0, Math.min(1, (y - fork + h * .16) / (h * .2))), k = near * near * (3 - 2 * near), hw = (e[3] - e[0]) / 2, hc = (e[3] + e[0]) / 2;
+          for (let i = 0; i <= N; i++) {
+            const s = -Math.cos(Math.PI * i / N), x = (lo + hi) / 2 + (hi - lo) / 2 * s;
+            const hip = arc((x - hc) / hw, 2.3) * .076, one = arc(s, 2) * Math.min(.076, (hi - lo) / 2 * px1 * U * 1.02);
+            pos.push((x / w - .5) * mw, (.5 - y / h) * mh, hip * (1 - k) + one * k);
+            const inset = Math.max(lo + (leg && !two ? 0 : 3), Math.min(hi - (!leg && !two ? 0 : 3), x)); uv.push(inset / w, 1 - Math.min(y, bot[leg] - 3) / h);
+            const side = i === 0 && (two || !leg) ? -1 : i === N && (two || leg) ? 1 : 0; rim.push(side, 0);
+          }
+        }
+        for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const p = from + j * (N + 1) + i, q = p + N + 1; idx.push(p, q, p + 1, q, q + 1, p + 1); }
+      }
+      return { pos: new Float32Array(pos), uv: new Float32Array(uv), rim, idx, V: pos.length / 3, A: null };
     };
     let full = data;
     if (name.startsWith('suit-')) { // the jacket's fronts are cut away, its back is not
@@ -566,7 +733,7 @@ function openFigure(canvas, { file, tint, still }) {
       for (let y = 0; y < Y; y++) for (let x = X * .3 | 0; x < X * .7; x++) if (data[(y * X + x) * 4 + 3] > 200) low = y;
       for (let y = Y * .4 | 0; y < low - 3; y++) for (let x = X * .3 | 0; x < X * .7; x++) full[(y * X + x) * 4 + 3] = 255;
     }
-    const front = mesh(data, full), back = full === data ? front : mesh(full), { A } = front;
+    const front = kind === 'pants' ? legs() : mesh(data, full), back = full === data ? front : mesh(full), { A } = front;
     const g = new T.Group();
     const shell = (map, dir) => {
       const { pos, uv, rim, idx, V } = dir > 0 ? front : back;
@@ -582,7 +749,7 @@ function openFigure(canvas, { file, tint, still }) {
     const face = texture(im); shell(face, 1); shell(kind === 'shoes' ? face : texture(plain(im, kind, name.startsWith('suit-'))), -1);
     g.position.y = kind === 'top' ? 1370 * U - mh / 2 : kind === 'pants' ? (1370 - 390) * U - mh / 2 : .012 + mh / 2;
     let hem = 0; if (kind === 'top') for (let y = 0; y < Y; y++) if (A(.4, y / Y) > 140) hem = g.position.y + mh / 2 - y / Y * mh;
-    return { g, name, kind, hem, suit: name.startsWith('suit') };
+    return { g, name, kind, puff: 0, hem, suit: name.startsWith('suit') };
   }
   function plain(im, kind, suit) { // the back: the garment's own cloth and sleeve folds, without what only the front has
     const c = document.createElement('canvas'), w = c.width = im.width, h = c.height = im.height, g = c.getContext('2d', { willReadFrequently: true });
@@ -615,6 +782,7 @@ function openFigure(canvas, { file, tint, still }) {
       if (p.name.includes('|')) { made.delete(p.name); p.g.traverse(m => { if (m.isMesh) { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); } }); } // too many shirt and tie pairs to keep
     });
     list.forEach(p => body.add(p.g));
+    list.forEach(p => { if (p.kind !== 'shoes' && (fresh || !had.includes(p))) p.puff = 0; });
     list[0].g.traverse(m => { if (m.material) { m.material.clippingPlanes = suit ? null : [new T.Plane(new T.Vector3(0, -1, 0), list[2].hem + (l.top.startsWith('shirt') ? .07 : .02))]; } }); // no waistband showing between shirt and sleeve
     if (fresh || !had.length) { intro = 1; turn = speed = 0; }
     else if (had.some(p => !list.includes(p)) && Math.cos(turn) < .5) { home = true; speed = 0; } // turn back so the new piece is seen
@@ -628,9 +796,15 @@ function openFigure(canvas, { file, tint, still }) {
     if (intro) intro = still ? 0 : Math.max(0, intro - dt / 1.3);
     const a = turn - intro * intro * intro * 1.1 - .22;
     body.rotation.y = a;
+    let filling = false;
+    for (const p of parts) if (p.kind !== 'shoes') { // cloth arrives flat, as it hung on the rail, and fills out as if a body stepped into it
+      if (p.puff < 1) { p.puff = still ? 1 : Math.min(1, p.puff + dt / .95); filling ||= p.puff < 1; }
+      const v = p.puff, e = 1 - Math.pow(1 - v, 3) * Math.cos(v * 7.5);
+      p.g.scale.set(1 + .035 * (1 - e), 1, .05 + .95 * e);
+    }
     for (const p of parts) if (p.kind === 'shoes') p.g.rotation.y = -a + Math.sin(a) * .5; // photographed from one angle, so they follow only a little
     renderer.render(scene, camera);
-    if (on && (speed || intro || drag || home)) wake(); else last = 0;
+    if (on && (speed || intro || drag || home || filling)) wake(); else last = 0;
   }
   function wake() { if (on && !raf) raf = requestAnimationFrame(frame); }
   function fit() {
@@ -651,7 +825,7 @@ function openFigure(canvas, { file, tint, still }) {
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
   canvas.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { if (still) turn += d * .5; else speed = d * 2; wake(); } });
   new ResizeObserver(fit).observe(canvas);
-  return { show, play(v) { on = v; last = 0; wake(); }, set turn(v) { turn = v; wake(); }, get turn() { return turn; } };
+  return { show, puff() { parts.forEach(p => { if (p.kind !== 'shoes') p.puff = 0; }); wake(); }, play(v) { on = v; last = 0; wake(); }, set turn(v) { turn = v; wake(); }, get turn() { return turn; } };
 }
 
 /* Paints a shirt and a tie into a suit's photo. `parts` holds two pictures side by side, for the area that starts at (150, 20):

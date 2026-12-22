@@ -45,7 +45,7 @@ img { display: block; }
   transition: background .2s, color .2s;
 }
 .btn:hover { background: #3a3733; }
-.sizes, .sw, .types { display: flex; flex-wrap: wrap; gap: 6px; }
+.sizes, .sw, .types, .brands { display: flex; flex-wrap: wrap; gap: 6px; }
 .sizes { direction: ltr; justify-content: flex-end; }
 .sizes button {
   min-width: 40px; height: 38px; padding: 0 8px; border: 1px solid var(--line); font-size: 13px; font-weight: 500;
@@ -123,6 +123,8 @@ img { display: block; }
 .row .nm { display: flex; justify-content: space-between; gap: 10px; font-weight: 500; font-size: 15px; }
 .row .nm span + span { white-space: nowrap; }
 .row .in { display: grid; gap: 9px; align-content: start; }
+.brands button { min-height: 34px; padding: 0 14px; border: 1px solid var(--line, #d5d0c4); border-radius: 99px; background: #fff; font-size: 13px; }
+.brands button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #fff; }
 .row .sizes { flex-wrap: nowrap; gap: 5px; }
 .row .sizes button { flex: 0 1 46px; min-width: 0; padding: 0; }
 .types button { font-size: 13px; padding: 5px 0; margin-inline-end: 10px; color: var(--soft); border-bottom: 1px solid transparent; }
@@ -282,6 +284,8 @@ const COLORS = {
 };
 const TIES = ['navy', 'blue', 'burgundy', 'red', 'black', 'grey', 'olive', 'gold'], ONE = ['قياس واحد'];
 const CLOTH = ['S', 'M', 'L', 'XL'], FEET = ['40', '41', '42', '43', '44', '45'];
+// Brands the shop sells, by kind of garment. Names only: edit them to match the stock
+const BRANDS = { tee: ['Nike', 'Polo'], polo: ['Polo', 'Nike'], hoodie: ['Nike', 'Polo'], sneaker: ['Nike', 'Polo'] };
 const PRODUCTS = {
   suit:     { name: 'قاط',            type: 'قاط',      group: 'قاط رسمي',       price: 350000, slot: 'top',   dept: 'formal', colors: ['navy', 'black', 'taupe', 'lightblue', 'khaki', 'charcoal', 'burgundy', 'brown'] },
   shirt:    { name: 'قميص',           type: 'قميص',     group: 'قمصان',          price: 55000,  slot: 'top',   dept: 'formal', colors: ['white', 'sky', 'pink', 'beige', 'navy', 'black', 'grey', 'burgundy', 'olive', 'charcoal', 'mint', 'blue'] },
@@ -347,6 +351,8 @@ const swHTML = id => {
   return `<div class="sw">${PRODUCTS[k].colors.map(c => `<button data-id="${k}-${c}" style="--c:${COLORS[c][1]}" aria-label="${COLORS[c][0]}" title="${COLORS[c][0]}" aria-pressed="${c === now}"></button>`).join('')}</div>`;
 };
 const szHTML = (id, now) => sizesOf(id) === ONE ? '' : `<div class="sizes${prod(id).slot === 'shoes' ? ' six' : ''}" role="group" aria-label="المقاس">${sizesOf(id).map(s => `<button data-size="${s}" aria-pressed="${s === now}">${s}</button>`).join('')}</div>`;
+const brandsOf = id => BRANDS[split(id)[0]] || [];
+const brHTML = (id, now) => brandsOf(id).length ? `<div class="brands" role="group" aria-label="الماركة">${brandsOf(id).map(b => `<button data-brand="${b}" aria-pressed="${b === now}"><bdi>${b}</bdi></button>`).join('')}</div>` : '';
 const press = (box, btn) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
 function ask(box) { box.classList.remove('ask'); void box.offsetWidth; box.classList.add('ask'); }
 
@@ -357,7 +363,7 @@ function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); 
 const KEY = 'mk-store-cart';
 let cart = [];
 try {
-  cart = JSON.parse(localStorage.getItem(KEY) || '[]').filter(e => e && isId(e.id) && sizesOf(e.id).includes(e.size) && Number.isInteger(e.qty) && e.qty > 0 && e.qty < 100);
+  cart = JSON.parse(localStorage.getItem(KEY) || '[]').filter(e => e && isId(e.id) && sizesOf(e.id).includes(e.size) && Number.isInteger(e.qty) && e.qty > 0 && e.qty < 100).map(e => ({ id: e.id, size: e.size, qty: e.qty, brand: brandsOf(e.id).includes(e.brand) ? e.brand : '' }));
 } catch { cart = []; }
 function saveCart() {
   try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {}
@@ -368,13 +374,13 @@ function saveCart() {
   $('cart-f').hidden = !n;
   $('total').textContent = money(cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0));
   $('lines').innerHTML = n ? cart.map((e, i) => `<div class="line"><div class="pic">${picHTML(e.id)}</div>
-    <div><b>${nameOf(e.id)}</b>${e.size === ONE[0] ? '' : `<small>المقاس <bdi>${e.size}</bdi></small>`}<div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
+    <div><b>${nameOf(e.id)}${e.brand ? ` <bdi>${e.brand}</bdi>` : ''}</b>${e.size === ONE[0] ? '' : `<small>المقاس <bdi>${e.size}</bdi></small>`}<div class="qty"><button data-i="${i}" data-q="1" aria-label="زيادة">+</button><span>${e.qty}</span><button data-i="${i}" data-q="-1" aria-label="تقليل">−</button></div></div>
     <div><span>${money(e.qty * prod(e.id).price)}</span><button class="rm" data-i="${i}" data-q="0">حذف</button></div></div>`).join('') : '<p class="empty">السلة فارغة</p>';
 }
 function add(items) {
-  for (const { id, size } of items) {
-    const e = cart.find(e => e.id === id && e.size === size);
-    if (e) e.qty = Math.min(99, e.qty + 1); else cart.push({ id, size, qty: 1 });
+  for (const { id, size, brand = '' } of items) {
+    const e = cart.find(e => e.id === id && e.size === size && e.brand === brand);
+    if (e) e.qty = Math.min(99, e.qty + 1); else cart.push({ id, size, brand, qty: 1 });
   }
   saveCart();
   toast('أضيف إلى السلة');
@@ -393,7 +399,7 @@ $('bag').addEventListener('click', () => $('cart').showModal());
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
 $('copy').addEventListener('click', async () => {
-  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
+  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)}${e.brand ? ` ${e.brand}` : ''}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea');
@@ -440,7 +446,7 @@ function openFit() {
   $('det').inert = false; $('top').firstElementChild.inert = true;
   tag.hidden = true;
   if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now]); } catch { $('det').classList.add('flat'); }
-  fig?.play(true);
+  fig?.play(true); fig?.puff();
   $('det').scrollTop = 0;
   $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
   $('det').scrollTop = 0;
@@ -455,8 +461,9 @@ $('shut').addEventListener('click', closeFit);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && document.body.classList.contains('open')) closeFit(); });
 
 /* ---------- Stylist: one outfit in the round ---------- */
-const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }; // sizes are picked once and kept for every outfit
+const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }, brand = {}; // sizes are picked once and kept for every outfit
 let now = 0, mine = false, picked = '', fig = null;
+const brandFor = (s, id) => brandsOf(id).includes(brand[s]) ? brand[s] : '';
 const active = () => now, mod = (a, n) => ((a % n) + n) % n;
 function wearLook(i) {
   now = mod(i, N); picked = '';
@@ -476,7 +483,7 @@ function panel() {
     if (s === 'tie') kinds.push(['', 'بدون']);
     const types = kinds.map(([t, n]) => `<button data-type="${t}" aria-pressed="${t === k}">${n}</button>`).join('');
     if (!id) return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic"></div><div class="in"><div class="nm"><span>بدون ربطة</span></div><div class="types">${types}</div></div></div>`;
-    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
+    return `<div class="row${s === picked ? ' pick' : ''}" data-slot="${s}"><div class="pic">${picHTML(id)}</div><div class="in"><div class="nm"><span>${nameOf(id)}</span><span>${money(prod(id).price)}</span></div>${types ? `<div class="types">${types}</div>` : ''}${brHTML(id, brandFor(s, id))}${swHTML(id)}${szHTML(id, size[s])}<button class="btn one" data-one>أضف هذه فقط</button></div></div>`;
   }).join('');
   $('sum').textContent = money(S.reduce((a, s) => a + (l[s] ? prod(l[s]).price : 0), 0));
   $('msg').hidden = true;
@@ -505,9 +512,10 @@ $('rows').addEventListener('click', e => {
   if (!b) return;
   const slot = b.closest('.row').dataset.slot, back = q => $('rows').querySelector(`[data-slot=${slot}] ${q}`).focus({ preventScroll: true });
   if ('one' in b.dataset) {
-    if (size[slot]) return add([{ id: LOOKS[active()][slot], size: size[slot] }]);
+    if (size[slot]) return add([{ id: LOOKS[active()][slot], size: size[slot], brand: brandFor(slot, LOOKS[active()][slot]) }]);
     ask(b.parentNode.querySelector('.sizes')); return toast('اختر المقاس');
   }
+  if (b.dataset.brand) { const on = b.getAttribute('aria-pressed') !== 'true'; brand[slot] = on ? b.dataset.brand : ''; press(b.parentNode, on ? b : null); return; }
   if (b.dataset.id) { wear(slot, b.dataset.id); back(`[data-id="${b.dataset.id}"]`); }
   else if (b.dataset.type === '') { wear(slot, null); back('[data-type=""]'); }
   else if (b.dataset.type) {
@@ -518,7 +526,7 @@ $('rows').addEventListener('click', e => {
 });
 $('all').addEventListener('click', () => {
   const l = LOOKS[active()], S = slotsOf(l).filter(s => l[s]), miss = S.filter(s => !size[s]);
-  if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s] })));
+  if (!miss.length) return add(S.map(s => ({ id: l[s], size: size[s], brand: brandFor(s, l[s]) })));
   miss.forEach(s => ask($('rows').querySelector(`[data-slot=${s}] .sizes`)));
   $('msg').textContent = 'اختر المقاس: ' + miss.map(s => prod(l[s]).name).join('، ');
   $('msg').hidden = false;
