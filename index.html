@@ -176,6 +176,15 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 #cart.till::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fdfcf9; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 8px repeat-x; }
 #cart.till::backdrop { background: none; }
 #cart.till header, #cart.till .line { border-bottom-style: dashed; border-color: #cfc8bb; }
+/* the paper bill names the shop, its order and the day, and ends with a line of thanks: a bill, not a list */
+#bill-top, #bill-end { display: none; }
+#cart.till #bill-top { display: grid; justify-items: center; gap: 2px; padding: 14px 20px 12px; border-bottom: 1px dashed #cfc8bb; }
+#cart.till #bill-top strong { font: 600 22px Jost, Arial; letter-spacing: .22em; }
+#cart.till #bill-top span { font-size: 13px; color: var(--soft); letter-spacing: .08em; }
+#cart.till #bill-no { display: flex; gap: 14px; }
+#cart.till #bill-end { display: block; margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--soft); }
+#cart.till header { border: 0; padding-bottom: 0; }
+#cart.till header h2 { visibility: hidden; }
 html:has(#cart[open]) { overflow: hidden; }
 body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 @keyframes print { from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); } to { clip-path: inset(0); transform: none; } }
@@ -228,6 +237,10 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
   .qty button { width: 46px; height: 44px; }
   .line .x, .line [data-q] { min-height: 44px; }
   .row .pic { max-width: 96px; } /* the picture gives its room to the choices beside it */
+  #cart.till header { position: absolute; padding: 8px 12px; }
+  #cart.till #bill-top { padding: 12px 20px 10px; }
+  #cart.till #bill-top strong { font-size: 17px; letter-spacing: .18em; }
+  #cart.till #bill-top span { font-size: 11px; }
   #rows .btn.one { min-height: 44px; }
   #rows .sizes { flex-wrap: wrap; } /* six shoe sizes take two lines rather than squeeze to nothing */
   #rows .sizes button { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 6px; }
@@ -293,8 +306,9 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
 
 <dialog id="cart" aria-labelledby="cart-t">
   <header><h2 id="cart-t">السلة</h2><button class="x" id="cart-x" aria-label="إغلاق السلة">×</button></header>
+  <div id="bill-top"><strong>MK STORE</strong><span>فاتورة</span><span id="bill-no"></span></div>
   <div id="lines"></div>
-  <div class="foot" id="cart-f"><div><span>المجموع</span><span id="total"></span></div><button class="btn" id="copy">انسخ الطلب</button></div>
+  <div class="foot" id="cart-f"><div><span>المجموع</span><span id="total"></span></div><p id="bill-end">شكراً لتسوّقك معنا</p><button class="btn" id="copy">انسخ الطلب</button></div>
 </dialog>
 <div id="toast" role="status"></div>
 
@@ -442,12 +456,15 @@ $('lines').addEventListener('click', e => {
   ($('lines').querySelector(`[data-i="${i}"][data-q="${q}"]`) || $('cart-x')).focus();
 });
 // the bag is paid for at the till: the shopper is walked over to it and the bill is printed beside the counter
+const order = Math.floor(Math.random() * 4000 + 1000); // one number for this visit, on the paper and on the shop's screen
 const ring = () => room?.ring(cart.map(e => e.id), cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0), money,
-  cart.map(e => ({ name: nameOf(e.id), size: e.size, qty: e.qty, price: prod(e.id).price })));
+  cart.map(e => ({ name: nameOf(e.id), size: e.size, qty: e.qty, price: prod(e.id).price })), order);
 let dressing = false;
 $('bag').addEventListener('click', () => {
   if ($('cart').open) return;
   $('cart').classList.toggle('till', !!room);
+  const d = new Date(), two = n => String(n).padStart(2, '0');
+  $('bill-no').innerHTML = `<span>طلب رقم ${order}</span><span>${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}</span>`;
   if (room) {
     dressing = document.body.classList.contains('open'); if (dressing) closeFit();
     scrollTo({ top: 0, behavior: 'instant' });

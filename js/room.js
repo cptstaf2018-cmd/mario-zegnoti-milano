@@ -314,7 +314,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
      pieces in columns — what it is, its size, how many, what it costs — a rule, the
      total, and a line of thanks. A long order keeps its last line for what is left over. */
   const AR = '"IBM Plex Sans Arabic", Tahoma';
-  const ordered = Math.floor(Math.random() * 4000 + 1000);
+  let ordered = Math.floor(Math.random() * 4000 + 1000); // the shop and the paper bill carry the same order number
   function display() {
     const g = sc.getContext('2d'), W = 1376, H = 864, v = Math.round(shown / 250) * 250, L = bill.lines;
     const R = 1230, Lx = 146; // the right and left margins: Arabic reads from R
@@ -390,7 +390,8 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   }) }), 0, 1.375, DOOR - .03, Math.PI);
   doors.visible = false;
   // what is in the bag hangs behind the counter; shoes stand on it
-  function ring(list, total, text, lines = []) {
+  function ring(list, total, text, lines = [], order) {
+    if (order) ordered = order;
     bill = { total, text, n: list.length, lines };
     const left = list.slice(), keep = [];
     for (const it of bought.splice(0)) { const i = left.indexOf(it.id); if (i < 0) { world.remove(it.g); it.m.geometry.dispose(); it.m.material.dispose(); it.tex.dispose(); } else { left.splice(i, 1); keep.push(it); } }
