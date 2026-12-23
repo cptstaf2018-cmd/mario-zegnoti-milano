@@ -433,7 +433,8 @@ $('lines').addEventListener('click', e => {
   ($('lines').querySelector(`[data-i="${i}"][data-q="${q}"]`) || $('cart-x')).focus();
 });
 // the bag is paid for at the till: the shopper is walked over to it and the bill is printed beside the counter
-const ring = () => room?.ring(cart.map(e => e.id), cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0), money);
+const ring = () => room?.ring(cart.map(e => e.id), cart.reduce((a, e) => a + e.qty * prod(e.id).price, 0), money,
+  cart.map(e => ({ name: nameOf(e.id), size: e.size, qty: e.qty, price: prod(e.id).price })));
 let dressing = false;
 $('bag').addEventListener('click', () => {
   if ($('cart').open) return;
@@ -570,7 +571,8 @@ function dress(id, s) {
   if (suit && slot === 'pants') l.top = l.shirt; // a suit has its own trousers
   if (slot === 'tie' && !suit) l.top = 'suit-navy';
   if (s) size[slot] = s;
-  main = slot; buy = new Set([slot]);
+  main = slot;
+  buy = new Set(split(id)[0] === 'suit' ? ['top', 'shirt', 'tie', 'shoes'] : [slot]);
   wear(slot, id);
 }
 $('rows').addEventListener('click', e => {
