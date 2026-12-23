@@ -101,6 +101,10 @@ img { display: block; }
 .walk h2 { position: absolute; top: 30px; inset-inline-start: 44px; z-index: 3; pointer-events: none; }
 #fig { flex: 1; min-height: 0; width: 100%; display: block; touch-action: pan-y; cursor: grab; }
 #fig:active { cursor: grabbing; }
+#mdl { flex: 1; min-height: 0; width: 100%; display: none; object-fit: contain; object-position: center bottom; -webkit-user-drag: none; user-select: none; }
+#det.model #fig { display: none; }
+#det.model #mdl { display: block; }
+#det.model .turn { visibility: hidden; }
 .fit { position: absolute; inset: 0; }
 .fit img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
 .ctl { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 8px 34px 24px; direction: ltr; }
@@ -262,6 +266,7 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
     <div class="walk" id="walk">
       <h2>نسّق لبستك</h2>
       <canvas id="fig" tabindex="0" role="img" aria-label="اللبسة، اسحب أو استخدم الأسهم لتديرها"></canvas>
+      <img id="mdl" alt="" decoding="async">
       <p class="turn">اسحب لتدير اللبسة</p>
       <div class="ctl">
         <button id="prev" aria-label="اللبسة السابقة"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -477,8 +482,8 @@ function openFit() {
   document.body.classList.add('open');
   $('det').inert = false; $('top').firstElementChild.inert = true;
   tag.hidden = true;
-  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); fig.show(LOOKS[now], true, picked); } catch { $('det').classList.add('flat'); }
-  fig?.play(true); fig?.puff();
+  if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); } catch { $('det').classList.add('flat'); }
+  fig?.puff(); showFig(LOOKS[now], true, picked);
   $('det').scrollTop = 0;
   $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
   $('det').scrollTop = 0;
@@ -492,6 +497,21 @@ function closeFit() {
 $('shut').addEventListener('click', closeFit);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && document.body.classList.contains('open')) closeFit(); });
 
+/* ---------- The model wearing the piece ---------- */
+/* Photographs of one model in each piece. When the chosen piece has one, it is shown in place of the
+   turntable, because a photograph of a worn garment reads better than cloth inflated from a flat picture. */
+const MODEL = new Set(["hoodie-beige", "hoodie-black", "hoodie-blue", "hoodie-brown", "hoodie-burgundy", "hoodie-charcoal", "hoodie-grey", "hoodie-navy", "hoodie-olive", "jeans-black", "jeans-blue", "jeans-lightblue", "polo-beige", "polo-black", "polo-brown", "polo-burgundy", "polo-charcoal", "polo-grey", "polo-mint", "polo-navy", "polo-olive", "polo-pink", "polo-sky", "polo-white", "shirt-beige", "shirt-black", "shirt-blue", "shirt-burgundy", "shirt-charcoal", "shirt-grey", "shirt-mint", "shirt-navy", "shirt-olive", "shirt-pink", "shirt-sky", "shirt-white", "suit-black", "suit-brown", "suit-burgundy", "suit-charcoal", "suit-khaki", "suit-lightblue", "suit-navy", "suit-taupe", "tee-beige", "tee-black", "tee-brown", "tee-burgundy", "tee-charcoal", "tee-grey", "tee-mint", "tee-navy", "tee-olive", "tee-pink", "tee-sky", "tee-white", "trend-blazer", "trend-bomber", "trend-chore", "trend-corduroy", "trend-puffer", "trend-quarterzip", "trend-rollneck", "trend-rugby", "trousers-beige", "trousers-black", "trousers-brown", "trousers-burgundy", "trousers-charcoal", "trousers-grey", "trousers-khaki", "trousers-navy", "trousers-olive", "trousers-taupe"]);
+const modelOf = (l, piece) => {
+  const order = piece === 'pants' ? [l.pants, l.top] : [l.top, l.pants];
+  return order.find(id => id && MODEL.has(id)) || '';
+};
+function showFig(l, fresh, piece) {
+  const id = modelOf(l, piece), img = $('mdl');
+  $('det').classList.toggle('model', !!id);
+  if (id) { if (!img.src.endsWith(`/${id}.webp`)) img.src = `./images/model/${id}.webp`; img.alt = nameOf(id); fig?.play(false); return; }
+  fig?.play(true); fig?.show(l, fresh, piece);
+}
+
 /* ---------- Stylist: one outfit in the round ---------- */
 const N = LOOKS.length, size = { top: null, pants: null, shirt: null, tie: ONE[0], shoes: null }, brand = {}; // sizes are picked once and kept for every outfit
 let now = 0, mine = false, picked = '', fig = null;
@@ -502,7 +522,7 @@ const active = () => now, mod = (a, n) => ((a % n) + n) % n;
 function wearLook(i) {
   now = mod(i, N); picked = main = ''; buy = new Set(slotsOf(LOOKS[now])); shown = new Set(buy);
   $('ticks').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === now));
-  panel(); fig?.show(LOOKS[now], true);
+  panel(); showFig(LOOKS[now], true);
 }
 $('ticks').innerHTML = LOOKS.map((_, i) => `<button aria-label="لبسة ${i + 1}"></button>`).join('');
 $('ticks').addEventListener('click', e => { const i = [...$('ticks').children].indexOf(e.target.closest('button')); if (i >= 0) wearLook(i); });
@@ -533,7 +553,7 @@ function wear(slot, id) {
   if (!main) S.forEach(s => shown.has(s) || buy.add(s)); // a suit brings a shirt and a tie
   shown = new Set(S);
   picked = slot;
-  fig?.show(LOOKS[now], false, slot);
+  showFig(LOOKS[now], false, slot);
   panel();
 }
 // Put one piece on. The first one brings an outfit that suits it; the next ones go on the same outfit.
