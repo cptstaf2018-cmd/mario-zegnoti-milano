@@ -183,11 +183,38 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 #cart.till #bill-top span { font-size: 13px; color: var(--soft); letter-spacing: .08em; }
 #cart.till #bill-no { display: flex; gap: 14px; }
 #cart.till #bill-end { display: block; margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--soft); }
-.foot .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ph { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 400; }
+.ph span { white-space: nowrap; }
+.ph input { flex: 0 1 190px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: #fff; font: inherit; direction: ltr; text-align: start; }
+.ph input:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+#cart.till #bill-end { color: var(--soft); }
+/* the final bill: one slip, read on its own, over the shop */
+#bill { margin: auto; max-width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; background: none; overflow: visible; color: var(--text); }
+#bill::backdrop { background: rgba(43,32,30,.55); }
+#bill[open] { display: grid; gap: 14px; animation: rise .35s var(--ease); }
+#bill .slip {
+  position: relative; padding: 26px 26px 30px; background: #fdfcf9; max-height: calc(100dvh - 140px); overflow: auto;
+  filter: drop-shadow(0 18px 40px rgba(0,0,0,.35));
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 9px repeat-x;
+}
+#bill h2 { text-align: center; font: 600 28px Jost, Arial; letter-spacing: .24em; }
+#bill .kind { margin: 2px 0 16px; text-align: center; font-size: 13px; color: var(--soft); letter-spacing: .1em; }
+#bill dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; padding: 14px 0; border-top: 1px solid var(--text); border-bottom: 1px dashed #cfc8bb; font-size: 14px; }
+#bill dt { color: var(--soft); }
+#bill dd { margin: 0; }
+#bill .bl { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px dashed #cfc8bb; }
+#bill .bl .pic { position: relative; width: 56px; aspect-ratio: 4/5; overflow: hidden; background: var(--card); }
+#bill .bl b { display: block; font-size: 15px; }
+#bill .bl small { color: var(--soft); font-size: 13px; }
+#bill .bl .m { font-size: 15px; white-space: nowrap; }
+#bill .grand { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 0; font-weight: 700; }
+#bill .grand span:last-child { font-size: 26px; }
+#bill .ty { margin: 16px 0 0; text-align: center; font-size: 14px; }
+#bill .trial { margin: 4px 0 0; text-align: center; font-size: 12px; color: var(--soft); }
+#bill .acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .acts .btn { min-height: 46px; padding: 0 10px; font-size: 14px; }
-.acts .alt { background: none; color: var(--text); border: 1px solid var(--line); }
+.acts .alt { background: #fdfcf9; color: var(--text); border: 1px solid var(--line); }
 .acts .alt:hover { background: #f3f0ea; }
-#prn { grid-column: 1 / -1; }
 /* the bill is also a piece of paper: printing gives it the sheet to itself */
 #sheet { display: none; }
 @page { margin: 18mm 16mm; }
@@ -263,6 +290,13 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
   #cart.till #bill-top { padding: 12px 20px 10px; }
   #cart.till #bill-top strong { font-size: 17px; letter-spacing: .18em; }
   #cart.till #bill-top span { font-size: 11px; }
+  /* the slip gives its room to the pieces on a small screen */
+  #bill .slip { padding: 20px 18px 24px; max-height: calc(100dvh - 120px); }
+  #bill h2 { font-size: 22px; letter-spacing: .2em; }
+  #bill .kind { margin-bottom: 12px; }
+  #bill dl { padding: 12px 0; font-size: 13px; }
+  #bill .grand span:last-child { font-size: 22px; }
+  #bill .bl { padding: 10px 0; }
   #rows .btn.one { min-height: 44px; }
   #rows .sizes { flex-wrap: wrap; } /* six shoe sizes take two lines rather than squeeze to nothing */
   #rows .sizes button { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 6px; }
@@ -330,7 +364,19 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
   <header><h2 id="cart-t">السلة</h2><button class="x" id="cart-x" aria-label="إغلاق السلة">×</button></header>
   <div id="bill-top"><strong>MK STORE</strong><span>فاتورة</span><span id="bill-no"></span></div>
   <div id="lines"></div>
-  <div class="foot" id="cart-f"><div><span>المجموع</span><span id="total"></span></div><p id="bill-end">شكراً لتسوّقك معنا</p><div class="acts"><button class="btn" id="prn">اطبع الفاتورة</button><button class="btn alt" id="send">أرسلها للعميل</button><button class="btn alt" id="copy">انسخ الطلب</button></div></div>
+  <div class="foot" id="cart-f"><div><span>المجموع</span><span id="total"></span></div><label class="ph"><span>هاتف الزبون</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="07XXXXXXXXX" maxlength="15"></label><p id="bill-end">أسعار تجريبية · الطلب لا يُرسل بعد</p><button class="btn" id="final">عرض الفاتورة النهائية</button></div>
+</dialog>
+<dialog id="bill" aria-labelledby="bill-h">
+  <div class="slip">
+    <h2 id="bill-h">MK STORE</h2>
+    <p class="kind">فاتورة</p>
+    <dl id="bill-info"></dl>
+    <div id="bill-lines"></div>
+    <div class="grand"><span>المجموع الكلي</span><span id="bill-sum"></span></div>
+    <p class="ty">شكراً لاختيارك MK STORE</p>
+    <p class="trial">أسعار تجريبية</p>
+  </div>
+  <div class="acts"><button class="btn alt" id="bill-back">رجوع للسلة</button><button class="btn alt" id="bill-copy">نسخ</button><button class="btn" id="bill-print">طباعة</button></div>
 </dialog>
 <div id="sheet" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
@@ -499,44 +545,52 @@ $('bag').addEventListener('click', () => {
 $('cart').addEventListener('close', () => { if (!room) return; room.pay(false); if (dressing) openFit(); dressing = false; });
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
-// the same bill in three places: the printer, a message to the shopper, and the clipboard
-function billHead() {
-  const d = new Date(), two = n => String(n).padStart(2, '0');
-  return { no: order, date: `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}` };
+// one bill, shown on its own slip, printed, or copied
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pieces = () => cart.reduce((a, e) => a + e.qty, 0);
+const phone = () => $('phone').value.replace(/[^\d+ ]/g, '').trim();
+const when = () => new Date().toLocaleString('ar-IQ', { dateStyle: 'long', timeStyle: 'short' });
+const billLine = e => `${nameOf(e.id)}${e.brand ? ` ${e.brand}` : ''}${e.size === ONE[0] ? '' : ` - المقاس ${e.size}`} - ${e.qty} × ${money(prod(e.id).price)} - ${money(e.qty * prod(e.id).price)}`;
+const billText = () => ['MK STORE — فاتورة', `طلب رقم ${order}`, `التاريخ: ${when()}`,
+  ...(phone() ? [`هاتف الزبون: ${phone()}`] : []), `عدد القطع: ${pieces()}`, '',
+  ...cart.map(billLine), '', `المجموع الكلي: ${$('total').textContent}`,
+  'شكراً لاختيارك MK STORE', 'أسعار تجريبية'].join('\n');
+
+function openBill() {
+  const info = [['التاريخ', when()], ...(phone() ? [['هاتف الزبون', phone()]] : []),
+    ['رقم الطلب', order], ['عدد القطع', pieces()]];
+  $('bill-info').innerHTML = info.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('bill-lines').innerHTML = cart.map(e => `<div class="bl"><div class="pic">${picHTML(e.id)}</div>
+    <div><b>${esc(nameOf(e.id))}${e.brand ? ' ' + esc(e.brand) : ''}</b>
+    <small>${e.size === ONE[0] ? '' : `المقاس ${esc(e.size)}، `}العدد ${e.qty} × ${esc(money(prod(e.id).price))}</small></div>
+    <span class="m">${esc(money(e.qty * prod(e.id).price))}</span></div>`).join('');
+  $('bill-sum').textContent = $('total').textContent;
+  $('bill').showModal();
 }
-const billLine = e => `${nameOf(e.id)}${e.brand ? ` ${e.brand}` : ''}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`;
-function billText() {
-  const h = billHead();
-  return ['MK STORE — فاتورة', `طلب رقم ${h.no}   ${h.date}`, '', ...cart.map(billLine), '',
-    `المجموع: ${$('total').textContent}`, 'شكراً لتسوّقك معنا'].join('\n');
-}
-$('prn').addEventListener('click', () => {
-  const h = billHead(), esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+$('final').addEventListener('click', () => { if (cart.length) openBill(); });
+$('bill-back').addEventListener('click', () => $('bill').close());
+$('bill').addEventListener('click', e => { if (e.target === $('bill')) $('bill').close(); });
+$('bill-print').addEventListener('click', () => {
+  const info = [['التاريخ', when()], ...(phone() ? [['هاتف الزبون', phone()]] : []),
+    ['رقم الطلب', order], ['عدد القطع', pieces()]];
   $('sheet').innerHTML = `<h1>MK STORE</h1><p class="k">فاتورة</p>
-    <div class="no"><span>طلب رقم ${h.no}</span><span>${h.date}</span></div>
+    <div class="no">${info.map(([k, v]) => `<span>${k}: ${esc(v)}</span>`).join('')}</div>
     <table><tr><th>القطعة</th><th>المقاس</th><th>العدد</th><th class="m">السعر</th></tr>
     ${cart.map(e => `<tr><td>${esc(nameOf(e.id))}${e.brand ? ' ' + esc(e.brand) : ''}</td><td>${e.size === ONE[0] ? '—' : esc(e.size)}</td><td>${e.qty}</td><td class="m">${esc(money(e.qty * prod(e.id).price))}</td></tr>`).join('')}</table>
-    <div class="sum"><span>المجموع</span><span>${esc($('total').textContent)}</span></div>
-    <p class="ty">شكراً لتسوّقك معنا</p>`;
+    <div class="sum"><span>المجموع الكلي</span><span>${esc($('total').textContent)}</span></div>
+    <p class="ty">شكراً لاختيارك MK STORE — أسعار تجريبية</p>`;
   window.print();
 });
-$('send').addEventListener('click', async () => {
+$('bill-copy').addEventListener('click', async () => {
   const text = billText();
-  try {
-    if (navigator.share) { await navigator.share({ title: 'فاتورة MK STORE', text }); return; }
-  } catch { return; } // the shopper closed the sheet: nothing to report
-  open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-});
-$('copy').addEventListener('click', async () => {
-  const text = ['طلب MK STORE', ...cart.map(e => `${nameOf(e.id)}${e.brand ? ` ${e.brand}` : ''}${e.size === ONE[0] ? '' : ` - مقاس ${e.size}`} - عدد ${e.qty} - ${money(e.qty * prod(e.id).price)}`), `المجموع: ${$('total').textContent}`].join('\n');
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea');
-    t.value = text; $('cart').append(t); t.select();
+    t.value = text; $('bill').append(t); t.select();
     ok = document.execCommand('copy'); t.remove();
   }
-  $('copy').textContent = ok ? 'تم النسخ' : 'تعذّر النسخ';
-  setTimeout(() => $('copy').textContent = 'انسخ الطلب', 2000);
+  $('bill-copy').textContent = ok ? 'تم النسخ' : 'تعذّر';
+  setTimeout(() => $('bill-copy').textContent = 'نسخ', 2000);
 });
 
 /* ---------- The store ---------- */
