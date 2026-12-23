@@ -547,7 +547,7 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
 
 /* A cut-out becomes a body: thick in the middle and closing at its outline, open at the hem.
    Takes an RGBA grid and returns a function giving the depth at a grid position. */
-function relief(a, X, Y, mw, mh, round, depth, openTop) {
+function relief(a, X, Y, mw, mh, round, depth, openTop, soften = 0) {
   const sx = mw / X, sy = mh / Y, d = new Float32Array(X * Y);
   for (let x = 0; x < X; x++) {
     let lo = -1, hi = -1;
@@ -559,7 +559,7 @@ function relief(a, X, Y, mw, mh, round, depth, openTop) {
   for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) if (d[y * X + x]) for (const [p, q] of [[-1, 0], [0, -1], [-1, -1], [1, -1]]) see(x, y, p, q);
   for (let y = Y; y--;) for (let x = X; x--;) if (d[y * X + x]) for (const [p, q] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) see(x, y, p, q);
   let z = d.map(v => { const t = 1 - Math.min(1, v / round); return depth * Math.sqrt(1 - t * t); });
-  for (let n = 0; n < (X > 60 ? 5 : 2); n++) z = z.map((v, i) => { if (!v) return 0; const x = i % X, y = i / X | 0; let s = 0, c = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) if (x + p >= 0 && x + p < X && y + q >= 0 && y + q < Y) { s += z[(y + q) * X + x + p]; c++; } return s / c; });
+  for (let n = 0; n < (X > 60 ? 5 + soften : 2); n++) z = z.map((v, i) => { if (!v) return 0; const x = i % X, y = i / X | 0; let s = 0, c = 0; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) if (x + p >= 0 && x + p < X && y + q >= 0 && y + q < Y) { s += z[(y + q) * X + x + p]; c++; } return s / c; });
   return [(x, y) => { x = Math.max(0, Math.min(X - 1.001, x)); y = Math.max(0, Math.min(Y - 1.001, y)); const i = x | 0, j = y | 0, p = x - i, q = y - j; return (z[j * X + i] * (1 - p) + z[j * X + i + 1] * p) * (1 - q) + (z[(j + 1) * X + i] * (1 - p) + z[(j + 1) * X + i + 1] * p) * q; }];
 }
 
@@ -594,13 +594,14 @@ function openFigure(canvas, { file, tint, still }) {
   const texture = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
   function build(name, im) {
     const kind = /^(jeans|trousers|suitpants)/.test(name) ? 'pants' : /^(oxford|loafer|sneaker)/.test(name) ? 'shoes' : 'top';
+    const jacket = name.startsWith('suit-'); // a jacket is the one piece whose shape the photo cannot carry on its own
     const w = im.width, h = im.height, k = kind === 'shoes' ? 255 / w : kind === 'pants' ? 840 / h : 640 / w * (/^hoodie/.test(name) ? .87 : /^shirt/.test(name) ? .88 : 1), mw = w * k * U, mh = h * k * U;
     const X = Math.round(w / 3), Y = Math.round(h / 3), small = document.createElement('canvas'); small.width = X; small.height = Y;
     const q = small.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, X, Y);
     const data = q.getImageData(0, 0, X, Y).data;
     // The mesh follows the outline exactly: points just outside are pulled onto it, where front and back meet
     const mesh = (data, solidData = data) => {
-    const [z] = relief(solidData, X, Y, mw, mh, kind === 'top' ? .15 : .085, kind === 'top' ? .125 : kind === 'pants' ? .076 : .05, kind === 'pants');
+    const [z] = relief(solidData, X, Y, mw, mh, kind === 'top' ? (jacket ? .235 : .15) : .085, kind === 'top' ? (jacket ? .142 : .125) : kind === 'pants' ? .076 : .05, kind === 'pants', jacket ? 7 : 0);
     const A = (x, y) => { x = x * X - .5; y = y * Y - .5; const i = Math.floor(x), j = Math.floor(y), p = x - i, t = y - j, v = (m, n) => m < 0 || n < 0 || m >= X || n >= Y ? 0 : data[(n * X + m) * 4 + 3]; return (v(i, j) * (1 - p) + v(i + 1, j) * p) * (1 - t) + (v(i, j + 1) * (1 - p) + v(i + 1, j + 1) * p) * t; };
     const cell = kind === 'shoes' ? 4 : 3, NX = Math.round(w / cell) + 2, NY = Math.round(h / cell) + 2, row = NX + 1, V = row * (NY + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), rim = new Float32Array(V * 2), inside = new Uint8Array(V), idx = [];
     const way = (x, y) => { // which way the cloth lies from a point on the outline, read over a wide patch so a small step in the photo cannot turn it
@@ -622,7 +623,7 @@ function openFigure(canvas, { file, tint, still }) {
         if (c) {
           x = sx / c; y = sy / c; const [ex, ey] = way(x, y);
           tx = x + ex * 5 / w; ty = y + ey * 5 / h; rim[n * 2] = -ex; rim[n * 2 + 1] = ey; // colour comes from just inside the edge
-          if (kind !== 'shoes' && ey < 0 && y > .6) { const t = Math.max(0, Math.min(1, (Math.abs(ey) - .45) / .4)); const near = Math.min(A(x - 14 / w, ty), A(x + 14 / w, ty)) / 255; d = z(x * X - .5, ty * Y - .5) * t * t * (3 - 2 * t) * near; } // hems and waist stay open
+          if (kind !== 'shoes' && ey < 0 && y > .6) { const t = Math.max(0, Math.min(1, (Math.abs(ey) - .45) / .4)); const near = Math.min(A(x - 14 / w, ty), A(x + 14 / w, ty)) / 255; const o = t * t * (3 - 2 * t) * near; d = z(x * X - .5, ty * Y - .5) * (jacket ? .42 + o * .58 : o); } // hems and waist stay open; a jacket's hem and cuffs keep some roll, or they read as cut off
           if (solidData !== data && x > .3 && x < .7 && y > .4) d = z(tx * X - .5, ty * Y - .5); // a jacket's front edges hang clear of the trousers
         }
       }
@@ -631,7 +632,7 @@ function openFigure(canvas, { file, tint, still }) {
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * row + i, b = a + 1, c = a + row, d = c + 1; for (const t of [[a, c, b], [c, d, b]]) if (t.some(n => inside[n])) idx.push(...t); }
     if (kind === 'top') { // even out the outline and the swell, so a turned sleeve has no steps
       const live = new Uint8Array(V); for (const n of idx) live[n] = 1;
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < (jacket ? 11 : 6); k++) {
         const P = pos.slice();
         for (let j = 1; j < NY; j++) for (let i = 1; i < NX; i++) {
           const n = j * row + i; if (!live[n]) continue; const edge = !inside[n]; let a = 0, b = 0, c = 0, s = 0;
@@ -691,7 +692,11 @@ function openFigure(canvas, { file, tint, still }) {
       geo.setIndex(dir > 0 ? idx : idx.map((v, k) => idx[k % 3 === 1 ? k + 1 : k % 3 === 2 ? k - 1 : k]));
       geo.computeVertexNormals();
       const n = geo.attributes.normal;
-      for (let i = 0; i < V; i++) if ((rim[i * 2] || rim[i * 2 + 1]) && !P[i * 3 + 2]) n.setXYZ(i, rim[i * 2], rim[i * 2 + 1], 0);
+      for (let i = 0; i < V; i++) if ((rim[i * 2] || rim[i * 2 + 1]) && !P[i * 3 + 2]) {
+        if (!jacket) { n.setXYZ(i, rim[i * 2], rim[i * 2 + 1], 0); continue; }
+        const x = rim[i * 2] * .72 + n.getX(i) * .28, y = rim[i * 2 + 1] * .72 + n.getY(i) * .28, z = n.getZ(i) * .28;
+        const l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l);
+      }
       g.add(new T.Mesh(geo, new T.MeshLambertMaterial({ map, side: T.DoubleSide })));
     };
     const face = texture(im); shell(face, 1); shell(kind === 'shoes' ? face : texture(plain(im, kind, name.startsWith('suit-'))), -1);
