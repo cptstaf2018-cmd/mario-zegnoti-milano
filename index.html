@@ -215,22 +215,24 @@ footer { background: var(--bg); color: var(--ink); padding: 40px 32px; text-alig
 .acts .btn { min-height: 46px; padding: 0 10px; font-size: 14px; }
 .acts .alt { background: #fdfcf9; color: var(--text); border: 1px solid var(--line); }
 .acts .alt:hover { background: #f3f0ea; }
-/* the bill is also a piece of paper: printing gives it the sheet to itself */
-#sheet { display: none; }
-@page { margin: 18mm 16mm; }
+/* the bill prints on a till roll, as long as the order and no longer: the page's own height is set in script */
+#sheet { display: none; width: 74mm; margin: 0 auto; color: #000; background: #fff; font: 11px "IBM Plex Sans Arabic", Tahoma; line-height: 1.5; }
+#sheet.measure { display: block; position: fixed; inset-inline-start: -9999px; top: 0; }
+#sheet h1 { margin: 0; font: 600 17px Jost, Arial; letter-spacing: .18em; text-align: center; }
+#sheet .k { margin: 1px 0 6px; text-align: center; font-size: 10px; letter-spacing: .08em; }
+#sheet .no { padding: 5px 0; border-top: 1px solid #000; border-bottom: 1px dashed #777; font-size: 10px; }
+#sheet .no span { display: flex; justify-content: space-between; gap: 8px; }
+#sheet .no b { font-weight: 400; }
+#sheet .no i { font-style: normal; }
+#sheet .it { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #777; }
+#sheet .it small { display: block; font-size: 9px; }
+#sheet .it .m { white-space: nowrap; }
+#sheet .sum { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; padding-top: 7px; }
+#sheet .ty { margin: 10px 0 0; text-align: center; font-size: 10px; }
 @media print {
   html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
   body > *, dialog { display: none !important; }
-  body > #sheet { display: block !important; margin: 0; color: #000; background: #fff; font: 15px "IBM Plex Sans Arabic", Tahoma; }
-  #sheet h1 { margin: 0; font: 600 26px Jost, Arial; letter-spacing: .24em; text-align: center; }
-  #sheet .k { margin: 4px 0 2px; text-align: center; font-size: 14px; letter-spacing: .1em; }
-  #sheet .no { display: flex; justify-content: center; gap: 18px; font-size: 13px; padding-bottom: 10px; border-bottom: 1px dashed #999; }
-  #sheet table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-  #sheet td, #sheet th { padding: 7px 0; text-align: start; font-weight: 400; font-size: 14px; }
-  #sheet th { border-bottom: 1px solid #000; font-weight: 600; }
-  #sheet td.m, #sheet th.m { text-align: end; }
-  #sheet .sum { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; padding-top: 10px; border-top: 1px solid #000; }
-  #sheet .ty { margin: 18px 0 0; text-align: center; font-size: 13px; }
+  body > #sheet { display: block !important; position: static !important; }
 }
 #cart.till header { border: 0; padding-bottom: 0; }
 #cart.till header h2 { visibility: hidden; }
@@ -378,6 +380,7 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
   </div>
   <div class="acts"><button class="btn alt" id="bill-back">رجوع للسلة</button><button class="btn alt" id="bill-copy">نسخ</button><button class="btn" id="bill-print">طباعة</button></div>
 </dialog>
+<style id="page-size"></style>
 <div id="sheet" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 
@@ -574,13 +577,22 @@ $('bill-print').addEventListener('click', () => {
   const info = [['التاريخ', when()], ...(phone() ? [['هاتف الزبون', phone()]] : []),
     ['رقم الطلب', order], ['عدد القطع', pieces()]];
   $('sheet').innerHTML = `<h1>MK STORE</h1><p class="k">فاتورة</p>
-    <div class="no">${info.map(([k, v]) => `<span>${k}: ${esc(v)}</span>`).join('')}</div>
-    <table><tr><th>القطعة</th><th>المقاس</th><th>العدد</th><th class="m">السعر</th></tr>
-    ${cart.map(e => `<tr><td>${esc(nameOf(e.id))}${e.brand ? ' ' + esc(e.brand) : ''}</td><td>${e.size === ONE[0] ? '—' : esc(e.size)}</td><td>${e.qty}</td><td class="m">${esc(money(e.qty * prod(e.id).price))}</td></tr>`).join('')}</table>
+    <div class="no">${info.map(([k, v]) => `<span><b>${k}</b><i>${esc(v)}</i></span>`).join('')}</div>
+    ${cart.map(e => `<div class="it"><span>${esc(nameOf(e.id))}${e.brand ? ' ' + esc(e.brand) : ''}
+      <small>${e.size === ONE[0] ? '' : `المقاس ${esc(e.size)}، `}العدد ${e.qty} × ${esc(money(prod(e.id).price))}</small></span>
+      <span class="m">${esc(money(e.qty * prod(e.id).price))}</span></div>`).join('')}
     <div class="sum"><span>المجموع الكلي</span><span>${esc($('total').textContent)}</span></div>
-    <p class="ty">شكراً لاختيارك MK STORE — أسعار تجريبية</p>`;
+    <p class="ty">شكراً لاختيارك MK STORE<br>أسعار تجريبية</p>`;
+  roll();
   window.print();
 });
+// the roll is cut to the bill: the page is told the height the bill actually needs
+function roll() {
+  $('sheet').classList.add('measure');
+  const mm = $('sheet').getBoundingClientRect().height / 96 * 25.4 + 8;
+  $('sheet').classList.remove('measure');
+  $('page-size').textContent = `@page { size: 80mm ${Math.max(60, Math.ceil(mm))}mm; margin: 4mm 3mm; }`;
+}
 $('bill-copy').addEventListener('click', async () => {
   const text = billText();
   let ok = true;
