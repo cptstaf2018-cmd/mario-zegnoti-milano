@@ -101,10 +101,14 @@ img { display: block; }
 .walk h2 { position: absolute; top: 30px; inset-inline-start: 44px; z-index: 3; pointer-events: none; }
 #fig { flex: 1; min-height: 0; width: 100%; display: block; touch-action: pan-y; cursor: grab; }
 #fig:active { cursor: grabbing; }
-#mdl { flex: 1; min-height: 0; width: 100%; display: none; object-fit: contain; object-position: center bottom; -webkit-user-drag: none; user-select: none; }
-#det.model #fig { display: none; }
-#det.model #mdl { display: block; }
-#det.model .turn { visibility: hidden; }
+/* The piece as a photograph on a model, beside the outfit the shopper is building */
+#worn { position: absolute; z-index: 4; inset-inline-end: 18px; bottom: 74px; width: 20%; max-width: 136px; display: none; cursor: zoom-in; }
+#det.model #worn { display: block; }
+#worn img { display: block; width: 100%; border-radius: 10px; background: #efece6; box-shadow: 0 3px 16px rgba(30,24,18,.2); -webkit-user-drag: none; user-select: none; }
+#worn figcaption { margin-top: 6px; text-align: center; font-size: 12px; letter-spacing: .02em; color: #8a837a; }
+#worn:hover img { opacity: .9; }
+#worn.big { inset-inline-end: auto; inset-inline-start: 50%; translate: -50% 0; bottom: 6%; width: auto; max-width: 92%; cursor: zoom-out; }
+#worn.big img { height: 78svh; width: auto; box-shadow: 0 10px 50px rgba(30,24,18,.3); }
 .fit { position: absolute; inset: 0; }
 .fit img { position: absolute; pointer-events: none; -webkit-user-drag: none; }
 .ctl { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 8px 34px 24px; direction: ltr; }
@@ -266,7 +270,7 @@ body:has(#cart.till[open]) :is(#dept, #hint) { opacity: 0; visibility: hidden; t
     <div class="walk" id="walk">
       <h2>نسّق لبستك</h2>
       <canvas id="fig" tabindex="0" role="img" aria-label="اللبسة، اسحب أو استخدم الأسهم لتديرها"></canvas>
-      <img id="mdl" alt="" decoding="async">
+      <figure id="worn"><img id="mdl" alt="" decoding="async"><figcaption>على المودل</figcaption></figure>
       <p class="turn">اسحب لتدير اللبسة</p>
       <div class="ctl">
         <button id="prev" aria-label="اللبسة السابقة"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -484,6 +488,7 @@ function openFit() {
   tag.hidden = true;
   if (!fig) try { fig = openFigure($('fig'), { file: src, tint: id => COLORS[split(id)[1]][1], still }); } catch { $('det').classList.add('flat'); }
   fig?.puff(); showFig(LOOKS[now], true, picked);
+  $('worn').classList.remove('big');
   $('det').scrollTop = 0;
   $('rows').querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
   $('det').scrollTop = 0;
@@ -494,6 +499,7 @@ function closeFit() {
   $('det').inert = true; $('top').firstElementChild.inert = false;
   fig?.play(false);
 }
+$('worn').addEventListener('click', () => $('worn').classList.toggle('big'));
 $('shut').addEventListener('click', closeFit);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cart').open && document.body.classList.contains('open')) closeFit(); });
 
@@ -505,10 +511,13 @@ const modelOf = (l, piece) => {
   const order = piece === 'pants' ? [l.pants, l.top] : [l.top, l.pants];
   return order.find(id => id && MODEL.has(id)) || '';
 };
+/* The turntable always shows the outfit as it is chosen, piece by piece; the photograph stands
+   beside it, because one photograph cannot follow a shirt, a tie and a pair of shoes being swapped. */
 function showFig(l, fresh, piece) {
   const id = modelOf(l, piece), img = $('mdl');
   $('det').classList.toggle('model', !!id);
-  if (id) { if (!img.src.endsWith(`/${id}.webp`)) img.src = `./images/model/${id}.webp`; img.alt = nameOf(id); fig?.play(false); return; }
+  if (id && !img.src.endsWith(`/${id}.webp`)) { img.src = `./images/model/${id}.webp`; img.alt = nameOf(id) + ' على المودل'; }
+  if (!id) $('worn').classList.remove('big');
   fig?.play(true); fig?.show(l, fresh, piece);
 }
 
