@@ -789,6 +789,20 @@ function openFigure(canvas, { file, tint, still }) {
 
 /* Paints a shirt and a tie into a suit's photo. `parts` holds two pictures side by side, for the area that starts at (150, 20):
    left: tie area, shirt area, shirt shading without the tie. Right: tie shading, pocket square area. */
+/* The shirt shows again at the wrists, below the area the mask traces, so the cuffs are
+   found by their own whiteness and taken to the shirt's colour, keeping their light and shade. */
+function cuffs(g, W, H, S) {
+  const y0 = Math.round(H * .82), D = g.getImageData(0, y0, W, H - y0), a = D.data;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i + 3] < 170) continue;
+    const r = a[i], gr = a[i + 1], b = a[i + 2], lo = Math.min(r, gr, b), hi = Math.max(r, gr, b);
+    if (lo < 150 || hi - lo > 42) continue; // only cloth that is near white and near grey
+    const k = Math.min(1.25, lo / 205);
+    for (let j = 0; j < 3; j++) a[i + j] = Math.min(255, S[j] * k + (255 - S[j]) * (hi - lo) / 255 * .5);
+  }
+  g.putImageData(D, 0, y0);
+}
+
 function underSuit(im, parts, shirt, kind, tie) {
   const X = 150, Y = 20, W = parts.width / 2, H = parts.height, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d', { willReadFrequently: true }), k = document.createElement('canvas'); k.width = parts.width; k.height = H;
@@ -815,6 +829,7 @@ function underSuit(im, parts, shirt, kind, tie) {
     }
   }
   g.putImageData(D, X, Y);
+  cuffs(g, c.width, c.height, S); // the cuffs show below the sleeves, past the traced area
   if (long) return c;
   // no long tie: the shirt's button line shows
   const dark = S[0] + S[1] + S[2] < 240, line = dark ? 'rgba(255,255,255,.16)' : 'rgba(40,46,60,.26)', bx = X + kx, by = Y + ky, end = Y + 296;
