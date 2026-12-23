@@ -309,14 +309,35 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const sc = document.createElement('canvas'); sc.width = 860; sc.height = 540;
   const screen = smooth(new T.CanvasTexture(sc)), bought = [];
   add(new T.PlaneGeometry(.43, .27), basic({ map: screen }), -3.55, 1.32, 3.9075, Math.PI);
-  let bill = { total: 0, text: v => v, n: 0 }, shown = 0;
+  let bill = { total: 0, text: v => v, n: 0, lines: [] }, shown = 0;
+  /* The screen beside the counter is the bill: every piece on its own line, with its
+     size and what it costs, and the total counting up underneath. */
   function display() {
-    const g = sc.getContext('2d'), v = Math.round(shown / 250) * 250;
-    g.fillStyle = '#12110f'; g.fillRect(0, 0, 860, 540); g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
-    g.fillStyle = '#d9b98a'; g.font = '600 52px Jost, Arial'; g.fillText(sign, 430, 92);
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(90, 150, 680, 2);
-    g.fillStyle = '#b9b4aa'; g.font = '500 54px "IBM Plex Sans Arabic", Tahoma'; g.fillText(label.total, 430, 232);
-    g.fillStyle = '#fff'; g.font = '700 112px "IBM Plex Sans Arabic", Tahoma'; g.fillText(bill.text(v), 430, 372, 760);
+    const g = sc.getContext('2d'), v = Math.round(shown / 250) * 250, L = bill.lines, ar = '"IBM Plex Sans Arabic", Tahoma';
+    g.fillStyle = '#12110f'; g.fillRect(0, 0, 860, 540); g.textBaseline = 'middle'; g.direction = 'rtl';
+    g.textAlign = 'center';
+    g.fillStyle = '#d9b98a'; g.font = '600 46px Jost, Arial'; g.fillText(sign, 430, 62);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(70, 104, 720, 2);
+    if (L.length) {
+      const room = 300, step = Math.min(58, room / L.length), y0 = 128 + step / 2, small = step < 46;
+      L.slice(0, 7).forEach((it, i) => {
+        const y = y0 + i * step;
+        g.textAlign = 'right';
+        g.fillStyle = '#f0ece4'; g.font = `500 ${small ? 30 : 36}px ${ar}`;
+        g.fillText(it.name + (it.qty > 1 ? ` ×${it.qty}` : ''), 790, y, 440);
+        if (it.size && !small) { g.fillStyle = '#8b857a'; g.font = `400 26px ${ar}`; g.fillText(it.size, 790 - 450, y); }
+        g.textAlign = 'left';
+        g.fillStyle = '#cfc8bc'; g.font = `500 ${small ? 30 : 34}px ${ar}`;
+        g.fillText(bill.text(it.price * it.qty), 70, y, 250);
+      });
+      if (L.length > 7) { g.textAlign = 'center'; g.fillStyle = '#8b857a'; g.font = `400 28px ${ar}`; g.fillText('…', 430, y0 + 7 * step); }
+      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(70, 440, 720, 2);
+      g.textAlign = 'right'; g.fillStyle = '#b9b4aa'; g.font = `500 40px ${ar}`; g.fillText(label.total, 790, 492);
+      g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 60px ${ar}`; g.fillText(bill.text(v), 70, 492, 430);
+    } else {
+      g.fillStyle = '#b9b4aa'; g.font = `500 54px ${ar}`; g.fillText(label.total, 430, 250);
+      g.fillStyle = '#fff'; g.font = `700 112px ${ar}`; g.fillText(bill.text(v), 430, 380, 760);
+    }
     screen.needsUpdate = true;
   }
   display();
@@ -332,8 +353,8 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   }) }), 0, 1.375, DOOR - .03, Math.PI);
   doors.visible = false;
   // what is in the bag hangs behind the counter; shoes stand on it
-  function ring(list, total, text) {
-    bill = { total, text, n: list.length };
+  function ring(list, total, text, lines = []) {
+    bill = { total, text, n: list.length, lines };
     const left = list.slice(), keep = [];
     for (const it of bought.splice(0)) { const i = left.indexOf(it.id); if (i < 0) { world.remove(it.g); it.m.geometry.dispose(); it.m.material.dispose(); it.tex.dispose(); } else { left.splice(i, 1); keep.push(it); } }
     for (const id of left) {
