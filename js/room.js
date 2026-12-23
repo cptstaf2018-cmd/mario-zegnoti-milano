@@ -306,38 +306,75 @@ function openRoom(canvas, { label, sign, looks, picture, onPick, onLook, onTurn,
   const TILL = [-3.05, 4.57];
   logo('#fbeed6', 'rgba(255,205,130,.8)', .78, TILL[0], 3.02, DOOR - .436, world).rotation.y = Math.PI;
   const bagLogo = logo('#1b1a18', '', .2, -2.308, 1.23, 3.95 - .068, world); bagLogo.rotation.y = Math.PI + .12;
-  const sc = document.createElement('canvas'); sc.width = 860; sc.height = 540;
+  const sc = document.createElement('canvas'); sc.width = 1376; sc.height = 864; // the bill is read across the counter, so it is drawn large
   const screen = smooth(new T.CanvasTexture(sc)), bought = [];
   add(new T.PlaneGeometry(.43, .27), basic({ map: screen }), -3.55, 1.32, 3.9075, Math.PI);
   let bill = { total: 0, text: v => v, n: 0, lines: [] }, shown = 0;
-  /* The screen beside the counter is the bill: every piece on its own line, with its
-     size and what it costs, and the total counting up underneath. */
+  /* The screen beside the counter is the shop's bill: its name at the head, then the
+     pieces in columns — what it is, its size, how many, what it costs — a rule, the
+     total, and a line of thanks. A long order keeps its last line for what is left over. */
+  const AR = '"IBM Plex Sans Arabic", Tahoma';
+  const ordered = Math.floor(Math.random() * 4000 + 1000);
   function display() {
-    const g = sc.getContext('2d'), v = Math.round(shown / 250) * 250, L = bill.lines, ar = '"IBM Plex Sans Arabic", Tahoma';
-    g.fillStyle = '#12110f'; g.fillRect(0, 0, 860, 540); g.textBaseline = 'middle'; g.direction = 'rtl';
+    const g = sc.getContext('2d'), W = 1376, H = 864, v = Math.round(shown / 250) * 250, L = bill.lines;
+    const R = 1230, Lx = 146; // the right and left margins: Arabic reads from R
+    g.fillStyle = '#100f0d'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#17150f'; g.fillRect(0, 0, W, 150);
+    g.textBaseline = 'middle'; g.direction = 'rtl';
+
     g.textAlign = 'center';
-    g.fillStyle = '#d9b98a'; g.font = '600 46px Jost, Arial'; g.fillText(sign, 430, 62);
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(70, 104, 720, 2);
-    if (L.length) {
-      const room = 300, step = Math.min(58, room / L.length), y0 = 128 + step / 2, small = step < 46;
-      L.slice(0, 7).forEach((it, i) => {
-        const y = y0 + i * step;
-        g.textAlign = 'right';
-        g.fillStyle = '#f0ece4'; g.font = `500 ${small ? 30 : 36}px ${ar}`;
-        g.fillText(it.name + (it.qty > 1 ? ` ×${it.qty}` : ''), 790, y, 440);
-        if (it.size && !small) { g.fillStyle = '#8b857a'; g.font = `400 26px ${ar}`; g.fillText(it.size, 790 - 450, y); }
-        g.textAlign = 'left';
-        g.fillStyle = '#cfc8bc'; g.font = `500 ${small ? 30 : 34}px ${ar}`;
-        g.fillText(bill.text(it.price * it.qty), 70, y, 250);
-      });
-      if (L.length > 7) { g.textAlign = 'center'; g.fillStyle = '#8b857a'; g.font = `400 28px ${ar}`; g.fillText('…', 430, y0 + 7 * step); }
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(70, 440, 720, 2);
-      g.textAlign = 'right'; g.fillStyle = '#b9b4aa'; g.font = `500 40px ${ar}`; g.fillText(label.total, 790, 492);
-      g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `700 60px ${ar}`; g.fillText(bill.text(v), 70, 492, 430);
-    } else {
-      g.fillStyle = '#b9b4aa'; g.font = `500 54px ${ar}`; g.fillText(label.total, 430, 250);
-      g.fillStyle = '#fff'; g.font = `700 112px ${ar}`; g.fillText(bill.text(v), 430, 380, 760);
+    g.fillStyle = '#e0c391'; g.font = '600 62px Jost, Arial';
+    g.letterSpacing = '10px'; g.fillText(sign, W / 2, 62); g.letterSpacing = '0px';
+    g.fillStyle = '#7d766a'; g.font = `400 26px ${AR}`;
+    g.fillText(label.bill || 'فاتورة', W / 2, 114);
+
+    if (!L.length) {
+      g.fillStyle = '#6f6a60'; g.font = `400 34px ${AR}`;
+      g.fillText(label.empty || 'السلة فارغة', W / 2, H / 2 - 30);
+      g.fillStyle = '#b9b4aa'; g.font = `500 40px ${AR}`; g.fillText(label.total, W / 2, H / 2 + 64);
+      g.fillStyle = '#fff'; g.font = `700 86px ${AR}`; g.fillText(bill.text(v), W / 2, H / 2 + 148, 900);
+      screen.needsUpdate = true;
+      return;
     }
+
+    // the order's number and the date it was rung up
+    const d = new Date(), two = n => String(n).padStart(2, '0');
+    g.font = `400 24px ${AR}`; g.fillStyle = '#6d675d';
+    g.textAlign = 'right'; g.fillText(`${label.order || 'طلب'} ${ordered}`, R, 190);
+    g.textAlign = 'left'; g.fillText(`${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`, Lx, 190);
+
+    // the columns
+    const Sx = R - 540, Qx = R - 660, head = 238;
+    g.font = `500 24px ${AR}`; g.fillStyle = '#857e72';
+    g.textAlign = 'right'; g.fillText(label.piece || 'القطعة', R, head);
+    g.textAlign = 'center'; g.fillText(label.size || 'المقاس', Sx, head); g.fillText(label.qty || 'الكمية', Qx, head);
+    g.textAlign = 'left'; g.fillText(label.price || 'السعر', Lx, head);
+    g.fillStyle = 'rgba(224,195,145,.3)'; g.fillRect(Lx, head + 26, R - Lx, 2);
+
+    const room = 376, show = Math.min(L.length, 7), step = Math.min(58, room / Math.max(show, 1)), y0 = head + 26 + step / 2 + 10;
+    L.slice(0, show).forEach((it, i) => {
+      const y = y0 + i * step;
+      if (i % 2) { g.fillStyle = 'rgba(255,255,255,.028)'; g.fillRect(Lx, y - step / 2 + 2, R - Lx, step - 4); }
+      g.font = `500 32px ${AR}`; g.fillStyle = '#f2eee6';
+      g.textAlign = 'right'; g.fillText(it.name, R, y, 440);
+      g.font = `400 28px ${AR}`; g.fillStyle = '#9a9388';
+      g.textAlign = 'center'; g.fillText(it.size || '—', Sx, y, 150); g.fillText(String(it.qty), Qx, y);
+      g.font = `500 32px ${AR}`; g.fillStyle = '#ded8cd';
+      g.textAlign = 'left'; g.fillText(bill.text(it.price * it.qty), Lx, y, 330);
+    });
+    if (L.length > show) {
+      g.textAlign = 'center'; g.fillStyle = '#7d766a'; g.font = `400 26px ${AR}`;
+      g.fillText(`+${L.length - show} ${label.more || 'قطعة أخرى'}`, W / 2, y0 + show * step - step / 2 + 36);
+    }
+
+    const rule = Math.min(700, y0 + show * step + (L.length > show ? 62 : 26)); // the total follows the pieces, as on a till roll
+    g.fillStyle = 'rgba(224,195,145,.3)'; g.fillRect(Lx, rule, R - Lx, 2);
+    g.fillStyle = '#b9b4aa'; g.font = `500 42px ${AR}`;
+    g.textAlign = 'right'; g.fillText(label.total, R, rule + 58);
+    g.fillStyle = '#fff'; g.font = `700 68px ${AR}`;
+    g.textAlign = 'left'; g.fillText(bill.text(v), Lx, rule + 58, 560);
+    g.textAlign = 'center'; g.fillStyle = '#6d675d'; g.font = `400 24px ${AR}`;
+    g.fillText(label.thanks || 'شكراً لتسوّقك معنا', W / 2, 826);
     screen.needsUpdate = true;
   }
   display();
